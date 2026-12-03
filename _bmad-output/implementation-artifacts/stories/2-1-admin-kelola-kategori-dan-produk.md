@@ -39,8 +39,8 @@ So that katalog dapat disiapkan sebelum toko dibuka.
 
 ## Tasks
 
-- [ ] Migrasi kategori/produk modul Catalog
-- [ ] Halaman admin list (pola tabel <768 px) + form produk/kategori
+- [x] Migrasi kategori/produk modul Catalog
+- [x] Halaman admin list (pola tabel <768 px) + form produk/kategori
 - [ ] Audit perubahan produk via `AuditLog`
 - [ ] Test validasi + permission admin
 - [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
