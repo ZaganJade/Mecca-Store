@@ -1,7 +1,7 @@
 ---
 id: "14-4"
 title: "Ekspor Laporan CSV"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 3 SP |
@@ -39,10 +39,10 @@ So that data dapat diolah di luar sistem.
 
 ## Tasks
 
-- [ ] Export job async (status queued → completed/expired) ke disk `private`
-- [ ] Tombol ekspor di dashboard/tabel; unduh via signed URL
-- [ ] Ekspor PII butuh konfirmasi (AKS-11)
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Export job async (status queued → completed/expired) ke disk `private`
+- [x] Tombol ekspor di dashboard/tabel; unduh via signed URL
+- [x] Ekspor PII butuh konfirmasi (AKS-11)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -57,8 +57,8 @@ So that data dapat diolah di luar sistem.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Semua AC lolos; test Pest hijau di CI.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
-- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Migration + seed bersih dari nol.

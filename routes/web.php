@@ -7,8 +7,10 @@ use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
 use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
 use App\Modules\Checkout\Http\Controllers\Storefront\CodEligibilityController;
+use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockOpnameController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -52,6 +54,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
         Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
         Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
+
+        Route::get('inventory/opnames', [StockOpnameController::class, 'index'])->name('stock.opnames.index');
+        Route::get('inventory/opnames/create', [StockOpnameController::class, 'create'])->name('stock.opnames.create');
+        Route::post('inventory/opnames', [StockOpnameController::class, 'store'])->name('stock.opnames.store');
+        Route::get('inventory/opnames/{opname}', [StockOpnameController::class, 'show'])->name('stock.opnames.show');
+        Route::post('inventory/opnames/{opname}/submit', [StockOpnameController::class, 'submit'])->name('stock.opnames.submit');
+
+        // Keputusan opname hanya owner (AKS-03).
+        Route::middleware('can:'.IdentityGates::OWNER_ONLY)->group(function () {
+            Route::post('inventory/opnames/{opname}/approve', [StockOpnameController::class, 'approve'])->name('stock.opnames.approve');
+            Route::post('inventory/opnames/{opname}/reject', [StockOpnameController::class, 'reject'])->name('stock.opnames.reject');
+        });
     });
 });
 
@@ -70,3 +84,4 @@ require __DIR__.'/pricing.php';
 require __DIR__.'/cart.php';
 require __DIR__.'/analytics.php';
 require __DIR__.'/identity.php';
+require __DIR__.'/administration.php';

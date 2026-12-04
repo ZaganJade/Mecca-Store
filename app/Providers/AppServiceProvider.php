@@ -30,6 +30,7 @@ use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
 use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Inventory\Infrastructure\StockReservationService;
+use App\Modules\Inventory\Listeners\RestockInspectedReturn;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Infrastructure\MailerEmailSender;
 use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
@@ -51,6 +52,7 @@ use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
+use App\Modules\Return\Domain\Events\ReturnInspected;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -113,6 +115,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
         Event::listen(TwoFactorAuthenticationConfirmed::class, RecordTwoFactorAuditLog::class);
         Event::listen(TwoFactorAuthenticationDisabled::class, RecordTwoFactorAuditLog::class);
+        // Restock retur hanya untuk barang yang lolos inspeksi (BRULE-21).
+        Event::listen(ReturnInspected::class, RestockInspectedReturn::class);
     }
 
     /**

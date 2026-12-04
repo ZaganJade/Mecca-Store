@@ -39,10 +39,10 @@ So that setiap varian dapat dijual dan tampil dengan foto.
 
 ## Tasks
 
-- [ ] Migrasi SKU + media; upload ke disk `public` dengan allowlist, batas `upload.*`, nama acak, hapus EXIF (SEC-08)
+- [x] Migrasi SKU + media; upload ke disk `public` dengan allowlist, batas `upload.*`, nama acak, hapus EXIF (SEC-08)
 - [x] Form SKU per produk + reorder media
 - [x] Factory SKU untuk dipakai tim lain
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -56,8 +56,8 @@ So that setiap varian dapat dijual dan tampil dengan foto.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Semua AC lolos; test Pest hijau di CI.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
-- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [x] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

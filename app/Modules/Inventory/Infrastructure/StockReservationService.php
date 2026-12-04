@@ -9,6 +9,7 @@ use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Inventory\Domain\StockMovement;
 use App\Modules\Inventory\Domain\StockMovementType;
 use App\Modules\Inventory\Domain\StockReservation;
+use App\Modules\Order\Domain\PaymentMethod;
 use DateTimeInterface;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,13 @@ use InvalidArgumentException;
 
 final class StockReservationService implements StockReservations
 {
+    public function __construct(private readonly ReservationExpiryPolicy $expiryPolicy) {}
+
+    public function reserveForPaymentMethod(int $orderId, array $lines, PaymentMethod $method): void
+    {
+        $this->reserve($orderId, $lines, $this->expiryPolicy->expiresAt($method));
+    }
+
     public function reserve(int $orderId, array $lines, DateTimeInterface $expiresAt): void
     {
         ksort($lines, SORT_NUMERIC);

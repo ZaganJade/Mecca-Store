@@ -2,9 +2,11 @@
 
 namespace App\Modules\Administration\Domain;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
@@ -23,6 +25,10 @@ use LogicException;
 #[Fillable(['actor_role', 'actor_id', 'action', 'object_type', 'object_id', 'before_state', 'after_state', 'reason', 'ip_address_masked', 'created_at'])]
 class ActivityLog extends Model
 {
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     public const UPDATED_AT = null;
 
     protected static function booted(): void
@@ -41,5 +47,13 @@ class ActivityLog extends Model
             'after_state' => 'array',
             'created_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
     }
 }

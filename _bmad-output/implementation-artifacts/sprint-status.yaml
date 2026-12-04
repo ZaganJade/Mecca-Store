@@ -91,7 +91,7 @@ development_status:
 
   epic-9: in-progress
   9-1-riwayat-movement-stok: done
-  9-2-stock-opname-dengan-approval: ready-for-dev
+  9-2-stock-opname-dengan-approval: review
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional
 
@@ -103,7 +103,7 @@ development_status:
   epic-10-retrospective: optional
 
   epic-11: backlog
-  11-1-admin-pelanggan: ready-for-dev
+  11-1-admin-pelanggan: review
   11-2-pengajuan-dan-status-agen: ready-for-dev
   11-3-level-agen-dan-checkout-agen: ready-for-dev
   epic-11-retrospective: optional
@@ -111,9 +111,9 @@ development_status:
   epic-12: backlog
   12-1-pengajuan-retur-dengan-bukti: ready-for-dev
   12-2-review-retur-dan-status: ready-for-dev
-  12-3-inspeksi-dan-restock: ready-for-dev
+  12-3-inspeksi-dan-restock: review
   12-4-refund-terkendali: ready-for-dev
-  12-5-replacement: ready-for-dev
+  12-5-replacement: review
   epic-12-retrospective: optional
 
   epic-13: backlog
@@ -126,13 +126,13 @@ development_status:
   14-1-read-model-metrik-dan-uji-metric-dictionary: ready-for-dev
   14-2-dashboard-kpi-dan-drill-down: review
   14-3-laporan-sumber-campaign: ready-for-dev
-  14-4-ekspor-laporan-csv: ready-for-dev
+  14-4-ekspor-laporan-csv: review
   epic-14-retrospective: optional
 
   epic-15: backlog
   15-1-halaman-settings-owner: ready-for-dev
   15-2-permission-granular: ready-for-dev
-  15-3-viewer-activity-log: ready-for-dev
+  15-3-viewer-activity-log: review
   15-4-verifikasi-security-baseline-dan-backup: ready-for-dev
   epic-15-retrospective: optional
 
