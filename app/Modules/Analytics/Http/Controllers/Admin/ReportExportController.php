@@ -84,6 +84,7 @@ class ReportExportController extends Controller
     {
         // Signed URL membatasi siapa dan sampai kapan berkas bisa diambil.
         abort_unless($request->hasValidSignature(), 403);
+        abort_unless($export->requested_by === $request->user()->id, 403);
         abort_unless($export->isDownloadable(), 410);
         abort_unless($export->path !== null && Storage::disk('private')->exists($export->path), 404);
 
