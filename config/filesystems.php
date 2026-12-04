@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Berkas internal (ekspor laporan, bukti retur) tidak pernah disajikan publik.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
