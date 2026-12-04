@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Identity\Domain\Enums\UserStatus;
+use App\Modules\Order\Domain\Order;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -97,5 +98,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function addresses(): HasMany
     {
         return $this->hasMany(CustomerAddress::class);
+    }
+
+    /**
+     * Order yang tercatat atas nama pengguna ini (FR-032: riwayat order pelanggan).
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'customer_id');
     }
 }
