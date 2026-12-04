@@ -3,9 +3,11 @@
 namespace App\Modules\Identity\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\Identity\Domain\Models\AuthSession;
 use App\Modules\Identity\Domain\TotpPolicy;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 final class EnsureTotpEnabled
@@ -42,6 +44,21 @@ final class EnsureTotpEnabled
 
         if (! $user instanceof User) {
             return $next($request);
+        }
+
+        // Enforce revocation even when the session driver is not database-backed.
+        if (AuthSession::query()
+            ->where('user_id', $user->id)
+            ->where('session_id', $request->session()->getId())
+            ->whereNotNull('revoked_at')
+            ->exists()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Unauthenticated.'], 401)
+                : redirect()->route('login');
         }
 
         if (! $this->totpPolicy->isRequiredFor($user)) {
