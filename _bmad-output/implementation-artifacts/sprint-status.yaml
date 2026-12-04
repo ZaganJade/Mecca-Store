@@ -46,7 +46,7 @@ development_status:
   epic-1-retrospective: optional
 
   epic-2: in-progress
-  2-1-admin-kelola-kategori-dan-produk: in-progress
+  2-1-admin-kelola-kategori-dan-produk: review
   2-2-admin-sku-varian-dan-media: ready-for-dev
   2-3-katalog-publik-daftar-cari-filter: ready-for-dev
   2-4-detail-produk-varian-dan-ketersediaan: ready-for-dev
