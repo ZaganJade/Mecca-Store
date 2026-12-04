@@ -1,7 +1,7 @@
 ---
 id: "9-1"
 title: "Riwayat Movement Stok"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-09 — Inventory Movement Opname Low Stock |
 | Sprint | 9 |
 | Estimasi | 2 SP |

@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,11 @@ export default function InventoryIndex({
                         available = on hand − reserved. Nilai tidak pernah
                         negatif.
                     </p>
+                    <Button asChild variant="outline" className="mt-2">
+                        <Link href="/admin/inventory/movements">
+                            Riwayat movement
+                        </Link>
+                    </Button>
                 </div>
 
                 <form

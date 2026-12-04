@@ -89,8 +89,8 @@ development_status:
   8-2-tracking-dan-timeline-pengiriman: ready-for-dev
   epic-8-retrospective: optional
 
-  epic-9: backlog
-  9-1-riwayat-movement-stok: ready-for-dev
+  epic-9: in-progress
+  9-1-riwayat-movement-stok: in-progress
   9-2-stock-opname-dengan-approval: ready-for-dev
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional
