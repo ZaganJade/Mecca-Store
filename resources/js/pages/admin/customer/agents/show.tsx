@@ -126,7 +126,8 @@ export default function AgentShow({
                                         onChange={(e) =>
                                             form.setData(
                                                 'status',
-                                                e.target.value,
+                                                e.target
+                                                    .value as AgentApplication['status'],
                                             )
                                         }
                                     >
