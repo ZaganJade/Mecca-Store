@@ -3,6 +3,10 @@
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Inventory\Infrastructure\ReservationExpiryPolicy;
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
+use App\Modules\Inventory\Contracts\StockReservations;
+use App\Modules\Inventory\Domain\StockReservation;
+use App\Modules\Catalog\Domain\ProductVariant;
+use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Order\Domain\PaymentMethod;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Console\Scheduling\Schedule;
@@ -54,4 +58,22 @@ it('menjadwalkan job pelepasan reservasi tiap menit', function () {
 
     expect($scheduled)->not->toBeNull()
         ->and($scheduled->expression)->toBe('* * * * *');
+});
+
+it('reserveForPaymentMethod memakai Settings saat membuat reservasi online dan COD', function () {
+    $this->travelTo(Carbon::parse('2026-12-04 10:00:00', 'UTC'));
+    $online = ProductVariant::factory()->create();
+    $cod = ProductVariant::factory()->create();
+    StockBalance::factory()->create(['product_variant_id' => $online->id, 'on_hand' => 10, 'reserved' => 0]);
+    StockBalance::factory()->create(['product_variant_id' => $cod->id, 'on_hand' => 10, 'reserved' => 0]);
+
+    $reservations = app(StockReservations::class);
+    $reservations->reserveForPaymentMethod(9001, [$online->id => 2], PaymentMethod::Online);
+    $reservations->reserveForPaymentMethod(9002, [$cod->id => 2], PaymentMethod::Cod);
+
+    $onlineExpiry = StockReservation::query()->where('order_id', 9001)->sole()->expires_at;
+    $codExpiry = StockReservation::query()->where('order_id', 9002)->sole()->expires_at;
+
+    expect($onlineExpiry->equalTo(now()->addMinutes(60)))->toBeTrue()
+        ->and($codExpiry->equalTo(now()->addHours(24)))->toBeTrue();
 });
