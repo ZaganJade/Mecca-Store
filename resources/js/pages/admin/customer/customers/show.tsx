@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Customer, CustomerServiceNote } from '@/types/customer';
+import type { Customer, CustomerServiceNote, Paginated } from '@/types/customer';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
@@ -23,7 +23,7 @@ export default function AdminCustomerShow({
 }: {
     customer: Customer;
     orders: OrderRow[];
-    notes: CustomerServiceNote[];
+    notes: Paginated<CustomerServiceNote>;
 }) {
     const form = useForm({ note: '', order_number: '' });
     const errors = form.errors as Record<string, string | undefined>;
@@ -139,7 +139,7 @@ export default function AdminCustomerShow({
                         </Button>
                     </form>
 
-                    {notes.length === 0 ? (
+                    {notes.data.length === 0 ? (
                         <div className="rounded-xl border bg-card p-6 text-center">
                             <p className="text-sm text-muted-foreground">
                                 Belum ada catatan layanan.
@@ -147,7 +147,7 @@ export default function AdminCustomerShow({
                         </div>
                     ) : (
                         <ul className="space-y-2">
-                            {notes.map((note) => (
+                            {notes.data.map((note) => (
                                 <li
                                     key={note.id}
                                     className="rounded-xl border bg-card p-3 text-sm"
@@ -163,6 +163,26 @@ export default function AdminCustomerShow({
                                 </li>
                             ))}
                         </ul>
+                    )}
+                    {notes.last_page > 1 && (
+                        <nav aria-label="Halaman catatan layanan" className="flex flex-wrap gap-2">
+                            {notes.links.map((link, index) => (
+                                link.url ? (
+                                    <Link
+                                        key={index}
+                                        href={link.url}
+                                        preserveScroll
+                                        className={`rounded-md border px-3 py-2 text-sm ${link.active ? 'font-semibold bg-muted' : ''}`}
+                                    >
+                                        {link.label.replace('&laquo;', '«').replace('&raquo;', '»')}
+                                    </Link>
+                                ) : (
+                                    <span key={index} className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
+                                        {link.label.replace('&laquo;', '«').replace('&raquo;', '»')}
+                                    </span>
+                                )
+                            ))}
+                        </nav>
                     )}
                 </section>
             </div>

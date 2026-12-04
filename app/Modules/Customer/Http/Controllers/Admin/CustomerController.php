@@ -76,7 +76,15 @@ class CustomerController extends Controller
             ->where('customer_id', $customer->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(20, ['*'], 'notes_page')
+            ->withQueryString()
+            ->through(fn (CustomerServiceNote $note): array => [
+                'id' => $note->id,
+                'note' => $note->note,
+                'order_number' => $note->order_number,
+                'author_name' => $note->author?->name,
+                'created_at_display' => JakartaTime::format($note->created_at),
+            ]);
 
         return Inertia::render('admin/customer/customers/show', [
             'customer' => [
@@ -84,13 +92,7 @@ class CustomerController extends Controller
                 'registered_at_display' => JakartaTime::format($customer->created_at),
             ],
             'orders' => OrderSummaryResource::collection($orders)->resolve(),
-            'notes' => $notes->map(fn (CustomerServiceNote $note): array => [
-                'id' => $note->id,
-                'note' => $note->note,
-                'order_number' => $note->order_number,
-                'author_name' => $note->author?->name,
-                'created_at_display' => JakartaTime::format($note->created_at),
-            ])->values()->all(),
+            'notes' => $notes,
         ]);
     }
 

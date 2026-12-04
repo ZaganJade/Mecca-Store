@@ -75,9 +75,9 @@ it('AC-11.1 menampilkan detail pelanggan dengan riwayat order dan catatan', func
             ->component('admin/customer/customers/show')
             ->where('customer.name', 'Sari Dewi')
             ->has('orders', 1)
-            ->has('notes', 1)
-            ->where('notes.0.note', 'Pelanggan minta ganti ukuran')
-            ->where('notes.0.author_name', $admin->name)
+            ->has('notes.data', 1)
+            ->where('notes.data.0.note', 'Pelanggan minta ganti ukuran')
+            ->where('notes.data.0.author_name', $admin->name)
         );
 });
 
@@ -176,4 +176,32 @@ it('AC-11.7 pelanggan hanya melihat order miliknya sendiri', function () {
     $this->actingAs($customer)
         ->get(route('orders.show', $otherOrder))
         ->assertNotFound();
+});
+ 
+it('memaginasi catatan layanan agar halaman detail tidak memuat seluruh riwayat', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+
+    for ($n = 1; $n <= 27; $n++) {
+        CustomerServiceNote::query()->create([
+            'customer_id' => $customer->id,
+            'author_id' => $admin->id,
+            'note' => "Catatan $n",
+        ]);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.customers.show', $customer))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('notes.data', 20)
+            ->where('notes.total', 27)
+            ->where('notes.last_page', 2)
+        );
+
+    $this->actingAs($admin)
+        ->get(route('admin.customers.show', [$customer, 'notes_page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('notes.data', 7)
+            ->where('notes.current_page', 2)
+        );
 });
