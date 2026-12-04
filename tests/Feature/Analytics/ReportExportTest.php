@@ -274,3 +274,41 @@ it('AC-14.5 signed URL pemohon tidak memberikan akses kepada admin lain', functi
     $this->actingAs($other)->get($url)->assertForbidden();
     $this->actingAs($owner)->get($url)->assertOk();
 });
+
+it('AC-14.5 formula dalam data katalog tidak dieksekusi saat CSV dibuka', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+    $export = ReportExport::query()->create([
+        'report' => 'kpi',
+        'status' => ReportExportStatus::Queued,
+        'period_from' => '2026-12-01',
+        'period_to' => '2026-12-04',
+        'requested_by' => $admin->id,
+    ]);
+
+    $kpis = new class implements KpiReadModel
+    {
+        public function summary(KpiPeriod $period): KpiSnapshot
+        {
+            return new KpiSnapshot(
+                revenue: 0,
+                shippingRevenue: 0,
+                orderCount: 0,
+                averageOrderValue: 0,
+                hppTotal: 0,
+                contributionProfit: 0,
+                profitComplete: true,
+                lowStockSkus: 0,
+                outOfStockSkus: 0,
+                returns: null,
+                topProducts: [['sku' => 'SKU1', 'product_name' => '=HYPERLINK("bad")', 'quantity' => 1, 'revenue' => 0]],
+                campaignSources: [],
+            );
+        }
+    };
+
+    (new BuildReportExport($export->id))->handle($kpis, app(Settings::class));
+
+    $csv = Storage::disk('private')->get($export->refresh()->path);
+    expect($csv)->toContain("'=HYPERLINK");
+});
