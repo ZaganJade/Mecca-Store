@@ -1,7 +1,7 @@
 ---
 id: "2-4"
 title: "Detail Produk, Varian, dan Ketersediaan"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 4 SP |
@@ -41,11 +41,11 @@ So that saya tahu varian mana yang bisa dibeli.
 
 ## Tasks
 
-- [ ] `StockAvailability::available()` + tabel `stock_balances` seed (AD-14)
-- [ ] Halaman detail + pemilih varian; sold out tidak bisa ditambah
-- [ ] Harga agen disembunyikan kecuali agen active (placeholder sampai 11.3)
-- [ ] Test varian habis, harga per varian
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] `StockAvailability::available()` + tabel `stock_balances` seed (AD-14)
+- [x] Halaman detail + pemilih varian; sold out tidak bisa ditambah
+- [x] Harga agen disembunyikan kecuali agen active (placeholder sampai 11.3)
+- [x] Test varian habis, harga per varian
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
