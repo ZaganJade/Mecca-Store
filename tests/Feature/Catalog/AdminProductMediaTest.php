@@ -36,7 +36,7 @@ it('stores a validated image with a random name on the public disk', function ()
 });
 
 it('does not create media when the public disk fails to write the image', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $product = Product::factory()->create();
     $disk = Mockery::mock(FilesystemAdapter::class);
     $disk->shouldReceive('put')->once()->andReturn(false);
