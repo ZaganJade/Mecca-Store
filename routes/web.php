@@ -1,11 +1,12 @@
 <?php
 
-use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
+use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
+use App\Modules\Checkout\Http\Controllers\Storefront\CodEligibilityController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,8 @@ Route::inertia('/', 'welcome')->name('home');
 // Katalog publik dapat diakses guest (AC-2.7); hanya produk aktif yang disajikan.
 Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->name('products.show');
+
+Route::get('checkout/cod', [CodEligibilityController::class, 'show'])->name('checkout.cod');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');

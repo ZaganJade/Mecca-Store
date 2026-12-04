@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Notification\Domain\NotificationDelivery;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Domain\EmailMessage;
+use App\Modules\Notification\Domain\NotificationDelivery;
 use App\Modules\Notification\Infrastructure\OrderEmailNotifier;
 use App\Modules\Notification\Infrastructure\TemplatedEmail;
 use App\Modules\Order\Actions\OpenOrder;
