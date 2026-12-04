@@ -142,3 +142,31 @@ it('AC-15.3 activity log tidak bisa diubah atau dihapus', function () {
 
     expect(DB::table('activity_logs')->count())->toBe(1);
 });
+
+it('memasking kredensial dalam alasan audit, termasuk data log lama', function () {
+    $owner = User::factory()->owner()->create();
+
+    app(AuditLog::class)->record(
+        actorId: $owner->id,
+        actorRole: 'owner',
+        action: 'setting.changed',
+        objectType: 'setting',
+        reason: 'password=rahasia123 Bearer abc.def token:xyz',
+    );
+
+    $record = ActivityLog::query()->firstOrFail();
+    expect($record->reason)->not->toContain('rahasia123')
+        ->not->toContain('abc.def')
+        ->not->toContain('token:xyz');
+
+    // Old rows may predate sanitization at insertion time.
+    \Illuminate\Support\Facades\DB::table('activity_logs')
+        ->where('id', $record->id)
+        ->update(['reason' => 'api_key=legacy-secret']);
+
+    $this->actingAs($owner)
+        ->get(route('admin.activity-log.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('logs.data.0.reason', 'api_key=[REDACTED]')
+        );
+});

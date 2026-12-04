@@ -40,7 +40,7 @@ final class DatabaseAuditLog implements AuditLog
             'reference' => $reference,
             'before_state' => $before !== null ? json_encode($this->sanitize($before)) : null,
             'after_state' => $after !== null ? json_encode($this->sanitize($after)) : null,
-            'reason' => $reason,
+            'reason' => AuditTextMasker::mask($reason),
             'ip_address_masked' => $this->maskIp($ipAddress),
             'created_at' => now(),
         ]);
