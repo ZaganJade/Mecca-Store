@@ -54,7 +54,7 @@ final class BuildReportExport implements ShouldQueue
             $rows = 0;
 
             foreach ($this->rows($snapshot) as $row) {
-                fputcsv($handle, $row, escape: '\\');
+                fputcsv($handle, array_map(self::safeCsvValue(...), $row), escape: '\\');
                 $rows++;
             }
 
@@ -92,6 +92,18 @@ final class BuildReportExport implements ShouldQueue
 
             throw $exception;
         }
+    }
+
+    /**
+     * Hindari formula injection ketika data CSV dibuka di aplikasi spreadsheet.
+     */
+    private static function safeCsvValue(int|string $value): int|string
+    {
+        if (is_string($value) && preg_match('/^\\s*[=+\\-@]/', $value) === 1) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**
