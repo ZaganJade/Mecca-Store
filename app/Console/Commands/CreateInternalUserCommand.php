@@ -48,6 +48,10 @@ final class CreateInternalUserCommand extends Command
             ? trim($reasonOpt)
             : 'CLI provisioning';
 
+        $passwordRule = app()->environment('local', 'testing')
+            ? Password::default()
+            : Password::min(12)->mixedCase()->letters()->numbers()->symbols();
+
         $validator = Validator::make(
             [
                 'name' => $name,
@@ -59,7 +63,7 @@ final class CreateInternalUserCommand extends Command
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255'],
                 'role' => ['required', 'in:owner,admin'],
-                'password' => ['required', 'string', 'min:8', Password::default()],
+                'password' => ['required', 'string', 'min:8', Password::default(), $passwordRule],
             ],
         );
 
