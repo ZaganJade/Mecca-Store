@@ -63,13 +63,16 @@ final class BuildReportExport implements ShouldQueue
             fclose($handle);
 
             $path = sprintf(
-                'reports/%s-%s-%s.csv',
+                'reports/%s-%s-%s-%s.csv',
                 $export->report,
                 $export->period_from->format('Ymd'),
                 $export->period_to->format('Ymd'),
+                $export->id,
             );
 
-            Storage::disk('private')->put($path, $csv);
+            if (! Storage::disk('private')->put($path, $csv)) {
+                throw new \RuntimeException('Gagal menyimpan berkas ekspor pada private disk.');
+            }
 
             $hours = (int) $settings->get('report.export_expiry_hours', 24);
 
