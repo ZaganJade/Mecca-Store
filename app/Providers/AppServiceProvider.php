@@ -18,6 +18,8 @@ use App\Modules\Notification\Infrastructure\MailerEmailSender;
 use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
 use App\Modules\Notification\Listeners\SendOrderPaidEmail;
 use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
+use App\Modules\Checkout\Contracts\CodEligibilityCheck;
+use App\Modules\Checkout\Infrastructure\SettingsCodEligibility;
 use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureSkuCatalog;
 use App\Modules\Checkout\Listeners\MergeGuestCartOnLogin;
@@ -48,10 +50,10 @@ use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -76,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
+        $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
