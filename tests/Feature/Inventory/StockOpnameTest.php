@@ -17,6 +17,7 @@ use App\Modules\Pricing\Domain\HppComponentType;
 use App\Modules\Pricing\Domain\HppVersion;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 9.2 — Stock Opname dengan Approval (AC-9.3, AC-9.4, AC-9.7)
@@ -337,7 +338,7 @@ it('menolak approval saat saldo berubah setelah variance dihitung', function () 
 });
 
 it('menolak approval selama job variance masih mengantre', function () {
-    \Illuminate\Support\Facades\Queue::fake();
+    Queue::fake();
     $admin = User::factory()->admin()->create();
     $owner = User::factory()->owner()->create();
     $variant = opnameVariant(onHand: 10);

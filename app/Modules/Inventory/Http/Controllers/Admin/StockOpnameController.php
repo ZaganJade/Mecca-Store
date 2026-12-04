@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Actions\CreateStockOpname;
 use App\Modules\Inventory\Actions\DecideStockOpname;
 use App\Modules\Inventory\Actions\SubmitStockOpname;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Inventory\Domain\StockOpname;
 use App\Modules\Inventory\Domain\StockOpnameStatus;
@@ -102,7 +103,7 @@ class StockOpnameController extends Controller
             ],
             'can_decide' => $opname->status->canMoveTo(StockOpnameStatus::Applied)
                 && $opname->variance_computed_at !== null
-                && request()->user()?->role === \App\Modules\Identity\Domain\Enums\UserRole::Owner,
+                && request()->user()?->role === UserRole::Owner,
         ]);
     }
 

@@ -6,8 +6,8 @@ use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Domain\Exceptions\StockOpnameViolation;
-use App\Modules\Inventory\Domain\StockMovementType;
 use App\Modules\Inventory\Domain\StockBalance;
+use App\Modules\Inventory\Domain\StockMovementType;
 use App\Modules\Inventory\Domain\StockOpname;
 use App\Modules\Inventory\Domain\StockOpnameLine;
 use App\Modules\Inventory\Domain\StockOpnameStatus;
@@ -82,7 +82,8 @@ final class DecideStockOpname
                         ->lockForUpdate()
                         ->first();
 
-                    if ((int) ($current?->on_hand ?? 0) !== (int) $line->system_on_hand) {
+                    $currentOnHand = $current === null ? 0 : (int) $current->on_hand;
+                    if ($currentOnHand !== (int) $line->system_on_hand) {
                         throw StockOpnameViolation::staleBalance();
                     }
                 }
