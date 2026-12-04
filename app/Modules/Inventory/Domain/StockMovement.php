@@ -7,6 +7,7 @@ use App\Modules\Catalog\Domain\ProductVariant;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
 
 /**
  * Ledger movement stok append-only (DAT-13). Tidak ada update/delete.
@@ -31,6 +32,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StockMovement extends Model
 {
     public const UPDATED_AT = null;
+
+    protected static function booted(): void
+    {
+        static::updating(fn () => throw new LogicException('Movement stok bersifat append-only.'));
+        static::deleting(fn () => throw new LogicException('Movement stok bersifat append-only.'));
+    }
 
     /**
      * @return array<string, string>
