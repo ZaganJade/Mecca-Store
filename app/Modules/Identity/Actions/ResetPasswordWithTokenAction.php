@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Identity\Domain\Enums\UserStatus;
 use App\Modules\Identity\Domain\Models\AuthSession;
 use App\Modules\Identity\Domain\Models\AuthToken;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -72,6 +73,15 @@ final class ResetPasswordWithTokenAction
                 ->where('user_id', $user->id)
                 ->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);
+
+            if (Config::string('session.driver') === 'database') {
+                $connection = config('session.connection');
+
+                DB::connection(is_string($connection) ? $connection : null)
+                    ->table(Config::string('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
 
             $this->auditLog->record(
                 actorId: $user->id,
