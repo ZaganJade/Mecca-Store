@@ -14,8 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('orders', [CustomerOrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
 
-    // TODO(1.3): batasi ke peran admin/owner (AD-5).
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     });

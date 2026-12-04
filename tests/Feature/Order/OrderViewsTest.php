@@ -120,8 +120,17 @@ it('AC-7.3 requires login for the customer order history', function () {
     $this->get(route('orders.index'))->assertRedirect(route('login'));
 });
 
+it('AC-1.6 prevents customers from accessing the administration dashboard and orders', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.dashboard'))
+        ->assertForbidden();
+
+    $this->get(route('admin.orders.index'))->assertForbidden();
+    $this->get(route('admin.orders.show', Order::factory()->create()))->assertForbidden();
+});
+
 it('AC-7.3 lets admin see every order and filter by status and time', function () {
-    $admin = User::factory()->create();
+    $admin = User::factory()->admin()->create();
     $a = Order::factory()->status(OrderStatus::Confirmed)->create(['placed_at' => now()->subDays(10)]);
     $b = Order::factory()->status(OrderStatus::Confirmed)->create(['placed_at' => now()]);
     Order::factory()->status(OrderStatus::Cancelled)->create(['placed_at' => now()]);
@@ -159,7 +168,7 @@ it('AC-7.3 lets admin see every order and filter by status and time', function (
 });
 
 it('AC-7.3 rejects invalid admin filters', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.orders.index', ['status' => 'pre_order', 'from' => '2026-12-10', 'to' => '2026-12-01']))
         ->assertSessionHasErrors(['status', 'to']);
 });
