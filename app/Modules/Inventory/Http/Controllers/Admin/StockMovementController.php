@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Inventory\Domain\StockMovement;
 use App\Modules\Inventory\Domain\StockMovementType;
 use App\Modules\Inventory\Http\Resources\StockMovementResource;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,8 +17,14 @@ class StockMovementController extends Controller
     {
         $search = trim($request->string('q')->toString());
         $type = $request->string('type')->toString();
-        $from = $request->date('from');
-        $to = $request->date('to');
+        $dates = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
+        $from = $dates['from'] ?? null;
+        $to = $dates['to'] ?? null;
+        $start = $from === null ? null : CarbonImmutable::parse($from, 'Asia/Jakarta')->startOfDay()->utc();
+        $end = $to === null ? null : CarbonImmutable::parse($to, 'Asia/Jakarta')->startOfDay()->addDay()->utc();
 
         $movements = StockMovement::query()
             ->with(['variant.product', 'actor'])
@@ -28,8 +35,8 @@ class StockMovementController extends Controller
                 });
             })
             ->when(StockMovementType::tryFrom($type) !== null, fn ($query) => $query->where('type', $type))
-            ->when($from !== null, fn ($query) => $query->whereDate('created_at', '>=', $from))
-            ->when($to !== null, fn ($query) => $query->whereDate('created_at', '<=', $to))
+            ->when($start !== null, fn ($query) => $query->where('created_at', '>=', $start))
+            ->when($end !== null, fn ($query) => $query->where('created_at', '<', $end))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(50)
@@ -41,8 +48,8 @@ class StockMovementController extends Controller
             'filters' => [
                 'q' => $search,
                 'type' => $type,
-                'from' => $from?->toDateString(),
-                'to' => $to?->toDateString(),
+                'from' => $from,
+                'to' => $to,
             ],
             'types' => array_map(
                 fn (StockMovementType $item): array => ['value' => $item->value, 'label' => $item->label()],
