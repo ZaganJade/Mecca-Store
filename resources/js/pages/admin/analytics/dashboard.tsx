@@ -106,6 +106,12 @@ export default function AnalyticsDashboard({
                         <p className="text-sm text-muted-foreground">
                             {period.from} sampai {period.to} (WIB)
                         </p>
+                        <Link
+                            href="/admin/analytics/exports"
+                            className="mt-1 inline-block text-sm font-medium underline"
+                        >
+                            Ekspor laporan CSV
+                        </Link>
                     </div>
                     <form
                         onSubmit={submit}

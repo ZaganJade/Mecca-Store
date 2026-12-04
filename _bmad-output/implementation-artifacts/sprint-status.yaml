@@ -126,7 +126,7 @@ development_status:
   14-1-read-model-metrik-dan-uji-metric-dictionary: ready-for-dev
   14-2-dashboard-kpi-dan-drill-down: review
   14-3-laporan-sumber-campaign: ready-for-dev
-  14-4-ekspor-laporan-csv: ready-for-dev
+  14-4-ekspor-laporan-csv: review
   epic-14-retrospective: optional
 
   epic-15: backlog

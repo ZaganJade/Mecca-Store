@@ -49,6 +49,9 @@ class SettingsSeeder extends Seeder
 
             'upload.max_mb' => 5,
             'upload.max_files' => 5,
+
+            // FIXTURE DEV — masa berlaku berkas ekspor laporan (FR-041).
+            'report.export_expiry_hours' => 24,
         ];
     }
 
