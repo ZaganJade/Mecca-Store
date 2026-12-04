@@ -11,6 +11,12 @@ return new class extends Migration
         // Replacement barang retur (FR-037, BRULE-22). WAJIB punya referensi sendiri:
         // order pengganti, shipment pengganti, dan movement tersendiri, agar tidak
         // tertukar dengan order/retur asal.
+        // Satu baris per hari menjadi titik penguncian nomor replacement.
+        Schema::create('return_replacement_sequences', function (Blueprint $table) {
+            $table->string('date', 8)->primary();
+            $table->unsignedBigInteger('last_number')->default(0);
+        });
+
         Schema::create('return_replacements', function (Blueprint $table) {
             $table->id();
             $table->string('replacement_number', 40)->unique();
@@ -27,7 +33,7 @@ return new class extends Migration
             $table->string('replacement_shipment_number', 40)->nullable()->unique();
 
             // Movement penambah stok pengganti, terpisah dari movement retur.
-            $table->string('movement_reference', 100)->nullable();
+            $table->string('movement_reference', 100)->nullable()->unique();
 
             $table->foreignId('product_variant_id')->constrained('product_variants')->restrictOnDelete();
             $table->unsignedInteger('quantity')->default(1);
@@ -43,5 +49,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('return_replacements');
+        Schema::dropIfExists('return_replacement_sequences');
     }
 };
