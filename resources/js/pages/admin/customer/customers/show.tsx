@@ -27,6 +27,8 @@ export default function AdminCustomerShow({
 }) {
     const form = useForm({ note: '', order_number: '' });
     const errors = form.errors as Record<string, string | undefined>;
+    const previousNotesHref = `?notes_page=${notes.current_page - 1}`;
+    const nextNotesHref = `?notes_page=${notes.current_page + 1}`;
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -170,18 +172,10 @@ export default function AdminCustomerShow({
                                 {notes.current_page} / {notes.last_page}
                             </span>
                             {notes.current_page > 1 && (
-                                <Link
-                                    href={`?notes_page=${notes.current_page - 1}`}
-                                >
-                                    Sebelumnya
-                                </Link>
+                                <Link href={previousNotesHref}>Sebelumnya</Link>
                             )}
                             {notes.current_page < notes.last_page && (
-                                <Link
-                                    href={`?notes_page=${notes.current_page + 1}`}
-                                >
-                                    Berikutnya
-                                </Link>
+                                <Link href={nextNotesHref}>Berikutnya</Link>
                             )}
                         </nav>
                     )}
