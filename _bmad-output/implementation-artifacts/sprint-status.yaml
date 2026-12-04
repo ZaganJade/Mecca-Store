@@ -78,8 +78,8 @@ development_status:
   epic-6-retrospective: optional
 
   epic-7: backlog
-  7-1-model-order-dan-state-machine: ready-for-dev
-  7-2-konfirmasi-invoice-dan-riwayat-order: ready-for-dev
+  7-1-model-order-dan-state-machine: review
+  7-2-konfirmasi-invoice-dan-riwayat-order: review
   7-3-pembatalan-order: ready-for-dev
   7-4-notifikasi-email-order: ready-for-dev
   epic-7-retrospective: optional
