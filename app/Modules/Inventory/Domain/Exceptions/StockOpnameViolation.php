@@ -25,6 +25,16 @@ final class StockOpnameViolation extends DomainException
         return new self('Alasan wajib diisi untuk penolakan atau pembatalan opname.');
     }
 
+    public static function varianceNotReady(): self
+    {
+        return new self('Perhitungan selisih opname belum selesai.');
+    }
+
+    public static function staleBalance(): self
+    {
+        return new self('Saldo stok berubah sejak opname dihitung. Hitung ulang opname sebelum menerapkan penyesuaian.');
+    }
+
     public static function noLines(): self
     {
         return new self('Opname tanpa baris hitung tidak bisa diajukan.');

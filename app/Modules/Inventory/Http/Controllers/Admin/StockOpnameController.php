@@ -100,7 +100,9 @@ class StockOpnameController extends Controller
                     'variance_value' => $line->variance_value,
                 ])->values()->all(),
             ],
-            'can_decide' => $opname->status->canMoveTo(StockOpnameStatus::Applied),
+            'can_decide' => $opname->status->canMoveTo(StockOpnameStatus::Applied)
+                && $opname->variance_computed_at !== null
+                && request()->user()?->role === \App\Modules\Identity\Domain\Enums\UserRole::Owner,
         ]);
     }
 

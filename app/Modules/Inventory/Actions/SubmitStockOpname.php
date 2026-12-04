@@ -31,7 +31,12 @@ final class SubmitStockOpname
                 throw StockOpnameViolation::noLines();
             }
 
-            $opname->forceFill(['submitted_at' => now()])->save();
+            $beforeStatus = $opname->status->value;
+            $opname->forceFill([
+                'status' => StockOpnameStatus::Submitted,
+                'submitted_at' => now(),
+                'variance_computed_at' => null,
+            ])->save();
 
             $this->auditLog->record(
                 actorId: $actor->id,
@@ -39,7 +44,8 @@ final class SubmitStockOpname
                 action: 'stock_opname.submitted',
                 objectType: 'stock_opname',
                 objectId: (string) $opname->id,
-                before: ['status' => $opname->status->value],
+                before: ['status' => $beforeStatus],
+                after: ['status' => StockOpnameStatus::Submitted->value],
             );
 
             return $opname;

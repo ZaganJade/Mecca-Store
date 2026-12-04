@@ -2,7 +2,6 @@
 
 namespace App\Modules\Inventory\Jobs;
 
-use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Inventory\Domain\OpnameApprovalPolicy;
 use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Inventory\Domain\StockOpname;
@@ -22,12 +21,12 @@ final class RecomputeStockOpnameVariance implements ShouldQueue
 
     public function __construct(public readonly int $opnameId) {}
 
-    public function handle(HppLookup $hpp, OpnameApprovalPolicy $policy, Settings $settings): void
+    public function handle(HppLookup $hpp, OpnameApprovalPolicy $policy): void
     {
         DB::transaction(function () use ($hpp, $policy): void {
             $opname = StockOpname::query()->lockForUpdate()->find($this->opnameId);
 
-            if ($opname === null || $opname->status->isFinal()) {
+            if ($opname === null || $opname->status !== StockOpnameStatus::Submitted) {
                 return;
             }
 
@@ -43,6 +42,7 @@ final class RecomputeStockOpnameVariance implements ShouldQueue
             foreach ($lines as $line) {
                 $system = (int) (StockBalance::query()
                     ->where('product_variant_id', $line->product_variant_id)
+                    ->lockForUpdate()
                     ->value('on_hand') ?? 0);
 
                 $variance = $line->counted_on_hand - $system;
@@ -59,14 +59,10 @@ final class RecomputeStockOpnameVariance implements ShouldQueue
             $requires = $policy->requiresApproval($opname->lines()->get());
             $next = $requires ? StockOpnameStatus::PendingApproval : StockOpnameStatus::Submitted;
 
-            if ($opname->status === StockOpnameStatus::Draft) {
-                $opname->forceFill([
-                    'status' => $next,
-                    'submitted_at' => now(),
-                ])->save();
-            } elseif ($opname->status === StockOpnameStatus::Submitted && $requires) {
-                $opname->forceFill(['status' => StockOpnameStatus::PendingApproval])->save();
-            }
+            $opname->forceFill([
+                'status' => $next,
+                'variance_computed_at' => now(),
+            ])->save();
         });
     }
 }

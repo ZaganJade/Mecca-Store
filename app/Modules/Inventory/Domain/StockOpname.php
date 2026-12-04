@@ -22,12 +22,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $created_by
  * @property int|null $decided_by
  * @property string|null $decision_reason
+ * @property CarbonImmutable|null $variance_computed_at
  * @property CarbonImmutable|null $submitted_at
  * @property CarbonImmutable|null $decided_at
  * @property CarbonImmutable|null $applied_at
  * @property CarbonImmutable $created_at
  */
-#[Fillable(['code', 'status', 'notes', 'created_by', 'decided_by', 'decision_reason', 'submitted_at', 'decided_at', 'applied_at'])]
+#[Fillable(['code', 'status', 'notes', 'created_by', 'decided_by', 'decision_reason', 'submitted_at', 'variance_computed_at', 'decided_at', 'applied_at'])]
 class StockOpname extends Model
 {
     /** @use HasFactory<StockOpnameFactory> */
@@ -46,6 +47,7 @@ class StockOpname extends Model
         return [
             'status' => StockOpnameStatus::class,
             'submitted_at' => 'immutable_datetime',
+            'variance_computed_at' => 'immutable_datetime',
             'decided_at' => 'immutable_datetime',
             'applied_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',

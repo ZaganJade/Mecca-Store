@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Domain\Exceptions\StockOpnameViolation;
 use App\Modules\Inventory\Domain\StockMovementType;
+use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Inventory\Domain\StockOpname;
 use App\Modules\Inventory\Domain\StockOpnameLine;
 use App\Modules\Inventory\Domain\StockOpnameStatus;
@@ -69,8 +70,25 @@ final class DecideStockOpname
             }
 
             if ($next === StockOpnameStatus::Applied) {
+                if ($opname->variance_computed_at === null) {
+                    throw StockOpnameViolation::varianceNotReady();
+                }
+
+                // Recheck locked stock balances against the variance snapshot.
+                $lines = $opname->lines()->orderBy('product_variant_id')->get();
+                foreach ($lines as $line) {
+                    $current = StockBalance::query()
+                        ->where('product_variant_id', $line->product_variant_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ((int) ($current?->on_hand ?? 0) !== (int) $line->system_on_hand) {
+                        throw StockOpnameViolation::staleBalance();
+                    }
+                }
+
                 /** @var StockOpnameLine $line */
-                foreach ($opname->lines()->get() as $line) {
+                foreach ($lines as $line) {
                     if ($line->variance === 0) {
                         continue;
                     }

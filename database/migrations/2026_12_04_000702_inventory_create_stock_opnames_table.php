@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('decision_reason', 500)->nullable();
             $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('variance_computed_at')->nullable();
             $table->timestamp('decided_at')->nullable();
             $table->timestamp('applied_at')->nullable();
             $table->timestamps();

@@ -321,3 +321,29 @@ it('denies customers access to stock opname pages', function () {
         ->get(route('admin.stock.opnames.index'))
         ->assertForbidden();
 });
+
+it('menolak approval saat saldo berubah setelah variance dihitung', function () {
+    $admin = User::factory()->admin()->create();
+    $owner = User::factory()->owner()->create();
+    $variant = opnameVariant(onHand: 10);
+    $opname = app(CreateStockOpname::class)->handle($admin, [$variant->id => 8]);
+    $opname = app(SubmitStockOpname::class)->handle($opname, $admin);
+    app(RecordStockMovement::class)->handle($variant->id, StockMovementType::In, 5, reason: 'Penerimaan stok baru');
+    expect(fn () => app(DecideStockOpname::class)->approve($opname, $owner))
+        ->toThrow(StockOpnameViolation::class, 'Saldo stok berubah');
+    expect(onHandOf($variant))->toBe(15)
+        ->and($opname->refresh()->status)->not->toBe(StockOpnameStatus::Applied)
+        ->and(StockMovement::query()->where('type', StockMovementType::Adjust)->count())->toBe(0);
+});
+
+it('menolak approval selama job variance masih mengantre', function () {
+    \Illuminate\Support\Facades\Queue::fake();
+    $admin = User::factory()->admin()->create();
+    $owner = User::factory()->owner()->create();
+    $variant = opnameVariant(onHand: 10);
+    $opname = app(CreateStockOpname::class)->handle($admin, [$variant->id => 8]);
+    $opname = app(SubmitStockOpname::class)->handle($opname, $admin);
+    expect($opname->status)->toBe(StockOpnameStatus::Submitted);
+    expect(fn () => app(DecideStockOpname::class)->approve($opname, $owner))
+        ->toThrow(StockOpnameViolation::class, 'Perhitungan selisih');
+});
