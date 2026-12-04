@@ -11,7 +11,7 @@ use LogicException;
 // Story 9.1 — Riwayat Movement Stok (AC-9.1, AC-9.2, AC-9.6)
 
 it('renders the movement history with filters', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $variant = ProductVariant::factory()->create(['sku' => 'MCK-HIST-01']);
     $action = app(RecordStockMovement::class);
     $action->handle($variant->id, StockMovementType::In, 10, reason: 'Stok awal');
