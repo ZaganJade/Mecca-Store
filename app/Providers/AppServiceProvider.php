@@ -24,6 +24,7 @@ use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
@@ -61,6 +62,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
+use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -110,6 +113,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
+        Event::listen(TwoFactorAuthenticationConfirmed::class, RecordTwoFactorAuditLog::class);
+        Event::listen(TwoFactorAuthenticationDisabled::class, RecordTwoFactorAuditLog::class);
         // Restock retur hanya untuk barang yang lolos inspeksi (BRULE-21).
         Event::listen(ReturnInspected::class, RestockInspectedReturn::class);
     }

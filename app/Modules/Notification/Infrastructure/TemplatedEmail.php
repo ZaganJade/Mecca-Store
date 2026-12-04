@@ -29,6 +29,7 @@ final class TemplatedEmail extends Mailable
     public function content(): Content
     {
         $view = match ($this->template) {
+            'auth.password_reset' => 'mail.auth.password-reset',
             'order.placed' => 'mail.order.placed',
             'order.paid' => 'mail.order.paid',
             'order.cancelled' => 'mail.order.cancelled',

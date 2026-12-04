@@ -83,4 +83,5 @@ require __DIR__.'/order.php';
 require __DIR__.'/pricing.php';
 require __DIR__.'/cart.php';
 require __DIR__.'/analytics.php';
+require __DIR__.'/identity.php';
 require __DIR__.'/administration.php';
