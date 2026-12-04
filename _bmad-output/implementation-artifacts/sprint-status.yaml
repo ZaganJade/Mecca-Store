@@ -113,7 +113,7 @@ development_status:
   12-2-review-retur-dan-status: ready-for-dev
   12-3-inspeksi-dan-restock: ready-for-dev
   12-4-refund-terkendali: ready-for-dev
-  12-5-replacement: ready-for-dev
+  12-5-replacement: review
   epic-12-retrospective: optional
 
   epic-13: backlog
