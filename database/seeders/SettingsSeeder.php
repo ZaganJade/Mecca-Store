@@ -14,6 +14,12 @@ class SettingsSeeder extends Seeder
             'security.lockout_minutes' => 15,
             'security.reset_token_minutes' => 30,
             'security.totp_roles' => ['owner', 'admin'],
+
+            // FIXTURE DEV — PRD §12A (bukan nilai produksi, bisa diganti owner via Settings).
+            'cod.areas' => ['AREA-COD-1', 'AREA-COD-2'],
+            'cod.max_order_value' => 1_500_000,
+            'cod.max_failed_history' => 2,
+            'cod.failed_window_days' => 90,
         ];
 
         $now = now();

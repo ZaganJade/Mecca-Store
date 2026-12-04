@@ -28,7 +28,13 @@ class ProductFactory extends Factory
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(1000, 999999),
             'description' => fake()->sentence(12),
             'status' => CatalogStatus::Active,
+            'cod_eligible' => true,
         ];
+    }
+
+    public function codIneligible(): static
+    {
+        return $this->state(fn (): array => ['cod_eligible' => false]);
     }
 
     public function inactive(): static

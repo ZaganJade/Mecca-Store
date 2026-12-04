@@ -24,3 +24,18 @@ export type CartPageProps = {
     cart: CartSummary;
     max_qty: number;
 };
+
+export type CodRejectionReason = {
+    code:
+        | 'area_not_covered'
+        | 'above_max_value'
+        | 'product_not_eligible'
+        | 'too_many_failed_deliveries';
+    message: string;
+};
+
+export type CodEligibility = {
+    available: boolean;
+    reasons: CodRejectionReason[];
+    max_order_value: number | null;
+};
