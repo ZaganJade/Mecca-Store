@@ -165,8 +165,9 @@ it('memasking kredensial dalam alasan audit, termasuk data log lama', function (
         ->update(['reason' => 'api_key=legacy-secret']);
 
     $this->actingAs($owner)
-        ->get(route('admin.activity-log.index'))
+        ->get(route('admin.activity-log.index', ['action' => 'setting.changed']))
         ->assertInertia(fn (Assert $page) => $page
+            ->has('logs.data', 1)
             ->where('logs.data.0.reason', 'api_key=[REDACTED]')
         );
 });
