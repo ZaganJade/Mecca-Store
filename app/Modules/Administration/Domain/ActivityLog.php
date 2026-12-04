@@ -25,6 +25,10 @@ use LogicException;
 #[Fillable(['actor_role', 'actor_id', 'action', 'object_type', 'object_id', 'before_state', 'after_state', 'reason', 'ip_address_masked', 'created_at'])]
 class ActivityLog extends Model
 {
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     public const UPDATED_AT = null;
 
     protected static function booted(): void
