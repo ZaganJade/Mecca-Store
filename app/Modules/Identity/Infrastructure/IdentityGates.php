@@ -3,7 +3,7 @@
 namespace App\Modules\Identity\Infrastructure;
 
 use App\Models\User;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -21,7 +21,7 @@ final class IdentityGates
     public static function register(): void
     {
         Gate::define(self::ACCESS_ADMIN, fn (User $user): bool => $user->role->isStaff());
-        Gate::define(self::OWNER_ONLY, fn (User $user): bool => $user->role === Role::Owner);
+        Gate::define(self::OWNER_ONLY, fn (User $user): bool => $user->role === UserRole::Owner);
         Gate::define(self::SHOP, fn (User $user): bool => $user->role->isShopper());
     }
 

@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -25,18 +25,18 @@ it('AC-1.6 registers public sign-ups as customers only', function () {
         'role' => 'owner',
     ]);
 
-    expect(User::query()->where('email', 'baru@example.test')->firstOrFail()->role)->toBe(Role::Customer);
+    expect(User::query()->where('email', 'baru@example.test')->firstOrFail()->role)->toBe(UserRole::Customer);
 });
 
-it('AC-1.6 restricts admin screens to admin and owner on the server', function (Role $role, int $status) {
+it('AC-1.6 restricts admin screens to admin and owner on the server', function (UserRole $role, int $status) {
     $this->actingAs(User::factory()->role($role)->create())
         ->get('/_test/admin-area')
         ->assertStatus($status);
 })->with([
-    'customer' => [Role::Customer, 403],
-    'agent' => [Role::Agent, 403],
-    'admin' => [Role::Admin, 200],
-    'owner' => [Role::Owner, 200],
+    'customer' => [UserRole::Customer, 403],
+    'agent' => [UserRole::Agent, 403],
+    'admin' => [UserRole::Admin, 200],
+    'owner' => [UserRole::Owner, 200],
 ]);
 
 it('AC-1.6 restricts owner-only actions to the owner', function () {
@@ -72,6 +72,6 @@ it('AC-1.6 cannot raise a role through mass assignment', function () {
     $user = User::factory()->create();
     $user->fill(['role' => 'owner'])->save();
 
-    expect($user->refresh()->role)->toBe(Role::Customer)
+    expect($user->refresh()->role)->toBe(UserRole::Customer)
         ->and(Gate::forUser($user)->allows(IdentityGates::ACCESS_ADMIN))->toBeFalse();
 });

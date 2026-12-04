@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'role' => Role::Customer,
+            'role' => UserRole::Customer,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
@@ -60,23 +60,23 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function role(Role $role): static
+    public function role(UserRole $role): static
     {
         return $this->state(fn (array $attributes) => ['role' => $role]);
     }
 
     public function admin(): static
     {
-        return $this->role(Role::Admin);
+        return $this->role(UserRole::Admin);
     }
 
     public function owner(): static
     {
-        return $this->role(Role::Owner);
+        return $this->role(UserRole::Owner);
     }
 
     public function agent(): static
     {
-        return $this->role(Role::Agent);
+        return $this->role(UserRole::Agent);
     }
 }

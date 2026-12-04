@@ -1,7 +1,7 @@
 ---
 id: "7-1"
 title: "Model Order dan State Machine"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 2 SP |
@@ -41,10 +41,10 @@ So that transaksi dapat ditelusuri tanpa status liar.
 
 ## Tasks
 
-- [ ] Tabel orders/order_items/order_status_histories modul Order
-- [ ] `order_number` unik (AD-10); `OrderTransitions::apply` sesuai FSD 5.3.2
-- [ ] Tanpa status pre-order/PO; test transisi invalid ditolak
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel orders/order_items/order_status_histories modul Order
+- [x] `order_number` unik (AD-10); `OrderTransitions::apply` sesuai FSD 5.3.2
+- [x] Tanpa status pre-order/PO; test transisi invalid ditolak
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

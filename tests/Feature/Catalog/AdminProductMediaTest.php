@@ -3,6 +3,10 @@
 use App\Models\User;
 use App\Modules\Catalog\Domain\Product;
 use App\Modules\Catalog\Domain\ProductMedia;
+<<<<<<< HEAD
+=======
+use Illuminate\Filesystem\FilesystemAdapter;
+>>>>>>> origin/main
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,7 +17,11 @@ beforeEach(function () {
 });
 
 it('stores a validated image with a random name on the public disk', function () {
+<<<<<<< HEAD
     $user = User::factory()->create();
+=======
+    $user = User::factory()->admin()->create();
+>>>>>>> origin/main
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -34,8 +42,29 @@ it('stores a validated image with a random name on the public disk', function ()
     Storage::disk('public')->assertExists($media->path);
 });
 
+<<<<<<< HEAD
 it('rejects files that are not allowed images', function () {
     $user = User::factory()->create();
+=======
+it('does not create media when the public disk fails to write the image', function () {
+    $user = User::factory()->admin()->create();
+    $product = Product::factory()->create();
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    $disk->shouldReceive('put')->once()->andReturn(false);
+    Storage::shouldReceive('disk')->with('public')->andReturn($disk);
+
+    $this->actingAs($user)
+        ->post(route('admin.media.store', $product), [
+            'file' => UploadedFile::fake()->image('shirt.jpg', 300, 300),
+        ])
+        ->assertSessionHasErrors('file');
+
+    $this->assertDatabaseCount('product_media', 0);
+});
+
+it('rejects files that are not allowed images', function () {
+    $user = User::factory()->admin()->create();
+>>>>>>> origin/main
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -48,7 +77,11 @@ it('rejects files that are not allowed images', function () {
 });
 
 it('reorders media by the submitted id sequence', function () {
+<<<<<<< HEAD
     $user = User::factory()->create();
+=======
+    $user = User::factory()->admin()->create();
+>>>>>>> origin/main
     $product = Product::factory()->create();
     $first = ProductMedia::factory()->for($product)->create(['sort_order' => 0]);
     $second = ProductMedia::factory()->for($product)->create(['sort_order' => 1]);
@@ -66,7 +99,11 @@ it('reorders media by the submitted id sequence', function () {
 });
 
 it('deletes the media row and its stored file', function () {
+<<<<<<< HEAD
     $user = User::factory()->create();
+=======
+    $user = User::factory()->admin()->create();
+>>>>>>> origin/main
     $media = ProductMedia::factory()->create();
     Storage::disk('public')->put($media->path, 'dummy');
 
@@ -79,7 +116,11 @@ it('deletes the media row and its stored file', function () {
 });
 
 it('rejects reordering media from another product', function () {
+<<<<<<< HEAD
     $user = User::factory()->create();
+=======
+    $user = User::factory()->admin()->create();
+>>>>>>> origin/main
     $product = Product::factory()->create();
     $foreign = ProductMedia::factory()->create();
 

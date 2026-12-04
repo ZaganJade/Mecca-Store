@@ -1,7 +1,11 @@
 ---
 id: "2-1"
 title: "Admin Kelola Kategori dan Produk"
+<<<<<<< HEAD
 status: in-progress
+=======
+status: review
+>>>>>>> origin/main
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +23,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
+<<<<<<< HEAD
 | Status | In Progress |
+=======
+| Status | Review |
+>>>>>>> origin/main
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |
@@ -39,11 +47,11 @@ So that katalog dapat disiapkan sebelum toko dibuka.
 
 ## Tasks
 
-- [ ] Migrasi kategori/produk modul Catalog
-- [ ] Halaman admin list (pola tabel <768 px) + form produk/kategori
-- [ ] Audit perubahan produk via `AuditLog`
-- [ ] Test validasi + permission admin
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Migrasi kategori/produk modul Catalog
+- [x] Halaman admin list (pola tabel <768 px) + form produk/kategori
+- [x] Audit perubahan produk via `AuditLog`
+- [x] Test validasi + permission admin
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { ImageOff } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import StorefrontLayout from '@/layouts/storefront-layout';
 import { cn } from '@/lib/utils';
@@ -17,10 +17,6 @@ const rupiah = new Intl.NumberFormat('id-ID', {
     maximumFractionDigits: 0,
 });
 
-function unique(values: (string | null)[]): string[] {
-    return [...new Set(values.filter((v): v is string => Boolean(v)))];
-}
-
 export default function ProductDetail({
     product,
     media,
@@ -32,47 +28,32 @@ export default function ProductDetail({
     variants: StorefrontVariant[];
     default_variant_id: number | null;
 }) {
-    const initial = variants.find((v) => v.id === default_variant_id) ?? null;
-    const [size, setSize] = useState<string | null>(initial?.size ?? null);
-    const [color, setColor] = useState<string | null>(initial?.color ?? null);
+    const [selectedId, setSelectedId] = useState(default_variant_id);
     const [activeMedia, setActiveMedia] = useState(0);
 
-    const sizes = useMemo(
-        () => unique(variants.map((v) => v.size)),
-        [variants],
-    );
-    const colors = useMemo(
-        () => unique(variants.map((v) => v.color)),
-        [variants],
-    );
+    const sizes = [...new Set(variants.map((variant) => variant.size))];
+    const colors = [...new Set(variants.map((variant) => variant.color))];
 
-    // Hanya memilih baris varian dari server; tidak menghitung harga (AD-10).
+    // Memakai baris SKU dari server untuk harga, berat, dan stok.
     const selected =
-        variants.find(
-            (v) =>
-                (sizes.length === 0 || v.size === size) &&
-                (colors.length === 0 || v.color === color),
-        ) ?? null;
+        variants.find((variant) => variant.id === selectedId) ??
+        variants.find((variant) => variant.id === default_variant_id) ??
+        null;
 
-    const optionSoldOut = (kind: 'size' | 'color', value: string) =>
-        variants
-            .filter(
-                (v) =>
-                    v[kind] === value &&
-                    (kind === 'size'
-                        ? colors.length === 0 || v.color === color
-                        : sizes.length === 0 || v.size === size),
-            )
-            .every((v) => v.sold_out);
+    function variantForOption(kind: 'size' | 'color', value: string | null) {
+        if (selected?.[kind] === value) {
+            return selected;
+        }
 
-    const optionExists = (kind: 'size' | 'color', value: string) =>
-        variants.some(
-            (v) =>
-                v[kind] === value &&
-                (kind === 'size'
-                    ? colors.length === 0 || v.color === color
-                    : sizes.length === 0 || v.size === size),
+        const other = kind === 'size' ? 'color' : 'size';
+        const matches = variants.filter((variant) => variant[kind] === value);
+
+        return (
+            matches.find((variant) => variant[other] === selected?.[other]) ??
+            matches.find((variant) => !variant.sold_out) ??
+            matches[0]
         );
+    }
 
     const image = media[activeMedia];
 
@@ -148,64 +129,84 @@ export default function ProductDetail({
                         )}
                     </div>
 
-                    {sizes.length > 0 && (
+                    {sizes.some((value) => value !== null) && (
                         <fieldset className="space-y-2">
                             <legend className="text-sm font-medium">
                                 Ukuran
                             </legend>
                             <div className="flex flex-wrap gap-2">
-                                {sizes.map((value) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => setSize(value)}
-                                        disabled={!optionExists('size', value)}
-                                        aria-pressed={size === value}
-                                        className={cn(
-                                            'min-w-11 rounded-md border px-3 py-2 text-sm disabled:opacity-40',
-                                            size === value &&
-                                                'border-primary bg-primary text-primary-foreground',
-                                            optionSoldOut('size', value) &&
-                                                'line-through',
-                                        )}
-                                    >
-                                        {value}
-                                    </button>
-                                ))}
+                                {sizes.map((value) => {
+                                    const option = variantForOption(
+                                        'size',
+                                        value,
+                                    );
+
+                                    return (
+                                        <button
+                                            key={JSON.stringify(value)}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedId(option.id)
+                                            }
+                                            aria-pressed={
+                                                selected?.size === value
+                                            }
+                                            className={cn(
+                                                'min-w-11 rounded-md border px-3 py-2 text-sm',
+                                                selected?.size === value &&
+                                                    'border-primary bg-primary text-primary-foreground',
+                                                option.sold_out &&
+                                                    'line-through',
+                                            )}
+                                        >
+                                            {value ?? 'Tanpa ukuran'}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </fieldset>
                     )}
 
-                    {colors.length > 0 && (
+                    {colors.some((value) => value !== null) && (
                         <fieldset className="space-y-2">
                             <legend className="text-sm font-medium">
                                 Warna
-                                {color && (
+                                {selected?.color && (
                                     <span className="text-muted-foreground">
                                         {' '}
-                                        · {color}
+                                        · {selected.color}
                                     </span>
                                 )}
                             </legend>
                             <div className="flex flex-wrap gap-2">
-                                {colors.map((value) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => setColor(value)}
-                                        disabled={!optionExists('color', value)}
-                                        aria-pressed={color === value}
-                                        className={cn(
-                                            'rounded-md border px-3 py-2 text-sm disabled:opacity-40',
-                                            color === value &&
-                                                'border-primary bg-primary text-primary-foreground',
-                                            optionSoldOut('color', value) &&
-                                                'line-through',
-                                        )}
-                                    >
-                                        {value}
-                                    </button>
-                                ))}
+                                {colors.map((value) => {
+                                    const option = variantForOption(
+                                        'color',
+                                        value,
+                                    );
+
+                                    return (
+                                        <button
+                                            key={JSON.stringify(value)}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedId(option.id)
+                                            }
+                                            aria-pressed={
+                                                selected?.color === value
+                                            }
+                                            className={cn(
+                                                'rounded-md border px-3 py-2 text-sm',
+                                                selected?.color === value &&
+                                                    'border-primary bg-primary text-primary-foreground',
+                                                option.sold_out &&
+                                                    'line-through',
+                                            )}
+                                        >
+                                            {value ?? 'Tanpa warna'}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </fieldset>
                     )}
