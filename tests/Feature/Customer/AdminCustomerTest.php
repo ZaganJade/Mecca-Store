@@ -177,7 +177,7 @@ it('AC-11.7 pelanggan hanya melihat order miliknya sendiri', function () {
         ->get(route('orders.show', $otherOrder))
         ->assertNotFound();
 });
- 
+
 it('memaginasi catatan layanan agar halaman detail tidak memuat seluruh riwayat', function () {
     $admin = User::factory()->admin()->create();
     $customer = User::factory()->create();
