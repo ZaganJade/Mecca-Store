@@ -46,8 +46,8 @@ development_status:
   epic-1-retrospective: optional
 
   epic-2: in-progress
-  2-1-admin-kelola-kategori-dan-produk: review
-  2-2-admin-sku-varian-dan-media: in-progress
+  2-1-admin-kelola-kategori-dan-produk: done
+  2-2-admin-sku-varian-dan-media: done
   2-3-katalog-publik-daftar-cari-filter: review
   2-4-detail-produk-varian-dan-ketersediaan: review
   epic-2-retrospective: optional
@@ -58,8 +58,8 @@ development_status:
   epic-3-retrospective: optional
 
   epic-4: in-progress
-  4-1-saldo-stok-dan-movement-dasar: review
-  4-2-reservasi-stok-dengan-expiry: in-progress
+  4-1-saldo-stok-dan-movement-dasar: done
+  4-2-reservasi-stok-dengan-expiry: done
   epic-4-retrospective: optional
 
   epic-5: backlog
@@ -90,7 +90,7 @@ development_status:
   epic-8-retrospective: optional
 
   epic-9: in-progress
-  9-1-riwayat-movement-stok: in-progress
+  9-1-riwayat-movement-stok: done
   9-2-stock-opname-dengan-approval: ready-for-dev
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional

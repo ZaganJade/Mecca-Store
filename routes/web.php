@@ -22,6 +22,7 @@ Route::get('checkout/cod', [CodEligibilityController::class, 'show'])->name('che
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
+    // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
     Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
@@ -46,13 +47,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('media.reorder');
         Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy'])
             ->name('media.destroy');
+    });
 
-        Route::get('inventory', [StockBalanceController::class, 'index'])
-            ->middleware('can:access-admin')
-            ->name('stock.index');
-        Route::get('inventory/movements', [StockMovementController::class, 'index'])
-            ->middleware('can:access-admin')
-            ->name('stock.movements');
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
     });
 });
 
@@ -63,4 +62,5 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
 require __DIR__.'/settings.php';
 require __DIR__.'/customer.php';
 require __DIR__.'/order.php';
+require __DIR__.'/pricing.php';
 require __DIR__.'/cart.php';

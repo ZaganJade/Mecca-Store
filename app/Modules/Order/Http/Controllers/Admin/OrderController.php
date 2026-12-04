@@ -3,6 +3,7 @@
 namespace App\Modules\Order\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Domain\Exceptions\InvalidOrderTransition;
 use App\Modules\Order\Domain\Order;
@@ -12,9 +13,12 @@ use App\Modules\Order\Http\Requests\CancelOrderRequest;
 use App\Modules\Order\Http\Resources\OrderResource;
 use App\Modules\Order\Http\Resources\OrderSummaryResource;
 use App\Modules\Order\Http\Support\OrderActors;
+use App\Modules\Pricing\Contracts\ProfitSnapshots;
+use App\Modules\Pricing\Domain\ContributionProfit;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -64,12 +68,45 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Request $request, Order $order): Response
+    public function show(Request $request, Order $order, ProfitSnapshots $profits): Response
     {
         return Inertia::render('admin/order/show', [
             'order' => (new OrderResource($order->load(['items', 'statusHistories'])))->resolve(),
             'cancellation' => OrderActors::staffCancellation($request->user(), $order),
+            'profit' => $this->profit($request, $order, $profits),
         ]);
+    }
+
+    /**
+     * Snapshot profit hanya untuk owner (HPP dan profit adalah data owner, FSD 2.4).
+     *
+     * @return array<string, int|bool|null>|null
+     */
+    private function profit(Request $request, Order $order, ProfitSnapshots $profits): ?array
+    {
+        if (Gate::forUser($request->user())->denies(IdentityGates::OWNER_ONLY)) {
+            return null;
+        }
+
+        $snapshot = $profits->find($order->id);
+
+        if ($snapshot === null) {
+            return null;
+        }
+
+        return [
+            'item_revenue' => $snapshot->item_revenue,
+            'refunded_item_amount' => $snapshot->refunded_item_amount,
+            'hpp_total' => $snapshot->hpp_total - $snapshot->reversed_hpp,
+            'payment_fee' => $snapshot->payment_fee,
+            'shipping_charged' => $snapshot->shipping_charged,
+            'shipping_actual' => $snapshot->shipping_actual,
+            'store_shipping_cost' => ContributionProfit::storeShippingCost($snapshot->shipping_charged, $snapshot->shipping_actual),
+            'other_costs' => $snapshot->other_costs,
+            'contribution_profit' => $snapshot->contribution_profit,
+            'hpp_complete' => $snapshot->hpp_complete,
+            'is_complete' => $snapshot->is_complete,
+        ];
     }
 
     /**

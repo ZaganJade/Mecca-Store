@@ -1,7 +1,7 @@
 ---
 id: "11-2"
 title: "Pengajuan dan Status Agen"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 3 SP |
@@ -41,10 +41,10 @@ So that hanya agen sah yang mendapat harga agen.
 
 ## Tasks
 
-- [ ] Status pending/active/suspended/rejected (FSD 5.3.6); hanya owner yang mengubah
-- [ ] Form pengajuan + review admin (baca saja)
-- [ ] Audit perubahan status; test admin ditolak
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Status pending/active/suspended/rejected (FSD 5.3.6); hanya owner yang mengubah
+- [x] Form pengajuan + review admin (baca saja)
+- [x] Audit perubahan status; test admin ditolak
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

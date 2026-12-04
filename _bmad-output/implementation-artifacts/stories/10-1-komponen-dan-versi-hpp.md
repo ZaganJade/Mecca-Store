@@ -1,7 +1,7 @@
 ---
 id: "10-1"
 title: "Komponen dan Versi HPP"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 3 SP |
@@ -41,10 +41,10 @@ So that biaya produk tercatat dan riwayatnya tidak hilang.
 
 ## Tasks
 
-- [ ] Tabel HPP versions + komponen (4 minimum `hpp.required_components`)
-- [ ] Versi lama immutable; event `HppVersionPublished`
-- [ ] Audit perubahan HPP
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel HPP versions + komponen (4 minimum `hpp.required_components`)
+- [x] Versi lama immutable; event `HppVersionPublished`
+- [x] Audit perubahan HPP
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

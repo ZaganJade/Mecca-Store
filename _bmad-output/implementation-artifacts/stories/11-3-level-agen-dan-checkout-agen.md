@@ -1,7 +1,7 @@
 ---
 id: "11-3"
 title: "Level Agen dan Checkout Agen"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 3 SP |
@@ -40,10 +40,10 @@ So that saya mendapat harga sesuai kesepakatan.
 
 ## Tasks
 
-- [ ] Seed level Silver/Gold PRD §12A + visibilitas stok per level
+- [x] Seed level Silver/Gold PRD §12A + visibilitas stok per level
 - [ ] Aktifkan hook rule agen di checkout 5.4 + harga agen di `PriceQuote`
-- [ ] Voucher retail tidak berlaku untuk harga agen
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Voucher retail tidak berlaku untuk harga agen
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
