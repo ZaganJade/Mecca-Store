@@ -12,6 +12,11 @@ class InternalUsersSeeder extends Seeder
 {
     public function run(): void
     {
+        // Privileged demo users must never be provisioned by deployment seeding.
+        if (! app()->environment('local', 'testing')) {
+            return;
+        }
+
         /** @var CreateInternalUserAction $createInternalUser */
         $createInternalUser = app(CreateInternalUserAction::class);
 
