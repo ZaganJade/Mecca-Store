@@ -164,3 +164,39 @@ it('AC-12.6 menolak jumlah pengganti nol', function () {
 
     expect(ReturnReplacement::query()->count())->toBe(0);
 });
+
+it('AC-12.6 nomor replacement teralokasi tanpa menduplikasi urutan', function () {
+    $admin = User::factory()->admin()->create();
+    $variant = ProductVariant::factory()->create();
+    $action = app(CreateReturnReplacement::class);
+
+    $first = $action->handle($admin, 601, 'RET-601', 'ORD-601', $variant->id);
+    $second = $action->handle($admin, 602, 'RET-602', 'ORD-602', $variant->id);
+
+    expect($first->replacement_number)->toEndWith('-0001')
+        ->and($second->replacement_number)->toEndWith('-0002')
+        ->and($second->replacement_number)->not->toBe($first->replacement_number);
+});
+
+it('AC-12.6 referensi kosong tidak memungkinkan pengiriman dan tidak dapat diubah setelah dikirim', function () {
+    $admin = User::factory()->admin()->create();
+    $variant = ProductVariant::factory()->create();
+    $replacement = app(CreateReturnReplacement::class)->handle($admin, 603, 'RET-603', 'ORD-603', $variant->id);
+    $action = app(AttachReplacementReferences::class);
+
+    $replacement = $action->transition($admin, $replacement, ReplacementStatus::Approved);
+    $replacement = $action->handle($admin, $replacement, [
+        'order' => 'ORD-NEW-603',
+        'shipment' => ' ',
+        'movement' => 'movement-603',
+    ]);
+
+    expect(fn () => $action->transition($admin, $replacement, ReplacementStatus::Shipped))
+        ->toThrow(DomainException::class);
+
+    $replacement = $action->handle($admin, $replacement, ['shipment' => 'SHP-603']);
+    $replacement = $action->transition($admin, $replacement, ReplacementStatus::Shipped);
+
+    expect(fn () => $action->handle($admin, $replacement, ['shipment' => 'SHP-OVERRIDE']))
+        ->toThrow(DomainException::class);
+});
