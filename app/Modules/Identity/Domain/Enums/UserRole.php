@@ -1,16 +1,21 @@
 <?php
 
-namespace App\Modules\Identity\Domain;
+namespace App\Modules\Identity\Domain\Enums;
 
-/**
- * Peran dasar pengguna (FR-003). Permission granular per aksi menyusul di Story 15.2.
- */
-enum Role: string
+enum UserRole: string
 {
     case Customer = 'customer';
     case Agent = 'agent';
     case Admin = 'admin';
     case Owner = 'owner';
+
+    public function defaultRedirectRoute(): string
+    {
+        return match ($this) {
+            self::Admin, self::Owner => '/admin',
+            self::Customer, self::Agent => '/',
+        };
+    }
 
     public function label(): string
     {

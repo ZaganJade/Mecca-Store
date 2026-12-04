@@ -62,7 +62,7 @@ it('reserves and releases stock against the available quantity', function () {
 });
 
 it('renders the admin stock page with search', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $wanted = ProductVariant::factory()->create(['sku' => 'MCK-STOK-01']);
     $other = ProductVariant::factory()->create(['sku' => 'MCK-LAIN-02']);
     StockBalance::factory()->create(['product_variant_id' => $wanted->id]);

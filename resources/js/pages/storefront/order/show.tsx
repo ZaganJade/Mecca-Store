@@ -1,0 +1,68 @@
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { OrderHistory } from '@/components/order/order-history';
+import { OrderItemsList } from '@/components/order/order-items-list';
+import { OrderStatusBadge } from '@/components/order/order-status-badge';
+import { OrderTotals } from '@/components/order/order-totals';
+import { Button } from '@/components/ui/button';
+import StorefrontLayout from '@/layouts/storefront-layout';
+import type { OrderDetail } from '@/types/order';
+
+export default function CustomerOrderShow({ order }: { order: OrderDetail }) {
+    return (
+        <>
+            <Head title={`Order ${order.order_number}`} />
+
+            <div className="mx-auto max-w-2xl space-y-4">
+                <Link
+                    href="/orders"
+                    className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                >
+                    <ArrowLeft className="size-4" aria-hidden />
+                    Semua pesanan
+                </Link>
+
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <h1 className="text-xl font-semibold">
+                            {order.order_number}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {order.placed_at_display} WIB
+                        </p>
+                    </div>
+                    <OrderStatusBadge
+                        status={order.status}
+                        label={order.status_label}
+                    />
+                </div>
+
+                <section className="rounded-xl border bg-card p-4">
+                    <h2 className="mb-1 text-sm font-semibold">Isi pesanan</h2>
+                    <OrderItemsList items={order.items} />
+                    <div className="border-t pt-3">
+                        <OrderTotals order={order} />
+                    </div>
+                </section>
+
+                <section className="rounded-xl border bg-card p-4">
+                    <h2 className="mb-3 text-sm font-semibold">
+                        Perjalanan pesanan
+                    </h2>
+                    <OrderHistory history={order.history} />
+                </section>
+
+                <Button asChild variant="outline" className="w-full">
+                    <Link href={`/orders/${order.order_number}/invoice`}>
+                        Lihat invoice {order.invoice_number}
+                    </Link>
+                </Button>
+            </div>
+        </>
+    );
+}
+
+CustomerOrderShow.layout = (page: ReactNode) => (
+    <StorefrontLayout>{page}</StorefrontLayout>
+);

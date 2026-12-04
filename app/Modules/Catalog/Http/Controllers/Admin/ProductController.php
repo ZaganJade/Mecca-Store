@@ -13,6 +13,7 @@ use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Requests\UpdateProductRequest;
 use App\Modules\Catalog\Http\Resources\ProductResource;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,7 +42,7 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request, CreateProduct $action): RedirectResponse
     {
-        $action->handle($request->validated());
+        $action->handle($request->user(), $request->validated());
 
         return to_route('admin.products.index')->with('success', 'Produk berhasil dibuat.');
     }
@@ -57,14 +58,14 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product, UpdateProduct $action): RedirectResponse
     {
-        $action->handle($product, $request->validated());
+        $action->handle($request->user(), $product, $request->validated());
 
         return to_route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function deactivate(Product $product, DeactivateProduct $action): RedirectResponse
+    public function deactivate(Request $request, Product $product, DeactivateProduct $action): RedirectResponse
     {
-        $action->handle($product);
+        $action->handle($request->user(), $product);
 
         return back()->with('success', 'Produk dinonaktifkan.');
     }
