@@ -70,13 +70,20 @@ final class CreateReturnReplacement
 
     private function nextNumber(): string
     {
-        $prefix = 'RPL-'.now()->format('Ymd');
+        $date = now()->format('Ymd');
 
-        $sequence = ReturnReplacement::query()
-            ->where('replacement_number', 'like', $prefix.'-%')
-            ->lockForUpdate()
-            ->count() + 1;
+        // Kunci satu baris yang stabil, termasuk saat belum ada replacement hari ini.
+        DB::table('return_replacement_sequences')->insertOrIgnore([
+            'date' => $date,
+            'last_number' => 0,
+        ]);
 
-        return $prefix.'-'.Str::padLeft((string) $sequence, 4, '0');
+        $counter = DB::table('return_replacement_sequences')
+            ->where('date', $date)
+            ->lockForUpdate();
+        $sequence = ((int) $counter->value('last_number')) + 1;
+        $counter->update(['last_number' => $sequence]);
+
+        return 'RPL-'.$date.'-'.Str::padLeft((string) $sequence, 4, '0');
     }
 }
