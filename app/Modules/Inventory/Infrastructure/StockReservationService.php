@@ -18,22 +18,25 @@ final class StockReservationService implements StockReservations
 {
     public function reserve(int $orderId, array $lines, DateTimeInterface $expiresAt): void
     {
+        ksort($lines, SORT_NUMERIC);
+
         DB::transaction(function () use ($orderId, $lines, $expiresAt): void {
             foreach ($lines as $variantId => $quantity) {
                 if ($quantity <= 0) {
                     throw new InvalidArgumentException('Jumlah reservasi harus lebih dari nol.');
                 }
 
-                $exists = StockReservation::query()
+                $balance = $this->lockedBalance($variantId);
+                $reservation = StockReservation::query()
                     ->where('order_id', $orderId)
                     ->where('product_variant_id', $variantId)
-                    ->exists();
+                    ->lockForUpdate()
+                    ->first(['id']);
 
-                if ($exists) {
+                if ($reservation !== null) {
                     continue;
                 }
 
-                $balance = $this->lockedBalance($variantId);
                 $available = max(0, $balance->on_hand - $balance->reserved);
 
                 if ($quantity > $available) {
@@ -60,7 +63,7 @@ final class StockReservationService implements StockReservations
                     'expires_at' => $expiresAt,
                 ]);
             }
-        });
+        }, 3);
     }
 
     public function release(int $orderId, string $reason): void
@@ -75,7 +78,7 @@ final class StockReservationService implements StockReservations
             foreach ($reservations as $reservation) {
                 $this->releaseOne($reservation, $reason);
             }
-        });
+        }, 3);
     }
 
     public function commit(int $orderId): void
@@ -109,9 +112,9 @@ final class StockReservationService implements StockReservations
                     'reason' => "Commit reservasi order #{$orderId}",
                 ]);
 
-                $reservation->forceFill(['status' => ReservationStatus::Committed])->save();
+                $reservation->forceFill(['status' => ReservationStatus::Consumed])->save();
             }
-        });
+        }, 3);
     }
 
     public function releaseExpired(): int
@@ -129,7 +132,7 @@ final class StockReservationService implements StockReservations
             }
 
             return $reservations->count();
-        });
+        }, 3);
     }
 
     private function lockedBalance(int $variantId): StockBalance
