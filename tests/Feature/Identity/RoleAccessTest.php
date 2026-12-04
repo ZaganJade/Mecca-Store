@@ -29,7 +29,13 @@ it('AC-1.6 registers public sign-ups as customers only', function () {
 });
 
 it('AC-1.6 restricts admin screens to admin and owner on the server', function (UserRole $role, int $status) {
-    $this->actingAs(User::factory()->role($role)->create())
+    $factory = User::factory()->role($role);
+
+    if ($role->isStaff()) {
+        $factory = $factory->withTwoFactor();
+    }
+
+    $this->actingAs($factory->create())
         ->get('/_test/admin-area')
         ->assertStatus($status);
 })->with([
@@ -53,18 +59,20 @@ it('AC-1.6 keeps staff out of customer-only screens', function () {
 it('AC-1.6 shares the abilities so menus follow the role', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('auth.can.access_admin', false)
-            ->where('auth.can.shop', true)
-            ->where('auth.user.role', 'customer')
+        ->assertInertia(
+            fn (Assert $page) => $page
+                ->where('auth.can.access_admin', false)
+                ->where('auth.can.shop', true)
+                ->where('auth.user.role', 'customer')
         );
 
     $this->actingAs(User::factory()->owner()->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('auth.can.access_admin', true)
-            ->where('auth.can.owner', true)
-            ->where('auth.can.shop', false)
+        ->assertInertia(
+            fn (Assert $page) => $page
+                ->where('auth.can.access_admin', true)
+                ->where('auth.can.owner', true)
+                ->where('auth.can.shop', false)
         );
 });
 
