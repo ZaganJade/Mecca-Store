@@ -10,12 +10,8 @@ use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
-use App\Modules\Inventory\Contracts\StockAvailability;
-use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Contracts\OrderTransitions;
-use App\Modules\Pricing\Contracts\AgentPriceQuote;
-use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
@@ -32,8 +28,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
-        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);

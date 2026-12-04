@@ -11,13 +11,8 @@ it('redirects guests from the category admin page', function () {
     $this->get(route('admin.categories.index'))->assertRedirect(route('login'));
 });
 
-<<<<<<< HEAD
-it('renders the category list for an authenticated user', function () {
-    $user = User::factory()->create();
-=======
 it('renders the category list for an admin', function () {
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     Category::factory()->count(2)->create();
 
     $this->actingAs($user)
@@ -30,11 +25,7 @@ it('renders the category list for an admin', function () {
 });
 
 it('creates a category with server-side defaults', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-=======
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
 
     $this->actingAs($user)
         ->post(route('admin.categories.store'), [
@@ -50,12 +41,6 @@ it('creates a category with server-side defaults', function () {
         'status' => 'active',
         'sort_order' => 3,
     ]);
-<<<<<<< HEAD
-});
-
-it('validates category input on the server', function () {
-    $user = User::factory()->create();
-=======
 
     $category = Category::query()->sole();
     $this->assertDatabaseHas('activity_logs', [
@@ -70,7 +55,6 @@ it('validates category input on the server', function () {
 
 it('validates category input on the server', function () {
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     Category::factory()->create(['name' => 'Atasan Wanita']);
 
     $this->actingAs($user)
@@ -84,11 +68,7 @@ it('validates category input on the server', function () {
 });
 
 it('updates a category without changing its public slug', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-=======
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     $category = Category::factory()->create();
     $slug = $category->slug;
 
@@ -106,12 +86,6 @@ it('updates a category without changing its public slug', function () {
         ->and($category->status)->toBe(CatalogStatus::Inactive)
         ->and($category->sort_order)->toBe(5)
         ->and($category->slug)->toBe($slug);
-<<<<<<< HEAD
-});
-
-it('deactivates instead of deleting a category', function () {
-    $user = User::factory()->create();
-=======
     $this->assertDatabaseHas('activity_logs', [
         'actor_id' => $user->id,
         'action' => 'catalog.category.updated',
@@ -121,7 +95,6 @@ it('deactivates instead of deleting a category', function () {
 
 it('deactivates instead of deleting a category', function () {
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     $category = Category::factory()->create();
 
     $this->actingAs($user)
@@ -130,9 +103,6 @@ it('deactivates instead of deleting a category', function () {
 
     expect($category->refresh()->status)->toBe(CatalogStatus::Inactive);
     $this->assertDatabaseHas('categories', ['id' => $category->id]);
-<<<<<<< HEAD
-});
-=======
     $this->assertDatabaseHas('activity_logs', [
         'actor_id' => $user->id,
         'action' => 'catalog.category.deactivated',
@@ -149,4 +119,3 @@ it('denies shoppers access to categories in the catalog administration', functio
     $this->assertDatabaseCount('categories', 0);
     $this->assertDatabaseCount('activity_logs', 0);
 })->with(['customer', 'agent']);
->>>>>>> origin/main

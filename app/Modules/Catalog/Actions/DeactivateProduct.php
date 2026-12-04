@@ -2,20 +2,6 @@
 
 namespace App\Modules\Catalog\Actions;
 
-<<<<<<< HEAD
-use App\Modules\Catalog\Domain\CatalogStatus;
-use App\Modules\Catalog\Domain\Product;
-use Illuminate\Support\Facades\DB;
-
-final class DeactivateProduct
-{
-    public function handle(Product $product): Product
-    {
-        return DB::transaction(function () use ($product): Product {
-            $product->forceFill(['status' => CatalogStatus::Inactive])->save();
-
-            return $product->refresh();
-=======
 use App\Models\User;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Product;
@@ -40,7 +26,6 @@ final class DeactivateProduct
             $this->audit->record($actor, 'deactivated', $product, $before);
 
             return $product;
->>>>>>> origin/main
         });
     }
 }

@@ -2,20 +2,6 @@
 
 namespace App\Modules\Catalog\Actions;
 
-<<<<<<< HEAD
-use App\Modules\Catalog\Domain\CatalogStatus;
-use App\Modules\Catalog\Domain\ProductVariant;
-use Illuminate\Support\Facades\DB;
-
-final class DeactivateProductVariant
-{
-    public function handle(ProductVariant $variant): ProductVariant
-    {
-        return DB::transaction(function () use ($variant): ProductVariant {
-            $variant->forceFill(['status' => CatalogStatus::Inactive])->save();
-
-            return $variant->refresh();
-=======
 use App\Models\User;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\ProductVariant;
@@ -39,7 +25,6 @@ final class DeactivateProductVariant
             $this->audit->record($actor, 'variant_deactivated', $variant->product, $before);
 
             return $variant;
->>>>>>> origin/main
         });
     }
 }

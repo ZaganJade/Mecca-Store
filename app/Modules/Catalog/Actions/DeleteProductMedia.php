@@ -2,19 +2,6 @@
 
 namespace App\Modules\Catalog\Actions;
 
-<<<<<<< HEAD
-use App\Modules\Catalog\Domain\ProductMedia;
-use App\Modules\Catalog\Infrastructure\ProductImageStore;
-
-final class DeleteProductMedia
-{
-    public function __construct(private readonly ProductImageStore $images) {}
-
-    public function handle(ProductMedia $media): void
-    {
-        $media->delete();
-        $this->images->delete($media->path);
-=======
 use App\Models\User;
 use App\Modules\Catalog\Domain\ProductMedia;
 use App\Modules\Catalog\Infrastructure\ProductImageStore;
@@ -42,6 +29,5 @@ final class DeleteProductMedia
         $this->images->delete($media->path);
 
         $this->audit->record($actor, 'media_deleted', $product, $before);
->>>>>>> origin/main
     }
 }

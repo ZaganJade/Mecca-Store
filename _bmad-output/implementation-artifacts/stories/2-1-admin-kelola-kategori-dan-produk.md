@@ -1,11 +1,7 @@
 ---
 id: "2-1"
 title: "Admin Kelola Kategori dan Produk"
-<<<<<<< HEAD
-status: in-progress
-=======
 status: review
->>>>>>> origin/main
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -23,11 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-<<<<<<< HEAD
-| Status | In Progress |
-=======
 | Status | Review |
->>>>>>> origin/main
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |
