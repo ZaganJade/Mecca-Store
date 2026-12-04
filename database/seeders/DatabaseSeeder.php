@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             InternalUsersSeeder::class,
         ]);
 
-        if (! User::query()->where('email', 'test@example.com')->exists()) {
+        if (app()->environment('local', 'testing') && ! User::query()->where('email', 'test@example.com')->exists()) {
             User::factory()->create([
                 'name' => 'Test User',
                 'email' => 'test@example.com',
