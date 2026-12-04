@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Identity\Actions\RequestPasswordResetAction;
+use App\Modules\Identity\Actions\ResetPasswordWithTokenAction;
 use App\Modules\Administration\Domain\ActivityLog;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Identity\Domain\Models\AuthSession;
@@ -9,6 +11,7 @@ use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Domain\EmailMessage;
 use App\Modules\Notification\Infrastructure\TemplatedEmail;
 use App\Support\ProviderException;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\InternalUsersSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\DB;
@@ -349,4 +352,93 @@ it('AC-1.5 seeds default owner and admin idempotently and protects activity_logs
 
     expect(fn () => $log->update(['reason' => 'diubah']))->toThrow(LogicException::class);
     expect(fn () => $log->delete())->toThrow(LogicException::class);
+});
+
+it('does not provision demo accounts outside local and testing environments', function () {
+    $previous = app()->environment();
+    app()->instance('env', 'production');
+
+    try {
+        $this->seed(DatabaseSeeder::class);
+    } finally {
+        app()->instance('env', $previous);
+    }
+
+    $this->assertDatabaseMissing('users', ['email' => config('identity.seed.owner.email')]);
+    $this->assertDatabaseMissing('users', ['email' => config('identity.seed.admin.email')]);
+    $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
+});
+
+it('returns the same reset response for an unknown address and a delivery failure', function () {
+    User::factory()->create(['email' => 'fail@meccastore.test']);
+
+    foreach (['unknown@meccastore.test', 'fail@meccastore.test'] as $email) {
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => $email])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHas('status', 'Jika email terdaftar, tautan reset kata sandi telah dikirim.')
+            ->assertSessionHasNoErrors();
+    }
+});
+
+it('invalidates the previous reset token when a new token is requested', function () {
+    Mail::fake();
+
+    $user = User::factory()->create();
+    $requestReset = app(RequestPasswordResetAction::class);
+    $first = $requestReset->execute($user->email);
+    $second = $requestReset->execute($user->email);
+
+    expect($first)->not->toBeNull()
+        ->and($second)->not->toBeNull()
+        ->and($first)->not->toBe($second);
+
+    expect(AuthToken::query()->where('user_id', $user->id)->whereNull('used_at')->count())->toBe(1);
+    expect(fn () => app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $first, 'new-secure-password'))
+        ->toThrow(\Illuminate\Validation\ValidationException::class);
+});
+
+it('deletes actual database sessions after reset without affecting other users', function () {
+    Mail::fake();
+
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    config(['session.driver' => 'database']);
+
+    foreach (['old-session' => $user->id, 'other-session' => $other->id] as $id => $userId) {
+        DB::table('sessions')->insert([
+            'id' => $id,
+            'user_id' => $userId,
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
+    }
+
+    $token = app(RequestPasswordResetAction::class)->execute($user->email);
+    expect($token)->not->toBeNull();
+
+    app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $token, 'new-secure-password');
+
+    $this->assertDatabaseMissing('sessions', ['id' => 'old-session']);
+    $this->assertDatabaseHas('sessions', ['id' => 'other-session']);
+});
+
+it('rejects a previously authenticated session after a password reset', function () {
+    Mail::fake();
+
+    $user = User::factory()->create(['password' => 'old-password']);
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'old-password',
+    ]);
+    $this->assertAuthenticatedAs($user);
+    $this->get(route('dashboard'))->assertOk();
+
+    $token = app(RequestPasswordResetAction::class)->execute($user->email);
+    expect($token)->not->toBeNull();
+
+    app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $token, 'new-secure-password');
+
+    $this->getJson(route('dashboard'))->assertUnauthorized();
+    $this->assertGuest();
 });
