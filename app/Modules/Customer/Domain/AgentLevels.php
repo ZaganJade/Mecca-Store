@@ -13,7 +13,7 @@ final class AgentLevels
      */
     public function all(): array
     {
-        return AgentLevel::query()->orderBy('discount_bps')->get()->map->toRule()->all();
+        return array_values(AgentLevel::query()->orderBy('discount_bps')->get()->map->toRule()->all());
     }
 
     /**
