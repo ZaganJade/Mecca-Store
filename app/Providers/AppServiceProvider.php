@@ -16,7 +16,9 @@ use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
 use App\Modules\Inventory\Contracts\StockAvailability;
+use App\Modules\Inventory\Contracts\StockReservations;
 use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
+use App\Modules\Inventory\Infrastructure\StockReservationService;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
@@ -47,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(StockReservations::class, StockReservationService::class);
+        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
     }
 
     /**

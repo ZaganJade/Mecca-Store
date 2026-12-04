@@ -44,8 +44,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy'])
             ->name('media.destroy');
 
-        Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
-        Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
+        Route::get('inventory', [StockBalanceController::class, 'index'])
+            ->middleware('can:access-admin')
+            ->name('stock.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])
+            ->middleware('can:access-admin')
+            ->name('stock.movements');
     });
 });
 
