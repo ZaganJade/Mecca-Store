@@ -1,7 +1,7 @@
 ---
 id: "2-3"
 title: "Katalog Publik: Daftar, Cari, Filter"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |
@@ -42,11 +42,11 @@ So that saya cepat menemukan produk yang relevan.
 
 ## Tasks
 
-- [ ] Inertia page storefront katalog + `Http/Resources` Catalog
-- [ ] Query produk aktif dengan pagination
-- [ ] Empty state dengan saran ubah filter
-- [ ] Test produk nonaktif tidak tampil; akses tanpa login
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Inertia page storefront katalog + `Http/Resources` Catalog
+- [x] Query produk aktif dengan pagination
+- [x] Empty state dengan saran ubah filter
+- [x] Test produk nonaktif tidak tampil; akses tanpa login
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

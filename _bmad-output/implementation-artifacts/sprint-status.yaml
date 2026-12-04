@@ -48,7 +48,7 @@ development_status:
   epic-2: backlog
   2-1-admin-kelola-kategori-dan-produk: ready-for-dev
   2-2-admin-sku-varian-dan-media: ready-for-dev
-  2-3-katalog-publik-daftar-cari-filter: ready-for-dev
+  2-3-katalog-publik-daftar-cari-filter: review
   2-4-detail-produk-varian-dan-ketersediaan: ready-for-dev
   epic-2-retrospective: optional
 

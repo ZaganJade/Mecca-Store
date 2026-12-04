@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Modules\Catalog\Http\Controllers\Storefront;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Contracts\ProductCatalog;
+use App\Modules\Catalog\Domain\CatalogSearch;
+use App\Modules\Catalog\Domain\CatalogSort;
+use App\Modules\Catalog\Http\Requests\CatalogSearchRequest;
+use App\Modules\Catalog\Http\Resources\CatalogCategoryResource;
+use App\Modules\Catalog\Http\Resources\CatalogProductResource;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Katalog publik: daftar kategori, cari, filter kategori, urutan, dan pagination.
+ *
+ * Semua query hanya mengembalikan produk aktif (AC-2.1..AC-2.3) dan route ini
+ * tidak memakai middleware auth sehingga guest dapat mengaksesnya (AC-2.7).
+ */
+class CatalogController extends Controller
+{
+    public function index(CatalogSearchRequest $request, ProductCatalog $catalog): Response
+    {
+        $perPage = max(1, min(48, (int) config('catalog.per_page', 12)));
+
+        $keyword = $this->nullableString($request->validated('q'));
+        $category = $this->nullableString($request->validated('category'));
+        $sort = CatalogSort::tryFrom((string) $request->validated('sort', '')) ?? CatalogSort::Newest;
+        $page = max(1, (int) $request->validated('page', 1));
+
+        $search = new CatalogSearch(
+            keyword: $keyword,
+            categorySlug: $category,
+            sort: $sort,
+            page: $page,
+            perPage: $perPage,
+        );
+
+        $result = $catalog->search($search);
+
+        return Inertia::render('storefront/catalog/index', [
+            'categories' => CatalogCategoryResource::collection($catalog->categories())->resolve($request),
+            'products' => CatalogProductResource::collection($result->items)->resolve($request),
+            'filters' => [
+                'q' => $search->keyword,
+                'category' => $search->categorySlug,
+                'sort' => $search->sort->value,
+            ],
+            'sort_options' => CatalogSort::options(),
+            'pagination' => [
+                'current_page' => $result->page,
+                'last_page' => $result->lastPage(),
+                'per_page' => $result->perPage,
+                'total' => $result->total,
+                'from' => $result->from(),
+                'to' => $result->to(),
+                'has_previous' => $result->hasPreviousPage(),
+                'has_next' => $result->hasNextPage(),
+            ],
+        ]);
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+}
