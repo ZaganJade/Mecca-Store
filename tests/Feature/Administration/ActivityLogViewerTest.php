@@ -160,7 +160,7 @@ it('memasking kredensial dalam alasan audit, termasuk data log lama', function (
         ->not->toContain('token:xyz');
 
     // Old rows may predate sanitization at insertion time.
-    \Illuminate\Support\Facades\DB::table('activity_logs')
+    DB::table('activity_logs')
         ->where('id', $record->id)
         ->update(['reason' => 'api_key=legacy-secret']);
 
