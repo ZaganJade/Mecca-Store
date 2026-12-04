@@ -10,7 +10,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 // Story 2.2 — Admin SKU Varian dan Media (AC-2.8)
 
 it('renders the product variant and media manager', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $product = Product::factory()->create();
     ProductVariant::factory()->for($product)->create();
     ProductMedia::factory()->for($product)->create();
@@ -26,7 +26,7 @@ it('renders the product variant and media manager', function () {
 });
 
 it('creates a variant with a normalized unique SKU', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -49,7 +49,7 @@ it('creates a variant with a normalized unique SKU', function () {
 });
 
 it('rejects duplicate SKU and invalid variant values', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $product = Product::factory()->create();
     ProductVariant::factory()->create(['sku' => 'MCK-DUP-01']);
 
@@ -64,7 +64,7 @@ it('rejects duplicate SKU and invalid variant values', function () {
 });
 
 it('updates a variant', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $variant = ProductVariant::factory()->create();
 
     $this->actingAs($user)
@@ -86,7 +86,7 @@ it('updates a variant', function () {
 });
 
 it('deactivates a variant instead of deleting it', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $variant = ProductVariant::factory()->create();
 
     $this->actingAs($user)
@@ -98,7 +98,7 @@ it('deactivates a variant instead of deleting it', function () {
 });
 
 it('rejects managing a variant through another product', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $variant = ProductVariant::factory()->create();
     $other = Product::factory()->create();
 
