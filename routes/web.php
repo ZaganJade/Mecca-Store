@@ -4,9 +4,12 @@ use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
+use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->name('products.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Modules\Inventory\Domain;
+
+use App\Modules\Catalog\Domain\ProductVariant;
+use Database\Factories\StockBalanceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property int $id
+ * @property int $product_variant_id
+ * @property int $on_hand
+ * @property int $reserved
+ */
+#[Fillable(['product_variant_id', 'on_hand', 'reserved'])]
+class StockBalance extends Model
+{
+    /** @use HasFactory<StockBalanceFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): StockBalanceFactory
+    {
+        return StockBalanceFactory::new();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'on_hand' => 'integer',
+            'reserved' => 'integer',
+        ];
+    }
+
+    public function available(): int
+    {
+        return max(0, $this->on_hand - $this->reserved);
+    }
+
+    /**
+     * @return BelongsTo<ProductVariant, $this>
+     */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+}
