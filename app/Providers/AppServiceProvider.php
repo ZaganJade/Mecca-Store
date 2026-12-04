@@ -4,14 +4,10 @@ namespace App\Providers;
 
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
-use App\Modules\Administration\Infrastructure\DatabaseSettings;
-use App\Modules\Catalog\Contracts\ProductCatalog;
 use App\Modules\Catalog\Contracts\ProductCatalog;
 use App\Modules\Catalog\Contracts\SkuCatalog;
-use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureSkuCatalog;
 use App\Modules\Checkout\Contracts\CodEligibilityCheck;
