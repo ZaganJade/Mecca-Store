@@ -62,4 +62,4 @@ So that selisih stok dikoreksi secara terkendali.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).
-- [x] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

@@ -41,10 +41,10 @@ So that setiap perubahan stok dapat dijelaskan.
 
 ## Tasks
 
-- [ ] Movement wajib reason; tidak bisa edit/hapus (DB tanpa UPDATE)
-- [ ] Halaman riwayat + filter
-- [ ] Test saldo tidak negatif di semua jalur
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Movement wajib reason; tidak bisa edit/hapus (DB tanpa UPDATE)
+- [x] Halaman riwayat + filter
+- [x] Test saldo tidak negatif di semua jalur
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -58,8 +58,8 @@ So that setiap perubahan stok dapat dijelaskan.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Semua AC lolos; test Pest hijau di CI.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [ ] Perubahan kritis masuk activity log (BRULE-26).
 - [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

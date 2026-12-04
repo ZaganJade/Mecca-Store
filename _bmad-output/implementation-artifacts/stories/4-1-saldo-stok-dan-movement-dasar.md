@@ -42,11 +42,11 @@ So that stok yang ditampilkan ke pelanggan akurat.
 
 ## Tasks
 
-- [ ] Tambah kolom reserved + tabel `stock_movements` append-only
-- [ ] Ganti implementasi `StockAvailability` ke saldo riil (tanpa ubah signature)
-- [ ] Halaman admin saldo per SKU + pencarian
-- [ ] Test available = on_hand − reserved ≥ 0
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tambah kolom reserved + tabel `stock_movements` append-only
+- [x] Ganti implementasi `StockAvailability` ke saldo riil (tanpa ubah signature)
+- [x] Halaman admin saldo per SKU + pencarian
+- [x] Test available = on_hand − reserved ≥ 0
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
