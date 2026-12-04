@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Administration\Domain\ActivityLog;
 use App\Modules\Identity\Actions\RequestPasswordResetAction;
 use App\Modules\Identity\Actions\ResetPasswordWithTokenAction;
-use App\Modules\Administration\Domain\ActivityLog;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Identity\Domain\Models\AuthSession;
 use App\Modules\Identity\Domain\Models\AuthToken;
@@ -395,8 +395,7 @@ it('invalidates the previous reset token when a new token is requested', functio
         ->and($first)->not->toBe($second);
 
     expect(AuthToken::query()->where('user_id', $user->id)->whereNull('used_at')->count())->toBe(1);
-    expect(fn () => app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $first, 'new-secure-password'))
-        ->toThrow(ValidationException::class);
+    expect(fn () => app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $first, 'new-secure-password'))->toThrow(ValidationException::class);
 });
 
 it('deletes actual database sessions after reset without affecting other users', function () {
