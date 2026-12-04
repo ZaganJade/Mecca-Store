@@ -441,7 +441,10 @@ it('rejects a previously authenticated session after a password reset', function
 
     app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $token, 'new-secure-password');
 
-    $this->getJson(route('dashboard'))->assertUnauthorized();
+    expect($session->refresh()->revoked_at)->not->toBeNull();
+
+    // JSON requests do not send cookies in Laravel tests unless credentials are enabled.
+    $this->withCredentials()->getJson(route('dashboard'))->assertUnauthorized();
     $this->assertGuest();
 });
 
