@@ -34,12 +34,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
-        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(StockReservations::class, StockReservationService::class);
-        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
+
     }
 
     /**
