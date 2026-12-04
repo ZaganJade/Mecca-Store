@@ -14,3 +14,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 require __DIR__.'/settings.php';
 require __DIR__.'/order.php';
+require __DIR__.'/cart.php';

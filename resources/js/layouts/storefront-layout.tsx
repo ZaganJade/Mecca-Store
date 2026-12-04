@@ -17,12 +17,21 @@ export default function StorefrontLayout({
                     >
                         Danis Boutique
                     </Link>
-                    <nav aria-label="Navigasi toko">
+                    <nav
+                        aria-label="Navigasi toko"
+                        className="flex items-center gap-1"
+                    >
                         <Link
                             href={catalogIndex().url}
                             className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
                             Katalog
+                        </Link>
+                        <Link
+                            href="/cart"
+                            className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            Keranjang
                         </Link>
                     </nav>
                 </div>
