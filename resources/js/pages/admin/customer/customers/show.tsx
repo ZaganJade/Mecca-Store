@@ -165,28 +165,17 @@ export default function AdminCustomerShow({
                         </ul>
                     )}
                     {notes.last_page > 1 && (
-                        <nav
-                            aria-label="Halaman catatan layanan"
-                            className="flex flex-wrap items-center gap-3 text-sm"
-                        >
+                        <nav className="flex items-center gap-3 text-sm">
                             <span>
-                                Halaman {notes.current_page} dari {notes.last_page}
+                                {notes.current_page} / {notes.last_page}
                             </span>
                             {notes.current_page > 1 && (
-                                <Link
-                                    href={`/admin/customers/${customer.id}?notes_page=${notes.current_page - 1}`}
-                                    preserveScroll
-                                    className="underline"
-                                >
+                                <Link href={`?notes_page=${notes.current_page - 1}`}>
                                     Sebelumnya
                                 </Link>
                             )}
                             {notes.current_page < notes.last_page && (
-                                <Link
-                                    href={`/admin/customers/${customer.id}?notes_page=${notes.current_page + 1}`}
-                                    preserveScroll
-                                    className="underline"
-                                >
+                                <Link href={`?notes_page=${notes.current_page + 1}`}>
                                     Berikutnya
                                 </Link>
                             )}
