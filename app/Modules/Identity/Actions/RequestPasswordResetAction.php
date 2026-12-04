@@ -10,7 +10,9 @@ use App\Modules\Identity\Domain\Models\AuthToken;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Domain\EmailMessage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 final class RequestPasswordResetAction
 {
@@ -34,8 +36,14 @@ final class RequestPasswordResetAction
         $plainToken = Str::random(64);
         $tokenHash = hash('sha256', $plainToken);
 
-        /** @var AuthToken $authToken */
-        $authToken = DB::transaction(function () use ($user, $tokenHash, $ttlMinutes): AuthToken {
+        $authToken = DB::transaction(function () use ($user, $tokenHash, $ttlMinutes): ?AuthToken {
+            // Use the same lock order as password reset consumption.
+            $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->first();
+
+            if ($lockedUser === null || $lockedUser->status === UserStatus::Inactive || $lockedUser->email !== $user->email) {
+                return null;
+            }
+
             AuthToken::query()
                 ->where('user_id', $user->id)
                 ->where('type', AuthToken::TYPE_PASSWORD_RESET)
@@ -51,22 +59,33 @@ final class RequestPasswordResetAction
             ]);
         });
 
+        if ($authToken === null) {
+            return null;
+        }
+
         $resetUrl = route('password.reset', [
             'token' => $plainToken,
             'email' => $user->email,
         ]);
 
-        $this->emailPort->send(new EmailMessage(
-            to: $user->email,
-            template: 'auth.password_reset',
-            data: [
-                'subject' => 'Reset Kata Sandi — Mecca Store',
-                'name' => $user->name,
-                'resetUrl' => $resetUrl,
-                'expiresInMinutes' => $ttlMinutes,
-            ],
-            idempotencyKey: 'password-reset:'.$authToken->id,
-        ));
+        try {
+            $this->emailPort->send(new EmailMessage(
+                to: $user->email,
+                template: 'auth.password_reset',
+                data: [
+                    'subject' => 'Reset Kata Sandi — Mecca Store',
+                    'name' => $user->name,
+                    'resetUrl' => $resetUrl,
+                    'expiresInMinutes' => $ttlMinutes,
+                ],
+                idempotencyKey: 'password-reset:'.$authToken->id,
+            ));
+        } catch (Throwable) {
+            // Do not expose provider failures or log reset URLs and credentials.
+            Log::warning('Password reset email delivery failed.');
+
+            return null;
+        }
 
         $this->auditLog->record(
             actorId: $user->id,
