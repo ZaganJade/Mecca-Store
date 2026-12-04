@@ -45,6 +45,27 @@ it('rejects OUT above on hand without changing the balance', function () {
     $this->assertDatabaseCount('stock_movements', 0);
 });
 
+it('rejects a movement that would remove reserved stock', function (StockMovementType $type, int $quantity) {
+    $variant = ProductVariant::factory()->create();
+    $balance = StockBalance::factory()->create([
+        'product_variant_id' => $variant->id,
+        'on_hand' => 5,
+        'reserved' => 4,
+    ]);
+
+    expect(fn () => app(RecordStockMovement::class)->handle($variant->id, $type, $quantity))
+        ->toThrow(DomainException::class);
+
+    $balance->refresh();
+    expect($balance->on_hand)->toBe(5)
+        ->and($balance->reserved)->toBe(4)
+        ->and($balance->available())->toBe(1);
+    $this->assertDatabaseCount('stock_movements', 0);
+})->with([
+    'OUT' => [StockMovementType::Out, 2],
+    'ADJUST' => [StockMovementType::Adjust, -2],
+]);
+
 it('reserves and releases stock against the available quantity', function () {
     $variant = ProductVariant::factory()->create();
     $action = app(RecordStockMovement::class);
