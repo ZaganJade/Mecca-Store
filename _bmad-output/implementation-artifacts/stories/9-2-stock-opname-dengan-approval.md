@@ -1,7 +1,7 @@
 ---
 id: "9-2"
 title: "Stock Opname dengan Approval"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-09 — Inventory Movement Opname Low Stock |
 | Sprint | 9 |
 | Estimasi | 4 SP |
@@ -41,10 +41,10 @@ So that selisih stok dikoreksi secara terkendali.
 
 ## Tasks
 
-- [ ] Status opname draft → submitted → pending_approval → applied/rejected
-- [ ] Job hitung variance; ambang `inventory.variance_approval_*`
-- [ ] Applied → movement ADJUST; rejected tidak mengubah saldo; audit
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Status opname draft → submitted → pending_approval → applied/rejected
+- [x] Job hitung variance; ambang `inventory.variance_approval_*`
+- [x] Applied → movement ADJUST; rejected tidak mengubah saldo; audit
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -58,8 +58,8 @@ So that selisih stok dikoreksi secara terkendali.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Semua AC lolos; test Pest hijau di CI.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
-- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
