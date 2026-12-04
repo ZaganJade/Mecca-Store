@@ -36,7 +36,7 @@ class ProductPageController extends Controller
 
         $product->load(['category', 'media', 'variants' => fn ($query) => $query->active()->orderBy('id')]);
 
-        $variantIds = $product->variants->pluck('id')->all();
+        $variantIds = array_values($product->variants->map(fn (ProductVariant $variant): int => $variant->id)->all());
 
         $available = $stock->availableMany($variantIds);
         $agent = $agentPrices->forViewer($variantIds, $request->user());
