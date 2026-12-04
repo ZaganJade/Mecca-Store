@@ -360,7 +360,7 @@ it('does not provision demo accounts outside local and testing environments', fu
     app()->instance('env', 'production');
 
     try {
-        $this->seed(DatabaseSeeder::class);
+        $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true])->assertSuccessful();
     } finally {
         app()->instance('env', $previous);
     }
@@ -432,6 +432,8 @@ it('rejects a previously authenticated session after a password reset', function
         'password' => 'old-password',
     ]);
     $this->assertAuthenticatedAs($user);
+    $session = AuthSession::query()->where('user_id', $user->id)->firstOrFail();
+    $this->withCookie(config('session.cookie'), $session->session_id);
     $this->get(route('dashboard'))->assertOk();
 
     $token = app(RequestPasswordResetAction::class)->execute($user->email);
