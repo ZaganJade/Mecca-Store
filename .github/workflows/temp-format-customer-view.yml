@@ -1,0 +1,28 @@
+name: Temporary format customer view
+on:
+  push:
+    branches:
+      - story/11-1
+
+permissions:
+  contents: write
+
+jobs:
+  format-customer-view:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Apply repository formatter
+        run: npm run check:fix || true
+      - name: Commit only customer view formatting
+        run: |
+          git add resources/js/pages/admin/customer/customers/show.tsx
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'style: apply repository formatter to customer view'
+            git push
+          fi
