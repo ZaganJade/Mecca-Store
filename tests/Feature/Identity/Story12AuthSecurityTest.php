@@ -17,6 +17,7 @@ use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -395,7 +396,7 @@ it('invalidates the previous reset token when a new token is requested', functio
 
     expect(AuthToken::query()->where('user_id', $user->id)->whereNull('used_at')->count())->toBe(1);
     expect(fn () => app(ResetPasswordWithTokenAction::class)->execute($user->email, (string) $first, 'new-secure-password'))
-        ->toThrow(\Illuminate\Validation\ValidationException::class);
+        ->toThrow(ValidationException::class);
 });
 
 it('deletes actual database sessions after reset without affecting other users', function () {
@@ -441,4 +442,22 @@ it('rejects a previously authenticated session after a password reset', function
 
     $this->getJson(route('dashboard'))->assertUnauthorized();
     $this->assertGuest();
+});
+
+it('rejects weak internal CLI credentials in staging', function () {
+    $previous = app()->environment();
+    app()->instance('env', 'staging');
+
+    try {
+        $this->artisan('identity:create-internal-user', [
+            '--name' => 'Staging Owner',
+            '--email' => 'staging-owner@meccastore.test',
+            '--role' => 'owner',
+            '--password' => 'password',
+        ])->assertFailed();
+    } finally {
+        app()->instance('env', $previous);
+    }
+
+    $this->assertDatabaseMissing('users', ['email' => 'staging-owner@meccastore.test']);
 });
