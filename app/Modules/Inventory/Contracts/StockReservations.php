@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Contracts;
 
 use App\Modules\Inventory\Domain\InsufficientStock;
+use App\Modules\Order\Domain\PaymentMethod;
 use DateTimeInterface;
 
 /**
@@ -16,6 +17,14 @@ interface StockReservations
      * @throws InsufficientStock
      */
     public function reserve(int $orderId, array $lines, DateTimeInterface $expiresAt): void;
+
+    /**
+     * Reserve stock using the live Settings expiry for the payment method.
+     * Checkout should use this entry point instead of passing a literal TTL.
+     *
+     * @param  array<int, int>  $lines
+     */
+    public function reserveForPaymentMethod(int $orderId, array $lines, PaymentMethod $method): void;
 
     public function release(int $orderId, string $reason): void;
 

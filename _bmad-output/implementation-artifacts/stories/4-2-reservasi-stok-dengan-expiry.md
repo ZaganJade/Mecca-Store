@@ -42,7 +42,7 @@ So that tidak terjadi overselling.
 ## Tasks
 
 - [x] `StockReservations::reserve/release/commit` idempotent per order
-- [ ] Job expiry memakai `checkout.online_payment_expiry_minutes` / `checkout.cod_confirm_expiry_hours`
+- [x] Job expiry memakai `checkout.online_payment_expiry_minutes` / `checkout.cod_confirm_expiry_hours`
 - [x] Test konkuren dua checkout SKU sama (lockForUpdate)
 - [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
@@ -60,6 +60,6 @@ So that tidak terjadi overselling.
 
 - [x] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [ ] Perubahan kritis masuk activity log (BRULE-26).
 - [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
