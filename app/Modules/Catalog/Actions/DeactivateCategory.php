@@ -2,6 +2,20 @@
 
 namespace App\Modules\Catalog\Actions;
 
+<<<<<<< HEAD
+use App\Modules\Catalog\Domain\CatalogStatus;
+use App\Modules\Catalog\Domain\Category;
+use Illuminate\Support\Facades\DB;
+
+final class DeactivateCategory
+{
+    public function handle(Category $category): Category
+    {
+        return DB::transaction(function () use ($category): Category {
+            $category->forceFill(['status' => CatalogStatus::Inactive])->save();
+
+            return $category->refresh();
+=======
 use App\Models\User;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Category;
@@ -26,6 +40,7 @@ final class DeactivateCategory
             $this->audit->record($actor, 'deactivated', $category, $before);
 
             return $category;
+>>>>>>> origin/main
         });
     }
 }
