@@ -1,7 +1,7 @@
 ---
 id: "7-2"
 title: "Konfirmasi, Invoice, dan Riwayat Order"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 3 SP |
@@ -41,10 +41,10 @@ So that saya punya bukti transaksi.
 
 ## Tasks
 
-- [ ] Halaman konfirmasi + invoice cetak dari snapshot
-- [ ] Riwayat order pelanggan (milik sendiri) + daftar order admin dengan filter
-- [ ] Test snapshot tidak berubah saat harga master berubah
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Halaman konfirmasi + invoice cetak dari snapshot
+- [x] Riwayat order pelanggan (milik sendiri) + daftar order admin dengan filter
+- [x] Test snapshot tidak berubah saat harga master berubah
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

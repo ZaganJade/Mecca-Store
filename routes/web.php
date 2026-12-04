@@ -11,8 +11,7 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
-    // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
             ->name('categories.deactivate');
@@ -39,4 +38,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 });
 
+Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
+    Route::inertia('admin', 'dashboard')->name('admin.dashboard');
+});
+
 require __DIR__.'/settings.php';
+require __DIR__.'/customer.php';
+require __DIR__.'/order.php';

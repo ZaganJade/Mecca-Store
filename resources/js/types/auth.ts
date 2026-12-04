@@ -2,6 +2,8 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    role: 'customer' | 'agent' | 'admin' | 'owner';
+    phone: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -10,8 +12,15 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type Abilities = {
+    access_admin: boolean;
+    owner: boolean;
+    shop: boolean;
+};
+
 export type Auth = {
     user: User;
+    can: Abilities;
 };
 
 export type Passkey = {
