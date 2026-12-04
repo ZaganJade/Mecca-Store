@@ -1,12 +1,12 @@
 <?php
 
 use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Catalog\Domain\ProductVariant;
+use App\Modules\Inventory\Contracts\StockReservations;
+use App\Modules\Inventory\Domain\StockBalance;
+use App\Modules\Inventory\Domain\StockReservation;
 use App\Modules\Inventory\Infrastructure\ReservationExpiryPolicy;
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
-use App\Modules\Inventory\Contracts\StockReservations;
-use App\Modules\Inventory\Domain\StockReservation;
-use App\Modules\Catalog\Domain\ProductVariant;
-use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Order\Domain\PaymentMethod;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Console\Scheduling\Schedule;

@@ -22,7 +22,7 @@ interface StockReservations
      * Reserve stock using the live Settings expiry for the payment method.
      * Checkout should use this entry point instead of passing a literal TTL.
      *
-     * @param array<int, int> $lines
+     * @param  array<int, int>  $lines
      */
     public function reserveForPaymentMethod(int $orderId, array $lines, PaymentMethod $method): void;
 
