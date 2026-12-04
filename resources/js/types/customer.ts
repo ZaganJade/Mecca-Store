@@ -48,3 +48,35 @@ export type AgentLevel = {
     min_order_qty: number;
     stock_visibility: 'quantity' | 'status';
 };
+
+/** Pagination Inertia standar (link Laravel). */
+export type Paginated<T> = {
+    data: T[];
+    links: { url: string | null; label: string; active: boolean }[];
+    current_page: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+};
+
+/** Baris daftar pelanggan admin (FR-032, CustomerResource). */
+export type Customer = {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    role: 'customer' | 'agent';
+    role_label: string;
+    orders_count: number;
+    registered_at_display: string | null;
+};
+
+/** Catatan layanan pelanggan (append-only). */
+export type CustomerServiceNote = {
+    id: number;
+    note: string;
+    order_number: string | null;
+    author_name: string | null;
+    created_at_display: string | null;
+};
