@@ -86,7 +86,11 @@ function LevelForm({ level }: { level: LevelRow }) {
                         className="h-9 rounded-md border bg-background px-3 text-sm"
                         value={form.data.stock_visibility}
                         onChange={(e) =>
-                            form.setData('stock_visibility', e.target.value)
+                            form.setData(
+                                'stock_visibility',
+                                e.target
+                                    .value as AgentLevel['stock_visibility'],
+                            )
                         }
                     >
                         <option value="status">
