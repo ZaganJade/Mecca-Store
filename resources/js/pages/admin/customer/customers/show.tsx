@@ -170,12 +170,16 @@ export default function AdminCustomerShow({
                                 {notes.current_page} / {notes.last_page}
                             </span>
                             {notes.current_page > 1 && (
-                                <Link href={`?notes_page=${notes.current_page - 1}`}>
+                                <Link
+                                    href={`?notes_page=${notes.current_page - 1}`}
+                                >
                                     Sebelumnya
                                 </Link>
                             )}
                             {notes.current_page < notes.last_page && (
-                                <Link href={`?notes_page=${notes.current_page + 1}`}>
+                                <Link
+                                    href={`?notes_page=${notes.current_page + 1}`}
+                                >
                                     Berikutnya
                                 </Link>
                             )}
