@@ -144,3 +144,39 @@ it('AC-12.4 event ReturnInspected dikirim setelah transaksi commit', function ()
 
     expect($event)->toBeInstanceOf(ShouldDispatchAfterCommit::class);
 });
+
+it('memakai fakta inspeksi tersimpan saat payload event berubah', function () {
+    $admin = User::factory()->admin()->create();
+    $variant = ProductVariant::factory()->create();
+    $otherVariant = ProductVariant::factory()->create();
+
+    $event = app(InspectReturnedItem::class)->handle(
+        inspector: $admin,
+        returnId: 90,
+        returnNumber: 'RET-2026-0090',
+        productVariantId: $variant->id,
+        quantity: 2,
+        result: InspectionResult::Layak,
+    );
+
+    // Event replay with altered item and quantity must not mutate another SKU.
+    $tampered = new ReturnInspected(
+        eventId: 'replayed-90',
+        inspectionId: $event->inspectionId,
+        returnId: $event->returnId,
+        returnNumber: $event->returnNumber,
+        productVariantId: $otherVariant->id,
+        quantity: 100,
+        result: InspectionResult::Layak,
+        notes: null,
+        inspectorId: $admin->id,
+        occurredAt: now()->toImmutable(),
+    );
+
+    app(RestockInspectedReturn::class)->handle($tampered);
+    app(RestockInspectedReturn::class)->handle($event);
+
+    expect(stockOnHand($variant))->toBe(2)
+        ->and(stockOnHand($otherVariant))->toBe(0)
+        ->and(StockMovement::query()->where('type', StockMovementType::Return)->count())->toBe(1);
+});
