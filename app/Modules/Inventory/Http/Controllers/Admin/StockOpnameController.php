@@ -3,9 +3,9 @@
 namespace App\Modules\Inventory\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Actions\CreateStockOpname;
 use App\Modules\Inventory\Actions\DecideStockOpname;
-use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Actions\SubmitStockOpname;
 use App\Modules\Inventory\Domain\StockBalance;
 use App\Modules\Inventory\Domain\StockOpname;
