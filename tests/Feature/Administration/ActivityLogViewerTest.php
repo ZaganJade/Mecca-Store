@@ -154,7 +154,7 @@ it('memasking kredensial dalam alasan audit, termasuk data log lama', function (
         reason: 'password=rahasia123 Bearer abc.def token:xyz',
     );
 
-    $record = ActivityLog::query()->firstOrFail();
+    $record = ActivityLog::query()->where('action', 'setting.changed')->firstOrFail();
     expect($record->reason)->not->toContain('rahasia123')
         ->not->toContain('abc.def')
         ->not->toContain('token:xyz');
