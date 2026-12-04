@@ -1,27 +1,17 @@
 <?php
 
 use App\Models\User;
-<<<<<<< HEAD
-use App\Modules\Catalog\Domain\CatalogStatus;
-use App\Modules\Catalog\Domain\Category;
-use App\Modules\Catalog\Domain\Product;
-=======
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Category;
 use App\Modules\Catalog\Domain\Product;
 use Illuminate\Support\Facades\DB;
->>>>>>> origin/main
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 2.1 — Admin Kelola Kategori dan Produk (AC-2.8a)
 
 it('renders the product list with its category', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-=======
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -35,11 +25,7 @@ it('renders the product list with its category', function () {
 });
 
 it('renders the product form with category options', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-=======
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     Category::factory()->count(2)->create();
 
     $this->actingAs($user)
@@ -53,11 +39,7 @@ it('renders the product form with category options', function () {
 });
 
 it('creates a product under a category', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-=======
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     $category = Category::factory()->create();
 
     $this->actingAs($user)
@@ -75,12 +57,6 @@ it('creates a product under a category', function () {
         'slug' => 'kemeja-linen',
         'status' => 'active',
     ]);
-<<<<<<< HEAD
-});
-
-it('validates product input on the server', function () {
-    $user = User::factory()->create();
-=======
 
     $product = Product::query()->sole();
     $this->assertDatabaseHas('activity_logs', [
@@ -95,7 +71,6 @@ it('validates product input on the server', function () {
 
 it('validates product input on the server', function () {
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
 
     $this->actingAs($user)
         ->post(route('admin.products.store'), [
@@ -109,16 +84,10 @@ it('validates product input on the server', function () {
 });
 
 it('updates a product and preserves its slug', function () {
-<<<<<<< HEAD
-    $user = User::factory()->create();
-    $product = Product::factory()->create();
-    $slug = $product->slug;
-=======
     $user = User::factory()->admin()->create();
     $product = Product::factory()->create();
     $slug = $product->slug;
     $previousCategory = $product->category_id;
->>>>>>> origin/main
     $category = Category::factory()->create();
 
     $this->actingAs($user)
@@ -136,12 +105,6 @@ it('updates a product and preserves its slug', function () {
         ->and($product->category_id)->toBe($category->id)
         ->and($product->status)->toBe(CatalogStatus::Inactive)
         ->and($product->slug)->toBe($slug);
-<<<<<<< HEAD
-});
-
-it('deactivates instead of deleting a product', function () {
-    $user = User::factory()->create();
-=======
 
     $entry = DB::table('activity_logs')
         ->where('action', 'catalog.product.updated')
@@ -154,7 +117,6 @@ it('deactivates instead of deleting a product', function () {
 
 it('deactivates instead of deleting a product', function () {
     $user = User::factory()->admin()->create();
->>>>>>> origin/main
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -163,8 +125,6 @@ it('deactivates instead of deleting a product', function () {
 
     expect($product->refresh()->status)->toBe(CatalogStatus::Inactive);
     $this->assertDatabaseHas('products', ['id' => $product->id]);
-<<<<<<< HEAD
-=======
     $this->assertDatabaseHas('activity_logs', [
         'actor_id' => $user->id,
         'action' => 'catalog.product.deactivated',
@@ -197,5 +157,4 @@ it('rolls back a new product when its activity log cannot be persisted', functio
     ]))->toThrow(RuntimeException::class, 'Audit storage unavailable.');
 
     $this->assertDatabaseCount('products', 0);
->>>>>>> origin/main
 });

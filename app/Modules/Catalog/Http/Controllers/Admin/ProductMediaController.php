@@ -11,10 +11,7 @@ use App\Modules\Catalog\Domain\ProductMedia;
 use App\Modules\Catalog\Http\Requests\ReorderProductMediaRequest;
 use App\Modules\Catalog\Http\Requests\StoreProductMediaRequest;
 use Illuminate\Http\RedirectResponse;
-<<<<<<< HEAD
-=======
 use Illuminate\Http\Request;
->>>>>>> origin/main
 use Illuminate\Http\UploadedFile;
 
 class ProductMediaController extends Controller
@@ -26,11 +23,7 @@ class ProductMediaController extends Controller
 
         $altText = trim($request->string('alt_text')->toString());
 
-<<<<<<< HEAD
-        $action->handle($product, $file, $altText === '' ? null : $altText);
-=======
         $action->handle($request->user(), $product, $file, $altText === '' ? null : $altText);
->>>>>>> origin/main
 
         return back()->with('success', 'Media berhasil diunggah.');
     }
@@ -50,19 +43,11 @@ class ProductMediaController extends Controller
         return back()->with('success', 'Urutan media diperbarui.');
     }
 
-<<<<<<< HEAD
-    public function destroy(Product $product, ProductMedia $media, DeleteProductMedia $action): RedirectResponse
-    {
-        abort_unless($media->product_id === $product->id, 404);
-
-        $action->handle($media);
-=======
     public function destroy(Request $request, Product $product, ProductMedia $media, DeleteProductMedia $action): RedirectResponse
     {
         abort_unless($media->product_id === $product->id, 404);
 
         $action->handle($request->user(), $media);
->>>>>>> origin/main
 
         return back()->with('success', 'Media dihapus.');
     }

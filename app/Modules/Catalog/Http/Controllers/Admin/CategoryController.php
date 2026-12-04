@@ -12,10 +12,7 @@ use App\Modules\Catalog\Http\Requests\StoreCategoryRequest;
 use App\Modules\Catalog\Http\Requests\UpdateCategoryRequest;
 use App\Modules\Catalog\Http\Resources\CategoryResource;
 use Illuminate\Http\RedirectResponse;
-<<<<<<< HEAD
-=======
 use Illuminate\Http\Request;
->>>>>>> origin/main
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,11 +41,7 @@ class CategoryController extends Controller
 
     public function store(StoreCategoryRequest $request, CreateCategory $action): RedirectResponse
     {
-<<<<<<< HEAD
-        $action->handle($request->validated());
-=======
         $action->handle($request->user(), $request->validated());
->>>>>>> origin/main
 
         return to_route('admin.categories.index')->with('success', 'Kategori berhasil dibuat.');
     }
@@ -63,24 +56,14 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category, UpdateCategory $action): RedirectResponse
     {
-<<<<<<< HEAD
-        $action->handle($category, $request->validated());
-=======
         $action->handle($request->user(), $category, $request->validated());
->>>>>>> origin/main
 
         return to_route('admin.categories.index')->with('success', 'Kategori berhasil diperbarui.');
     }
 
-<<<<<<< HEAD
-    public function deactivate(Category $category, DeactivateCategory $action): RedirectResponse
-    {
-        $action->handle($category);
-=======
     public function deactivate(Request $request, Category $category, DeactivateCategory $action): RedirectResponse
     {
         $action->handle($request->user(), $category);
->>>>>>> origin/main
 
         return back()->with('success', 'Kategori dinonaktifkan.');
     }

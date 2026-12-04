@@ -1,7 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-<<<<<<< HEAD
-import { BookOpen, FolderGit2, LayoutGrid, MapPin } from 'lucide-react';
-=======
 import {
     BookOpen,
     FolderGit2,
@@ -10,7 +7,6 @@ import {
     MapPin,
     Package,
 } from 'lucide-react';
->>>>>>> origin/main
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -25,11 +21,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-<<<<<<< HEAD
-=======
 import { index as categoryIndex } from '@/routes/admin/categories';
 import { index as productIndex } from '@/routes/admin/products';
->>>>>>> origin/main
 import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -59,8 +52,6 @@ export function AppSidebar() {
     // Menu dibatasi per peran; server tetap memeriksa akses di route (AC-1.6).
     const navItems: NavItem[] = [
         ...mainNavItems,
-<<<<<<< HEAD
-=======
         ...(auth.can.access_admin
             ? [
                   {
@@ -71,7 +62,6 @@ export function AppSidebar() {
                   { title: 'Produk', href: productIndex(), icon: Package },
               ]
             : []),
->>>>>>> origin/main
         ...(auth.can.shop
             ? [
                   {
