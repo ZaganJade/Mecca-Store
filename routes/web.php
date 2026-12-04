@@ -1,10 +1,10 @@
 <?php
 
-use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
+use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
