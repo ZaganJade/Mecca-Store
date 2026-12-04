@@ -66,13 +66,17 @@ final class RecordStockMovement
                     break;
             }
 
+            if ($onHand < $reserved) {
+                throw new DomainException('Stok on hand tidak boleh kurang dari stok yang direservasi.');
+            }
+
             $balance->forceFill(['on_hand' => $onHand, 'reserved' => $reserved])->save();
 
             return StockMovement::query()->create([
                 'product_variant_id' => $variantId,
                 'type' => $type,
                 'quantity' => $quantity,
-                'balance_after' => max(0, $onHand - $reserved),
+                'balance_after' => $onHand - $reserved,
                 'reference_type' => $referenceType,
                 'reference_id' => $referenceId,
                 'actor_id' => $actorId,
