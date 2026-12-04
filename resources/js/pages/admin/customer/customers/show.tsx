@@ -165,23 +165,31 @@ export default function AdminCustomerShow({
                         </ul>
                     )}
                     {notes.last_page > 1 && (
-                        <nav aria-label="Halaman catatan layanan" className="flex flex-wrap gap-2">
-                            {notes.links.map((link, index) => (
-                                link.url ? (
-                                    <Link
-                                        key={index}
-                                        href={link.url}
-                                        preserveScroll
-                                        className={`rounded-md border px-3 py-2 text-sm ${link.active ? 'font-semibold bg-muted' : ''}`}
-                                    >
-                                        {link.label.replace('&laquo;', '«').replace('&raquo;', '»')}
-                                    </Link>
-                                ) : (
-                                    <span key={index} className="rounded-md border px-3 py-2 text-sm text-muted-foreground">
-                                        {link.label.replace('&laquo;', '«').replace('&raquo;', '»')}
-                                    </span>
-                                )
-                            ))}
+                        <nav
+                            aria-label="Halaman catatan layanan"
+                            className="flex flex-wrap items-center gap-3 text-sm"
+                        >
+                            <span>
+                                Halaman {notes.current_page} dari {notes.last_page}
+                            </span>
+                            {notes.current_page > 1 && (
+                                <Link
+                                    href={`/admin/customers/${customer.id}?notes_page=${notes.current_page - 1}`}
+                                    preserveScroll
+                                    className="underline"
+                                >
+                                    Sebelumnya
+                                </Link>
+                            )}
+                            {notes.current_page < notes.last_page && (
+                                <Link
+                                    href={`/admin/customers/${customer.id}?notes_page=${notes.current_page + 1}`}
+                                    preserveScroll
+                                    className="underline"
+                                >
+                                    Berikutnya
+                                </Link>
+                            )}
                         </nav>
                     )}
                 </section>
