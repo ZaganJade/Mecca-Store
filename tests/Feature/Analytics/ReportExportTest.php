@@ -230,3 +230,47 @@ it('AC-14.5 job menandai gagal bila pembuatan berkas error', function () {
     expect($export->refresh()->status)->toBe(ReportExportStatus::Failed)
         ->and($export->failure_reason)->toBe('Sumber data tidak tersedia');
 });
+
+it('AC-14.5 ekspor periode sama tidak menimpa berkas pemohon lain', function () {
+    Storage::fake('private');
+    $first = User::factory()->admin()->create();
+    $second = User::factory()->admin()->create();
+
+    foreach ([$first, $second] as $user) {
+        $this->actingAs($user)->post(route('admin.analytics.exports.store'), [
+            'from' => '2026-12-01',
+            'to' => '2026-12-04',
+            'confirm_pii' => true,
+        ])->assertRedirect();
+    }
+
+    $exports = ReportExport::query()->orderBy('id')->get();
+
+    expect($exports)->toHaveCount(2)
+        ->and($exports[0]->path)->not->toBe($exports[1]->path);
+
+    Storage::disk('private')->assertExists($exports[0]->path);
+    Storage::disk('private')->assertExists($exports[1]->path);
+});
+
+it('AC-14.5 signed URL pemohon tidak memberikan akses kepada admin lain', function () {
+    Storage::fake('private');
+    $owner = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
+
+    $this->actingAs($owner)->post(route('admin.analytics.exports.store'), [
+        'from' => '2026-12-01',
+        'to' => '2026-12-04',
+        'confirm_pii' => true,
+    ])->assertRedirect();
+
+    $export = ReportExport::query()->sole();
+    $url = URL::temporarySignedRoute(
+        'admin.analytics.exports.download',
+        now()->addMinutes(10),
+        ['export' => $export->id],
+    );
+
+    $this->actingAs($other)->get($url)->assertForbidden();
+    $this->actingAs($owner)->get($url)->assertOk();
+});
