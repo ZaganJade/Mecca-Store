@@ -1,7 +1,7 @@
 ---
 id: "11-1"
 title: "Admin Pelanggan"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 2 SP |
@@ -40,9 +40,9 @@ So that layanan pelanggan konsisten.
 
 ## Tasks
 
-- [ ] Halaman daftar/detail pelanggan + catatan
-- [ ] Scope data: pelanggan hanya data sendiri; agen tidak lihat agen lain
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Halaman daftar/detail pelanggan + catatan
+- [x] Scope data: pelanggan hanya data sendiri; agen tidak lihat agen lain
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -56,8 +56,8 @@ So that layanan pelanggan konsisten.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Semua AC lolos; test Pest hijau di CI.
 - [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Perubahan kritis masuk activity log (BRULE-26).
 - [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

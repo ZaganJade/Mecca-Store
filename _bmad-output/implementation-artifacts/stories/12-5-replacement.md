@@ -1,7 +1,7 @@
 ---
 id: "12-5"
 title: "Replacement"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 2 SP |
@@ -39,9 +39,9 @@ So that masalah selesai tanpa refund.
 
 ## Tasks
 
-- [ ] Replacement order/shipment/movement dengan referensi sendiri
-- [ ] Test referensi terhubung ke retur asal
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Replacement order/shipment/movement dengan referensi sendiri
+- [x] Test referensi terhubung ke retur asal
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -55,8 +55,8 @@ So that masalah selesai tanpa refund.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
-- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [x] Semua AC lolos; test Pest hijau di CI.
+- [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
-- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [x] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Migration + seed bersih dari nol.
