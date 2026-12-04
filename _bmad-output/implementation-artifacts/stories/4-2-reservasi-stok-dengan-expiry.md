@@ -1,7 +1,7 @@
 ---
 id: "4-2"
 title: "Reservasi Stok dengan Expiry"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-04 — Stock Balance and Reservation |
 | Sprint | 8 |
 | Estimasi | 3 SP |

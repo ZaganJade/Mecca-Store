@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CancelOrderDialog } from '@/components/order/cancel-order-dialog';
 import { OrderHistory } from '@/components/order/order-history';
 import { OrderItemsList } from '@/components/order/order-items-list';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
@@ -9,7 +10,13 @@ import { Button } from '@/components/ui/button';
 import StorefrontLayout from '@/layouts/storefront-layout';
 import type { OrderDetail } from '@/types/order';
 
-export default function CustomerOrderShow({ order }: { order: OrderDetail }) {
+export default function CustomerOrderShow({
+    order,
+    can_cancel,
+}: {
+    order: OrderDetail;
+    can_cancel: boolean;
+}) {
     return (
         <>
             <Head title={`Order ${order.order_number}`} />
@@ -53,11 +60,19 @@ export default function CustomerOrderShow({ order }: { order: OrderDetail }) {
                     <OrderHistory history={order.history} />
                 </section>
 
-                <Button asChild variant="outline" className="w-full">
-                    <Link href={`/orders/${order.order_number}/invoice`}>
-                        Lihat invoice {order.invoice_number}
-                    </Link>
-                </Button>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button asChild className="flex-1">
+                        <Link href={`/orders/${order.order_number}/invoice`}>
+                            Lihat invoice {order.invoice_number}
+                        </Link>
+                    </Button>
+                    {can_cancel && (
+                        <CancelOrderDialog
+                            action={`/orders/${order.order_number}/cancel`}
+                            orderNumber={order.order_number}
+                        />
+                    )}
+                </div>
             </div>
         </>
     );

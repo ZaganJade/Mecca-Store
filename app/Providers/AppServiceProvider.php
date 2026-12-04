@@ -6,14 +6,53 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Catalog\Contracts\ProductCatalog;
+use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
+use App\Modules\Customer\Domain\CustomerAddress;
+use App\Modules\Customer\Domain\CustomerAddressPolicy;
+use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Inventory\Contracts\StockAvailability;
+use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
+use App\Modules\Notification\Contracts\EmailPort;
+use App\Modules\Notification\Infrastructure\MailerEmailSender;
+use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
+use App\Modules\Notification\Listeners\SendOrderPaidEmail;
+use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
+use App\Modules\Catalog\Contracts\SkuCatalog;
+use App\Modules\Catalog\Infrastructure\FixtureSkuCatalog;
+use App\Modules\Checkout\Listeners\MergeGuestCartOnLogin;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
+use App\Modules\Inventory\Contracts\StockReservations;
+use App\Modules\Inventory\Infrastructure\StockReservationService;
 use App\Modules\Order\Actions\ApplyOrderTransition;
+use App\Modules\Order\Actions\CancelOrder;
+use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Contracts\OrderTransitions;
+use App\Modules\Order\Domain\Events\OrderCancelled;
+use App\Modules\Order\Domain\Events\OrderPlaced;
+use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Modules\Customer\Contracts\AgentDirectory;
+use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
+use App\Modules\Catalog\Contracts\CatalogRetailPrices;
+use App\Modules\Catalog\Infrastructure\EloquentCatalogRetailPrices;
+use App\Modules\Pricing\Contracts\AgentPriceQuote;
+use App\Modules\Pricing\Contracts\HppLookup;
+use App\Modules\Pricing\Infrastructure\HppVersionLookup;
+use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
+use App\Modules\Customer\Contracts\AgentOrderRules;
+use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
+use App\Modules\Pricing\Contracts\ProfitSnapshots;
+use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
+use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
+use App\Modules\Order\Contracts\OrderLedger;
+use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use Carbon\CarbonImmutable;
-use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,9 +63,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
+        $this->app->bind(Settings::class, DatabaseSettings::class);
+        $this->app->bind(EmailPort::class, MailerEmailSender::class);
+        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(OrderCancellations::class, CancelOrder::class);
+        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
+        $this->app->bind(AgentOrderRules::class, AgentOrderRuleChecker::class);
+        $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
+        $this->app->bind(CatalogRetailPrices::class, EloquentCatalogRetailPrices::class);
+        $this->app->bind(HppLookup::class, HppVersionLookup::class);
+        $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
+        $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
+        // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
+        // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
+        $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
+        $this->app->bind(SkuCatalog::class, FixtureSkuCatalog::class);
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
-        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(StockReservations::class, StockReservationService::class);
     }
 
     /**
@@ -34,7 +90,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Listener modul Checkout tidak berada di app/Listeners, jadi didaftarkan eksplisit.
+        Event::listen(Login::class, MergeGuestCartOnLogin::class);
+
         $this->configureDefaults();
+        IdentityGates::register();
+        Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
+
+        Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
+        Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
+        Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
+        Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
     }
 

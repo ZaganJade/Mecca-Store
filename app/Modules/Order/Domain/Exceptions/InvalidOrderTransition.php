@@ -54,4 +54,14 @@ final class InvalidOrderTransition extends DomainException
     {
         return new self(sprintf('%s hanya dipakai saat order dibuat.', $transition->value));
     }
+
+    public static function afterShipped(): self
+    {
+        return new self('Order sudah dikirim. Gunakan pengajuan retur; pembatalan hanya bisa lewat pengecualian owner.');
+    }
+
+    public static function ownerExceptionOnly(): self
+    {
+        return new self('Pengecualian pembatalan setelah dikirim hanya dapat diberikan owner.');
+    }
 }

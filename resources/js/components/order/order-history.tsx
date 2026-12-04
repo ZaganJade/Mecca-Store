@@ -15,6 +15,11 @@ export function OrderHistory({ history }: { history: OrderHistoryEntry[] }) {
                     <p className="text-xs text-muted-foreground">
                         {entry.created_at_display}
                     </p>
+                    {entry.is_exception && (
+                        <p className="text-xs font-medium text-primary">
+                            Pengecualian owner
+                        </p>
+                    )}
                     {entry.reason && (
                         <p className="text-xs text-muted-foreground">
                             Alasan: {entry.reason}

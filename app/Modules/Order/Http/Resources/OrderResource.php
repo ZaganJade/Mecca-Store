@@ -46,6 +46,7 @@ class OrderResource extends JsonResource
                     'to_status_label' => $history->to_status->label(),
                     'actor_type' => $history->actor_type->value,
                     'reason' => $history->reason,
+                    'is_exception' => $history->is_exception,
                     'created_at_display' => JakartaTime::format($history->created_at),
                 ])
                 ->values()

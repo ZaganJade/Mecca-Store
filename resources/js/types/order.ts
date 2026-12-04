@@ -44,6 +44,7 @@ export type OrderHistoryEntry = {
     to_status_label: string;
     actor_type: 'system' | 'customer' | 'admin' | 'owner';
     reason: string | null;
+    is_exception: boolean;
     created_at_display: string;
 };
 

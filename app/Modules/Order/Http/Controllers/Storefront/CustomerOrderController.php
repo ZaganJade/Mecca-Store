@@ -3,9 +3,15 @@
 namespace App\Modules\Order\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Order\Contracts\OrderCancellations;
+use App\Modules\Order\Domain\Actor;
+use App\Modules\Order\Domain\Exceptions\InvalidOrderTransition;
 use App\Modules\Order\Domain\Order;
+use App\Modules\Order\Http\Requests\CancelOrderRequest;
 use App\Modules\Order\Http\Resources\OrderResource;
 use App\Modules\Order\Http\Resources\OrderSummaryResource;
+use App\Modules\Order\Http\Support\OrderActors;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -44,7 +50,24 @@ class CustomerOrderController extends Controller
 
         return Inertia::render('storefront/order/show', [
             'order' => $this->detail($order),
+            'can_cancel' => OrderActors::customerCanCancel($order),
         ]);
+    }
+
+    /**
+     * Pelanggan hanya dapat membatalkan order miliknya sebelum diproses (T-O05, T-O17).
+     */
+    public function cancel(CancelOrderRequest $request, Order $order, OrderCancellations $cancellations): RedirectResponse
+    {
+        abort_unless($order->isOwnedBy($request->user()?->id), 404);
+
+        try {
+            $cancellations->cancel($order->id, Actor::customer($request->user()->id), $request->validated('reason'));
+        } catch (InvalidOrderTransition $e) {
+            return back()->withErrors(['cancel' => $e->getMessage()]);
+        }
+
+        return to_route('orders.show', $order)->with('success', 'Order dibatalkan.');
     }
 
     public function confirmation(Request $request, Order $order): Response

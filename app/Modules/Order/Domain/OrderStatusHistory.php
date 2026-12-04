@@ -19,9 +19,10 @@ use LogicException;
  * @property ActorType $actor_type
  * @property int|null $actor_id
  * @property string|null $reason
+ * @property bool $is_exception
  * @property CarbonImmutable $created_at
  */
-#[Fillable(['order_id', 'transition', 'from_status', 'to_status', 'actor_type', 'actor_id', 'reason', 'created_at'])]
+#[Fillable(['order_id', 'transition', 'from_status', 'to_status', 'actor_type', 'actor_id', 'reason', 'is_exception', 'created_at'])]
 class OrderStatusHistory extends Model
 {
     public const UPDATED_AT = null;
@@ -42,6 +43,7 @@ class OrderStatusHistory extends Model
             'from_status' => OrderStatus::class,
             'to_status' => OrderStatus::class,
             'actor_type' => ActorType::class,
+            'is_exception' => 'boolean',
             'created_at' => 'immutable_datetime',
         ];
     }

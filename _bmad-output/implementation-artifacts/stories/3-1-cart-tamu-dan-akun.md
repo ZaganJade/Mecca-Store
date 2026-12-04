@@ -1,7 +1,7 @@
 ---
 id: "3-1"
 title: "Cart Tamu dan Akun"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-03 — Cart |
 | Sprint | 7 |
 | Estimasi | 3 SP |
@@ -42,11 +42,11 @@ So that item yang ingin saya beli tersimpan sampai checkout.
 
 ## Tasks
 
-- [ ] Migrasi cart/cart_items modul Checkout (DAT-17)
-- [ ] Cart session tamu digabung ke akun saat login
-- [ ] Halaman cart mobile + subtotal dari server (AD-10)
-- [ ] Test merge SKU sama, ubah qty, hapus
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Migrasi cart/cart_items modul Checkout (DAT-17)
+- [x] Cart session tamu digabung ke akun saat login
+- [x] Halaman cart mobile + subtotal dari server (AD-10)
+- [x] Test merge SKU sama, ubah qty, hapus
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

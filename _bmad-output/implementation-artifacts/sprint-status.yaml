@@ -42,14 +42,14 @@ development_status:
   epic-1: backlog
   1-1-registrasi-login-dan-logout: ready-for-dev
   1-2-reset-password-totp-dan-akun-internal: ready-for-dev
-  1-3-role-dasar-profil-dan-alamat: ready-for-dev
+  1-3-role-dasar-profil-dan-alamat: review
   epic-1-retrospective: optional
 
-  epic-2: backlog
-  2-1-admin-kelola-kategori-dan-produk: ready-for-dev
-  2-2-admin-sku-varian-dan-media: ready-for-dev
-  2-3-katalog-publik-daftar-cari-filter: ready-for-dev
-  2-4-detail-produk-varian-dan-ketersediaan: ready-for-dev
+  epic-2: in-progress
+  2-1-admin-kelola-kategori-dan-produk: done
+  2-2-admin-sku-varian-dan-media: done
+  2-3-katalog-publik-daftar-cari-filter: review
+  2-4-detail-produk-varian-dan-ketersediaan: review
   epic-2-retrospective: optional
 
   epic-3: backlog
@@ -57,9 +57,9 @@ development_status:
   3-2-validasi-cart-terhadap-stok-dan-harga: ready-for-dev
   epic-3-retrospective: optional
 
-  epic-4: backlog
-  4-1-saldo-stok-dan-movement-dasar: ready-for-dev
-  4-2-reservasi-stok-dengan-expiry: ready-for-dev
+  epic-4: in-progress
+  4-1-saldo-stok-dan-movement-dasar: done
+  4-2-reservasi-stok-dengan-expiry: done
   epic-4-retrospective: optional
 
   epic-5: backlog
@@ -89,8 +89,8 @@ development_status:
   8-2-tracking-dan-timeline-pengiriman: ready-for-dev
   epic-8-retrospective: optional
 
-  epic-9: backlog
-  9-1-riwayat-movement-stok: ready-for-dev
+  epic-9: in-progress
+  9-1-riwayat-movement-stok: done
   9-2-stock-opname-dengan-approval: ready-for-dev
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional

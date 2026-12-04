@@ -51,4 +51,18 @@ enum OrderStatus: string
             self::Expired,
         ], true);
     }
+
+    /**
+     * Status setelah barang diserahkan ke kurir yang belum final. Pembatalan di
+     * sini dilarang matriks dan hanya lewat pengecualian owner (BRULE-08).
+     */
+    public function isAfterShipped(): bool
+    {
+        return in_array($this, [
+            self::Shipped,
+            self::Delivered,
+            self::DeliveryFailed,
+            self::ReturningToSender,
+        ], true);
+    }
 }

@@ -1,7 +1,7 @@
 ---
 id: "10-4"
 title: "Profit Snapshot Order"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 4 SP |
@@ -41,10 +41,10 @@ So that profit operasional dapat diestimasi.
 
 ## Tasks
 
-- [ ] Tabel `order_profit_snapshots` (DAT-19) + `is_complete`
-- [ ] Rumus sesuai metric dictionary PRD §12A
-- [ ] Test contoh transaksi Paid & refund parsial PRD §12A
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel `order_profit_snapshots` (DAT-19) + `is_complete`
+- [x] Rumus sesuai metric dictionary PRD §12A
+- [x] Test contoh transaksi Paid & refund parsial PRD §12A
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

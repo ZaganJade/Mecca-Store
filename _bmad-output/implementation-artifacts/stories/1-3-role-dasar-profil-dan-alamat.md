@@ -1,7 +1,7 @@
 ---
 id: "1-3"
 title: "Role Dasar, Profil, dan Alamat"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-01 — Authentication and Profile |
 | Sprint | 7 |
 | Estimasi | 2 SP |
@@ -40,10 +40,10 @@ So that checkout cepat dan data saya akurat.
 
 ## Tasks
 
-- [ ] Role customer/agent/admin/owner + Policy/Gate server-side (FR-003)
-- [ ] Halaman profil + CRUD alamat (DAT-05, modul Customer)
-- [ ] Test akses: user tidak dapat melihat/mengubah alamat orang lain (IDOR)
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Role customer/agent/admin/owner + Policy/Gate server-side (FR-003)
+- [x] Halaman profil + CRUD alamat (DAT-05, modul Customer)
+- [x] Test akses: user tidak dapat melihat/mengubah alamat orang lain (IDOR)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

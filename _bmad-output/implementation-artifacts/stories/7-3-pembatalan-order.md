@@ -1,7 +1,7 @@
 ---
 id: "7-3"
 title: "Pembatalan Order"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 2 SP |
@@ -40,10 +40,10 @@ So that pembatalan tidak merusak stok dan pembayaran.
 
 ## Tasks
 
-- [ ] Aksi cancel + reason; release reservasi via event
-- [ ] Sudah dibayar → jalur refund (disambung 12.4)
-- [ ] Setelah shipped hanya exception owner (approval)
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Aksi cancel + reason; release reservasi via event
+- [x] Sudah dibayar → jalur refund (disambung 12.4)
+- [x] Setelah shipped hanya exception owner (approval)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

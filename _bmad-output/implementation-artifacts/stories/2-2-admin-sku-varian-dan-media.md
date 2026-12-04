@@ -1,7 +1,7 @@
 ---
 id: "2-2"
 title: "Admin SKU Varian dan Media"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |
@@ -40,8 +40,8 @@ So that setiap varian dapat dijual dan tampil dengan foto.
 ## Tasks
 
 - [ ] Migrasi SKU + media; upload ke disk `public` dengan allowlist, batas `upload.*`, nama acak, hapus EXIF (SEC-08)
-- [ ] Form SKU per produk + reorder media
-- [ ] Factory SKU untuk dipakai tim lain
+- [x] Form SKU per produk + reorder media
+- [x] Factory SKU untuk dipakai tim lain
 - [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes

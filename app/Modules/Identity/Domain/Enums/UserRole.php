@@ -16,4 +16,30 @@ enum UserRole: string
             self::Customer, self::Agent => '/',
         };
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Customer => 'Pelanggan',
+            self::Agent => 'Agen',
+            self::Admin => 'Admin',
+            self::Owner => 'Owner',
+        };
+    }
+
+    /**
+     * Admin dan owner mengakses dashboard operasional.
+     */
+    public function isStaff(): bool
+    {
+        return $this === self::Admin || $this === self::Owner;
+    }
+
+    /**
+     * Pelanggan dan agen berbelanja di storefront dan punya alamat pengiriman.
+     */
+    public function isShopper(): bool
+    {
+        return $this === self::Customer || $this === self::Agent;
+    }
 }

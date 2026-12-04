@@ -160,6 +160,7 @@ Stok di-commit sekali per order: pada `PaymentPaid` untuk pembayaran online, pad
 | `AuditLog::record` + tabel `activity_logs` append-only (Administration) | PBI-01 (Sprint 1) | tulis persisten; tanpa layar viewer | PBI-15: viewer owner, filter, ekspor |
 | `EmailPort` driver `log` (Notification) | PBI-01 (Sprint 1) | email reset/OTP ke log | PBI-07: template notifikasi order |
 | `StockAvailability::available(sku_id)` + tabel `stock_balances` (Inventory) | PBI-02 (Sprint 1) | on_hand dari seed, reserved = 0 | PBI-04: reservasi; PBI-09: movement/opname |
+| `ProductCatalog::categories()` / `ProductCatalog::search()` (Catalog) | PBI-02 Story 2.3 (Sprint 7) | fixture in-memory katalog; hanya produk dan kategori aktif | PBI-02 Story 2.1/2.2/2.4: query Eloquent produk + varian |
 | `PriceQuote::forCart` (Pricing) | PBI-05 (Sprint 2) | harga retail SKU dari Catalog; HPP snapshot null → profit `is_complete=false` | PBI-10: HPP versi + floor; PBI-11: harga agen |
 | `PromotionEvaluator::apply` (Promotion) | PBI-05 (Sprint 2) | tanpa diskon; attribution `Direct/Unknown` (BRULE-24) | PBI-13: voucher + UTM |
 | Read model analytics | PBI-14 (Sprint 5) | — | — (konsumen; PBI-13 tidak bergantung padanya) |

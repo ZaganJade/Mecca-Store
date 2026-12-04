@@ -1,7 +1,7 @@
 ---
 id: "7-4"
 title: "Notifikasi Email Order"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 1 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 1 SP |
@@ -39,9 +39,9 @@ So that saya tahu status order tanpa membuka web.
 
 ## Tasks
 
-- [ ] Listener queued `OrderPlaced`/`PaymentPaid`/order cancelled → `EmailPort`
-- [ ] Template email; idempotent per event_id
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Listener queued `OrderPlaced`/`PaymentPaid`/order cancelled → `EmailPort`
+- [x] Template email; idempotent per event_id
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

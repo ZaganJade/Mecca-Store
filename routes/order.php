@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Order\Http\Controllers\Admin\OrderController;
 use App\Modules\Order\Http\Controllers\Storefront\CustomerOrderController;
 use Illuminate\Support\Facades\Route;
@@ -13,10 +14,11 @@ Route::get('orders/{order}/invoice', [CustomerOrderController::class, 'invoice']
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('orders', [CustomerOrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [CustomerOrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('orders.cancel');
 
-    // TODO(1.3): batasi ke peran admin/owner (AD-5).
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:'.IdentityGates::ACCESS_ADMIN)->prefix('admin')->name('admin.')->group(function () {
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     });
 });

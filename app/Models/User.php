@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Identity\Domain\Enums\UserStatus;
 use Carbon\CarbonInterface;
@@ -10,6 +11,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
@@ -20,6 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $phone
  * @property CarbonInterface|null $email_verified_at
  * @property string $password
  * @property UserRole $role
@@ -33,8 +36,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'phone', 'password'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'failed_login_attempts', 'locked_until'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -81,5 +84,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function canAuthenticate(): bool
     {
         return $this->status === UserStatus::Active && ! $this->isCurrentlyLocked();
+    }
+
+    public function hasRole(UserRole ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * @return HasMany<CustomerAddress, $this>
+     */
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(CustomerAddress::class);
     }
 }

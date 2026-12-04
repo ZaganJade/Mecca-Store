@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CancelOrderDialog } from '@/components/order/cancel-order-dialog';
 import { OrderHistory } from '@/components/order/order-history';
 import { OrderItemsList } from '@/components/order/order-items-list';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
@@ -8,7 +9,13 @@ import { OrderTotals } from '@/components/order/order-totals';
 import AdminLayout from '@/layouts/admin-layout';
 import type { OrderDetail } from '@/types/order';
 
-export default function AdminOrderShow({ order }: { order: OrderDetail }) {
+export default function AdminOrderShow({
+    order,
+    cancellation,
+}: {
+    order: OrderDetail;
+    cancellation: { allowed: boolean; owner_exception: boolean };
+}) {
     const address = order.shipping_address
         ? Object.values(order.shipping_address).filter(Boolean).join(', ')
         : null;
@@ -41,6 +48,19 @@ export default function AdminOrderShow({ order }: { order: OrderDetail }) {
                         label={order.status_label}
                     />
                 </div>
+
+                {(cancellation.allowed || cancellation.owner_exception) && (
+                    <CancelOrderDialog
+                        action={`/admin/orders/${order.order_number}/cancel`}
+                        orderNumber={order.order_number}
+                        ownerException={cancellation.owner_exception}
+                        triggerLabel={
+                            cancellation.owner_exception
+                                ? 'Batalkan (pengecualian owner)'
+                                : 'Batalkan order'
+                        }
+                    />
+                )}
 
                 <div className="grid gap-4 lg:grid-cols-3">
                     <section className="rounded-xl border bg-card p-4 lg:col-span-2">

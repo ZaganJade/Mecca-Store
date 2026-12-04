@@ -3,12 +3,14 @@
 namespace App\Modules\Order\Actions;
 
 use App\Modules\Order\Domain\Actor;
+use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderNumber;
 use App\Modules\Order\Domain\OrderStatusHistory;
 use App\Modules\Order\Domain\PaymentMethod;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Membuat order baru lewat T-O01 (online) atau T-O02 (COD).
@@ -80,6 +82,8 @@ final class OpenOrder
                 'reason' => null,
                 'created_at' => $placedAt,
             ]);
+
+            event(new OrderPlaced((string) Str::ulid(), $order->id, $order->order_number, $placedAt));
 
             return $order->refresh();
         });
