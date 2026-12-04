@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Catalog\Domain\Product;
 use App\Modules\Catalog\Domain\ProductMedia;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,6 +33,22 @@ it('stores a validated image with a random name on the public disk', function ()
         ->and($media->path)->toEndWith('.jpg');
 
     Storage::disk('public')->assertExists($media->path);
+});
+
+it('does not create media when the public disk fails to write the image', function () {
+    $user = User::factory()->create();
+    $product = Product::factory()->create();
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    $disk->shouldReceive('put')->once()->andReturn(false);
+    Storage::shouldReceive('disk')->with('public')->andReturn($disk);
+
+    $this->actingAs($user)
+        ->post(route('admin.media.store', $product), [
+            'file' => UploadedFile::fake()->image('shirt.jpg', 300, 300),
+        ])
+        ->assertSessionHasErrors('file');
+
+    $this->assertDatabaseCount('product_media', 0);
 });
 
 it('rejects files that are not allowed images', function () {
