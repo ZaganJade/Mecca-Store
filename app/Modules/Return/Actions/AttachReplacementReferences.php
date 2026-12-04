@@ -27,8 +27,8 @@ final class AttachReplacementReferences
         return DB::transaction(function () use ($actor, $replacement, $references): ReturnReplacement {
             $replacement = ReturnReplacement::query()->lockForUpdate()->findOrFail($replacement->id);
 
-            if ($replacement->status->isFinal()) {
-                throw new DomainException('Replacement yang sudah selesai tidak bisa diubah referensinya.');
+            if (! in_array($replacement->status, [ReplacementStatus::Requested, ReplacementStatus::Approved], true)) {
+                throw new DomainException('Referensi replacement tidak bisa diubah setelah dikirim.');
             }
 
             $order = $references['order'] ?? $replacement->replacement_order_number;
