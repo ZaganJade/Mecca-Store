@@ -65,7 +65,7 @@ development_status:
   epic-5: backlog
   5-1-checkout-identitas-alamat-dan-ringkasan: ready-for-dev
   5-2-ongkir-via-shippingport-mock: ready-for-dev
-  5-3-kelayakan-cod: ready-for-dev
+  5-3-kelayakan-cod: review
   5-4-pembentukan-order-atomic: ready-for-dev
   epic-5-retrospective: optional
 

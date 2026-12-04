@@ -1,7 +1,7 @@
 ---
 id: "5-3"
 title: "Kelayakan COD"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 2 SP |
@@ -39,10 +39,10 @@ So that COD tidak dipakai di luar kebijakan toko.
 
 ## Tasks
 
-- [ ] Rule COD: `cod.areas`, `cod.max_order_value`, `cod_eligible`, histori gagal
-- [ ] Flag `cod_eligible` pada produk
-- [ ] Test tiap rule menolak COD
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Rule COD: `cod.areas`, `cod.max_order_value`, `cod_eligible`, histori gagal
+- [x] Flag `cod_eligible` pada produk
+- [x] Test tiap rule menolak COD
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
