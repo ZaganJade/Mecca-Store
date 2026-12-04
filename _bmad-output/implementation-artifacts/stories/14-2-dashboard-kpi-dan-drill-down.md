@@ -1,7 +1,7 @@
 ---
 id: "14-2"
 title: "Dashboard KPI dan Drill Down"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 4 SP |
@@ -42,10 +42,10 @@ So that keputusan berbasis data dari mana saja.
 
 ## Tasks
 
-- [ ] Halaman dashboard mobile (kartu KPI + tabel)
-- [ ] Filter periode + drill down ke daftar order
-- [ ] Akses hanya admin/owner
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Halaman dashboard mobile (kartu KPI + tabel)
+- [x] Filter periode + drill down ke daftar order
+- [x] Akses hanya admin/owner
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
