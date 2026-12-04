@@ -64,9 +64,9 @@ class ReturnReplacement extends Model
      */
     public function hasCompleteReferences(): bool
     {
-        return $this->replacement_order_number !== null
-            && $this->replacement_shipment_number !== null
-            && $this->movement_reference !== null;
+        return filled($this->replacement_order_number)
+            && filled($this->replacement_shipment_number)
+            && filled($this->movement_reference);
     }
 
     /**
