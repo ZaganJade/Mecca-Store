@@ -10,5 +10,5 @@ enum ReservationStatus: string
 {
     case Active = 'active';
     case Released = 'released';
-    case Committed = 'committed';
+    case Consumed = 'consumed';
 }

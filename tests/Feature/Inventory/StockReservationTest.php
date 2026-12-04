@@ -101,7 +101,8 @@ it('commits a reservation as an OUT movement', function () {
         ->and($balance->reserved)->toBe(0)
         ->and($balance->available())->toBe(7);
 
-    expect(StockReservation::query()->where('order_id', 1007)->sole()->status)->toBe(ReservationStatus::Committed);
+    expect(StockReservation::query()->where('order_id', 1007)->sole()->status)->toBe(ReservationStatus::Consumed);
+    $this->assertDatabaseHas('stock_reservations', ['order_id' => 1007, 'status' => 'consumed']);
     $this->assertDatabaseHas('stock_movements', [
         'product_variant_id' => $this->variant->id,
         'type' => 'OUT',
