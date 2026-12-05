@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Modules\Payment\Actions;
+
+use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Payment\Domain\CodSettlement;
+use App\Modules\Payment\Domain\CodSettlementStatus;
+use App\Modules\Payment\Domain\Payment;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+final class MarkCodCollected
+{
+    public function __construct(
+        private readonly AuditLog $auditLog,
+    ) {}
+
+    public function handle(
+        int $codSettlementId,
+        ?int $collectedAmount = null,
+        ?int $actorId = null,
+        string $actorRole = 'admin',
+        ?string $ipAddress = null,
+    ): CodSettlement {
+        return DB::transaction(function () use ($codSettlementId, $collectedAmount, $actorId, $actorRole, $ipAddress): CodSettlement {
+            /** @var CodSettlement $settlement */
+            $settlement = CodSettlement::query()->lockForUpdate()->findOrFail($codSettlementId);
+            /** @var Payment $payment */
+            $payment = Payment::query()->lockForUpdate()->findOrFail($settlement->payment_id);
+
+            $before = [
+                'status' => $settlement->status->value,
+                'payment_status' => $payment->status->value,
+            ];
+
+            $settlement->transitionTo(CodSettlementStatus::Collected);
+            $settlement->collected_amount = $collectedAmount ?? $settlement->expected_amount;
+            $settlement->collected_at = CarbonImmutable::now();
+            $settlement->recorded_by = $actorId;
+            $settlement->save();
+
+            $this->auditLog->record(
+                actorId: $actorId,
+                actorRole: $actorRole,
+                action: 'payment.cod_collected',
+                objectType: 'cod_settlement',
+                objectId: (string) $settlement->id,
+                before: $before,
+                after: [
+                    'status' => $settlement->status->value,
+                    'collected_amount' => $settlement->collected_amount,
+                    'payment_status' => $payment->status->value,
+                ],
+                reason: 'Dana COD ditagih kurir saat paket delivered.',
+                ipAddress: $ipAddress,
+                reference: $payment->provider_ref,
+            );
+
+            return $settlement;
+        });
+    }
+}
