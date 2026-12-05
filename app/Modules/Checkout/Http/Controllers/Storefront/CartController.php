@@ -81,7 +81,7 @@ class CartController extends Controller
 
         try {
             $result = $updateQuantity->handle($cartItem, (int) $request->validated('quantity'));
-        } catch (InsufficientStock $exception) {
+        } catch (InsufficientStock|SkuNotPurchasable $exception) {
             throw ValidationException::withMessages([
                 'quantity' => $exception->getMessage(),
             ]);
