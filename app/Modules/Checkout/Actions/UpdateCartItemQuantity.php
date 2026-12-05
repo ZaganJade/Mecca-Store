@@ -2,9 +2,11 @@
 
 namespace App\Modules\Checkout\Actions;
 
+use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Checkout\Domain\CartItem;
 use App\Modules\Checkout\Domain\CartMutationResult;
 use App\Modules\Checkout\Domain\Exceptions\InsufficientStock;
+use App\Modules\Checkout\Domain\Exceptions\SkuNotPurchasable;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -15,7 +17,10 @@ use InvalidArgumentException;
  */
 final class UpdateCartItemQuantity
 {
-    public function __construct(private readonly StockAvailability $stock) {}
+    public function __construct(
+        private readonly StockAvailability $stock,
+        private readonly SkuCatalog $skus,
+    ) {}
 
     public function handle(CartItem $item, int $qty): CartMutationResult
     {
@@ -26,6 +31,10 @@ final class UpdateCartItemQuantity
         return DB::transaction(function () use ($item, $qty): CartMutationResult {
             /** @var CartItem $locked */
             $locked = CartItem::query()->lockForUpdate()->findOrFail($item->getKey());
+
+            if ($this->skus->find($locked->product_variant_id) === null) {
+                throw SkuNotPurchasable::forVariant($locked->product_variant_id);
+            }
 
             $available = $this->stock->available($locked->product_variant_id);
 
