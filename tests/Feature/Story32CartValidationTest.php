@@ -222,3 +222,17 @@ it('AC-3.8 menyediakan slot promo kosong sampai modul Promotion tersedia', funct
             ->has('cart.adjustments', 0)
         );
 });
+
+it('menolak perubahan qty SKU nonaktif meski stok masih tersedia', function () {
+    $cart = story32GuestCart();
+    $item = CartItem::factory()->for($cart)->create(['qty' => 1]);
+
+    $this->app->instance(SkuCatalog::class, new Story32EmptySkuCatalog);
+    $this->app->instance(StockAvailability::class, new Story32FixedStock([$item->product_variant_id => 10]));
+    $this->withSession(['cart_token' => $cart->guest_token]);
+
+    $this->patch("/cart/items/{$item->id}", ['quantity' => 5])
+        ->assertSessionHasErrors('quantity');
+
+    expect($item->fresh()->qty)->toBe(1);
+});
