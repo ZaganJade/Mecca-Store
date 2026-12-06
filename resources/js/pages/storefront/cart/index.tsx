@@ -389,6 +389,14 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                             Stok tidak dikurangi sampai reservasi checkout
                             dibuat.
                         </p>
+                        {!cart.has_unavailable_items &&
+                            !cart.has_stock_issues && (
+                                <Button asChild className="min-h-11 w-full">
+                                    <Link href="/checkout">
+                                        Lanjut checkout
+                                    </Link>
+                                </Button>
+                            )}
                     </section>
                 )}
             </div>

@@ -1,7 +1,7 @@
 ---
 id: "5-2"
 title: "Ongkir via ShippingPort Mock"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 3 SP |
