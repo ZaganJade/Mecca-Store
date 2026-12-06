@@ -19,6 +19,7 @@ class CheckoutController extends Controller
         private readonly ResolveCurrentCart $carts,
         private readonly BuildCheckoutPreview $preview,
         private readonly ShippingAddresses $addresses,
+        private readonly \App\Modules\Administration\Contracts\Settings $settings,
     ) {}
 
     public function show(Request $request): Response|RedirectResponse
@@ -51,16 +52,21 @@ class CheckoutController extends Controller
     {
         $viewer = $request->user();
         $this->preview->handle($this->carts->handle($request), $request->user());
+        // Validasi hanya field mode alamat yang aktif; nilai basi dari form alamat
+        // baru yang tersembunyi tidak boleh menolak alamat tersimpan (AC-5.2).
+        $addressRules = $request->filled('address_id') ? [] : [
+            'recipient_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
+            'address_line' => ['required', 'string', 'max:500'],
+            'district' => ['nullable', 'string', 'max:120'],
+            'city' => ['required', 'string', 'max:120'],
+            'province' => ['required', 'string', 'max:120'],
+            'postal_code' => ['required', 'digits:5'],
+        ];
         $data = $request->validate([
             'customer_email' => [$request->user() === null ? 'required' : 'nullable', 'email', 'max:255'],
             'address_id' => ['nullable', 'integer', 'min:1'],
-            'recipient_name' => ['required_without:address_id', 'nullable', 'string', 'max:120'],
-            'phone' => ['required_without:address_id', 'nullable', 'string', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
-            'address_line' => ['required_without:address_id', 'nullable', 'string', 'max:500'],
-            'city' => ['required_without:address_id', 'nullable', 'string', 'max:120'],
-            'province' => ['required_without:address_id', 'nullable', 'string', 'max:120'],
-            'postal_code' => ['required_without:address_id', 'nullable', 'digits:5'],
-            'area_code' => ['required', 'string', 'regex:/\A[A-Za-z0-9_-]{1,100}\z/'],
+            ...$addressRules,
         ]);
         $address = $data;
         if (! empty($data['address_id'])) {
@@ -69,8 +75,10 @@ class CheckoutController extends Controller
                 throw ValidationException::withMessages(['address_id' => 'Alamat tidak ditemukan pada akun Anda.']);
             }
         }
-        $address = array_intersect_key($address, array_flip(['recipient_name', 'phone', 'address_line', 'city', 'province', 'postal_code']));
-        $address['area_code'] = $data['area_code'];
+        $address = array_intersect_key($address, array_flip(['recipient_name', 'phone', 'address_line', 'district', 'city', 'province', 'postal_code']));
+        $areas = $this->settings->get('shipping.postal_code_areas', []);
+        $area = is_array($areas) ? ($areas[$address['postal_code']] ?? null) : null;
+        $address['area_code'] = is_string($area) && trim($area) !== '' ? $area : null;
         $draft = [
             'customer_name' => $viewer !== null ? $viewer->name : $address['recipient_name'],
             'customer_email' => $viewer !== null ? $viewer->email : $data['customer_email'],

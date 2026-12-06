@@ -1,4 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +18,6 @@ const labels = {
     city: 'Kota / kabupaten',
     province: 'Provinsi',
     postal_code: 'Kode pos',
-    area_code: 'Kode area pengiriman',
 } as const;
 
 export default function Checkout({
@@ -40,13 +40,29 @@ export default function Checkout({
         city: draft?.address.city ?? '',
         province: draft?.address.province ?? '',
         postal_code: draft?.address.postal_code ?? '',
-        area_code: draft?.address.area_code ?? '',
         courier: selection?.courier ?? '',
         service: selection?.service ?? '',
         payment_method: selection?.payment_method ?? 'online',
         confirmed: false,
     });
 
+
+    // Ringkasan yang berubah tidak boleh membawa centang konfirmasi lama (AC-5.6).
+    useEffect(() => {
+        if (step !== 'review') {
+            form.setData('confirmed', false);
+        }
+    }, [step, draft, selection]);
+
+    // Kelayakan COD dihitung server per tarif; React hanya menampilkannya (AD-10).
+    const selectedRate =
+        preview.rates.find(
+            (rate) =>
+                rate.courier === form.data.courier &&
+                rate.service === form.data.service,
+        ) ?? null;
+    const codAvailableForSelection =
+        selectedRate !== null && selectedRate.cod_eligible;
     return (
         <>
             <Head title="Checkout" />
@@ -170,11 +186,7 @@ export default function Checkout({
                                 </div>
                             )}
                             {(Object.keys(labels) as (keyof typeof labels)[])
-                                .filter(
-                                    (key) =>
-                                        !form.data.address_id ||
-                                        key === 'area_code',
-                                )
+                                .filter((key) => !form.data.address_id)
                                 .map((key) => (
                                     <div key={key} className="grid gap-2">
                                         <Label htmlFor={key}>
@@ -249,6 +261,12 @@ export default function Checkout({
                                                     'service',
                                                     rate.service,
                                                 );
+                                                if (!rate.cod_eligible) {
+                                                    form.setData(
+                                                        'payment_method',
+                                                        'online',
+                                                    );
+                                                }
                                             }}
                                             required
                                         />
@@ -283,7 +301,7 @@ export default function Checkout({
                                     />
                                     Online
                                 </label>
-                                {preview.cod_eligible ? (
+                                {codAvailableForSelection ? (
                                     <label className="flex min-h-11 items-center gap-3">
                                         <input
                                             type="radio"

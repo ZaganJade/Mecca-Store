@@ -37,6 +37,8 @@ class SettingsSeeder extends Seeder
                 'regular_etd_days' => '2–3',
                 'express_etd_days' => '1',
             ],
+            // FIXTURE DEV — contoh pemetaan kode pos → area tujuan (PRD §12A; ganti via Settings).
+            'shipping.postal_code_areas' => ['00000' => 'AREA-ORIGIN', '60243' => 'AREA-COD-1'],
             'hpp.required_components' => ['bahan', 'aksesori', 'tenaga_kerja', 'packaging'],
             'pricing.floor_margin_retail_bps' => 3000,
             'pricing.floor_margin_agent_bps' => 1500,

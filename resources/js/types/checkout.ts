@@ -68,6 +68,8 @@ export type ShippingRate = {
     service: string;
     cost: number;
     etd_days: string;
+    /** Dihitung server per tarif; React hanya menampilkannya (AD-10). */
+    cod_eligible: boolean;
 };
 
 export type CheckoutAddress = {
