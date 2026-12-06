@@ -39,9 +39,9 @@ final class MockPaymentGateway implements PaymentGatewayPort
         // Skenario AD-11: nominal berakhir ...01 => gagal dari provider
         if ($request->amount % 100 === 1) {
             throw new ProviderException(
-                message: 'Simulasi kegagalan pembuatan charge pada mock payment gateway.',
                 errorCode: 'charge_failed',
                 retryable: false,
+                message: 'Simulasi kegagalan pembuatan charge pada mock payment gateway.',
             );
         }
 
@@ -86,21 +86,23 @@ final class MockPaymentGateway implements PaymentGatewayPort
 
         $signature = $normalizedHeaders['x-mock-signature'] ?? '';
         $timestampRaw = $normalizedHeaders['x-mock-timestamp'] ?? '';
-        if ($this->webhookSecret === null || trim($this->webhookSecret) === ''
-            || ! hash_equals(hash_hmac('sha256', $timestampRaw.'.'.$rawBody, $this->webhookSecret), $signature)) {
+        if (
+            $this->webhookSecret === null || trim($this->webhookSecret) === ''
+            || ! hash_equals(hash_hmac('sha256', $timestampRaw.'.'.$rawBody, $this->webhookSecret), $signature)
+        ) {
             throw new ProviderException(
-                message: 'Signature webhook mock tidak valid.',
                 errorCode: 'signature_invalid',
                 retryable: false,
+                message: 'Signature webhook mock tidak valid.',
             );
         }
 
         $timestamp = preg_match('/\A[0-9]{1,10}\z/', $timestampRaw) === 1 ? (int) $timestampRaw : 0;
         if ($timestamp <= 0 || abs(CarbonImmutable::now()->getTimestamp() - $timestamp) > self::REPLAY_WINDOW_SECONDS) {
             throw new ProviderException(
-                message: 'Timestamp webhook melewati replay window 5 menit.',
                 errorCode: 'replay_rejected',
                 retryable: false,
+                message: 'Timestamp webhook melewati replay window 5 menit.',
             );
         }
 
@@ -108,9 +110,9 @@ final class MockPaymentGateway implements PaymentGatewayPort
         $payload = json_decode($rawBody, true);
         if (! is_array($payload)) {
             throw new ProviderException(
-                message: 'Payload webhook bukan JSON yang valid.',
                 errorCode: 'invalid_payload',
                 retryable: false,
+                message: 'Payload webhook bukan JSON yang valid.',
             );
         }
 
@@ -119,35 +121,47 @@ final class MockPaymentGateway implements PaymentGatewayPort
         $amount = $payload['amount'] ?? null;
         $rawStatus = $payload['status'] ?? null;
         $occurredAtRaw = $payload['occurred_at'] ?? null;
-        if (! is_string($providerRef) || trim($providerRef) === '' || strlen($providerRef) > 150
+        if (
+            ! is_string($providerRef) || trim($providerRef) === '' || strlen($providerRef) > 150
             || ! is_string($providerEventId) || trim($providerEventId) === '' || strlen($providerEventId) > 150
             || ! is_int($amount) || $amount < 0 || ! is_string($rawStatus)
             || ! is_string($occurredAtRaw)
-            || preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $occurredAtRaw) !== 1) {
-            throw new ProviderException('Field webhook tidak valid.', 'invalid_payload', false);
+            || preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $occurredAtRaw) !== 1
+        ) {
+            throw new ProviderException(
+                errorCode: 'invalid_payload',
+                retryable: false,
+                message: 'Payload webhook tidak valid atau field wajib tidak lengkap.',
+            );
         }
 
         try {
             $instant = new \DateTimeImmutable($occurredAtRaw);
         } catch (\Exception) {
-            throw new ProviderException('Waktu event tidak valid.', 'invalid_payload', false);
+            throw new ProviderException(
+                errorCode: 'invalid_payload',
+                retryable: false,
+                message: 'Format waktu occurred_at pada webhook tidak valid.',
+            );
         }
 
         if (\DateTimeImmutable::getLastErrors() !== false || $instant->getTimestamp() > $timestamp + self::REPLAY_WINDOW_SECONDS) {
-            throw new ProviderException('Waktu event tidak valid.', 'invalid_payload', false);
-        }
-        $occurredAt = CarbonImmutable::instance($instant)->utc();
-
-        $status = $this->mapProviderStatus($rawStatus);
-
-        if ($providerRef !== '') {
-            $this->statusesByProviderRef[$providerRef] = new GatewayPaymentStatus(
-                providerRef: $providerRef,
-                status: $status,
-                amount: $amount,
-                paidAt: $status === PaymentStatus::Paid ? $occurredAt : null,
+            throw new ProviderException(
+                errorCode: 'invalid_payload',
+                retryable: false,
+                message: 'Waktu occurred_at pada webhook tidak valid atau melebihi batas replay window.',
             );
         }
+
+        $occurredAt = CarbonImmutable::instance($instant)->utc();
+        $status = $this->mapProviderStatus($rawStatus);
+
+        $this->statusesByProviderRef[$providerRef] = new GatewayPaymentStatus(
+            providerRef: $providerRef,
+            status: $status,
+            amount: $amount,
+            paidAt: $status === PaymentStatus::Paid ? $occurredAt : null,
+        );
 
         return new WebhookEvent(
             provider: self::PROVIDER,
@@ -163,9 +177,9 @@ final class MockPaymentGateway implements PaymentGatewayPort
     {
         if (! isset($this->statusesByProviderRef[$providerRef])) {
             throw new ProviderException(
-                message: "Referensi payment mock [{$providerRef}] tidak ditemukan.",
                 errorCode: 'not_found',
                 retryable: false,
+                message: "Referensi payment mock [{$providerRef}] tidak ditemukan.",
             );
         }
 
@@ -217,7 +231,11 @@ final class MockPaymentGateway implements PaymentGatewayPort
             'partially_refunded' => PaymentStatus::PartiallyRefunded,
             'refunded' => PaymentStatus::Refunded,
             'pending' => PaymentStatus::Pending,
-            default => throw new ProviderException('Status provider tidak dikenal.', 'invalid_payload', false),
+            default => throw new ProviderException(
+                errorCode: 'invalid_payload',
+                retryable: false,
+                message: 'Status provider tidak dikenal.',
+            ),
         };
     }
 }

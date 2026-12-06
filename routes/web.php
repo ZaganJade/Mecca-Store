@@ -86,3 +86,4 @@ require __DIR__.'/analytics.php';
 require __DIR__.'/identity.php';
 require __DIR__.'/administration.php';
 require __DIR__.'/payment.php';
+require __DIR__.'/shipping.php';

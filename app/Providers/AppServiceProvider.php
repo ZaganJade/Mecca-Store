@@ -30,6 +30,7 @@ use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
 use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Inventory\Infrastructure\StockReservationService;
+use App\Modules\Inventory\Listeners\CommitCodStockOnShipmentCreated;
 use App\Modules\Inventory\Listeners\RestockInspectedReturn;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Infrastructure\MailerEmailSender;
@@ -41,12 +42,17 @@ use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Contracts\OrderTransitions;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
+use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
+use App\Modules\Payment\Contracts\OrderPaymentLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Modules\Payment\Infrastructure\EloquentOrderPaymentLookup;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
+use App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
@@ -55,6 +61,9 @@ use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Return\Domain\Events\ReturnInspected;
+use App\Modules\Shipping\Contracts\ShippingPort;
+use App\Modules\Shipping\Domain\Events\ShipmentCreated;
+use App\Modules\Shipping\Infrastructure\MockShippingGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -101,7 +110,9 @@ class AppServiceProvider extends ServiceProvider
 
             return new MockPaymentGateway(is_string($secret) ? $secret : null);
         });
-        $this->app->bind(\App\Modules\Order\Contracts\PaymentOrderLookup::class, \App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup::class);
+        $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
+        $this->app->bind(OrderPaymentLookup::class, EloquentOrderPaymentLookup::class);
+        $this->app->singleton(ShippingPort::class, MockShippingGateway::class);
     }
 
     /**
@@ -118,7 +129,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
         Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
-        Event::listen(OrderPlaced::class, \App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced::class);
+        Event::listen(OrderPlaced::class, CreateCodSettlementOnOrderPlaced::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
@@ -126,6 +137,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TwoFactorAuthenticationDisabled::class, RecordTwoFactorAuditLog::class);
         // Restock retur hanya untuk barang yang lolos inspeksi (BRULE-21).
         Event::listen(ReturnInspected::class, RestockInspectedReturn::class);
+        Event::listen(ShipmentCreated::class, CommitCodStockOnShipmentCreated::class);
     }
 
     /**
