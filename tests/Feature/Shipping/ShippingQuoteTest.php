@@ -63,3 +63,22 @@ it('returns the same mock AWB for retries of a shipment without outbound calls',
         ->and($port->createShipment($request)->awb)->toBe('MOCK-ORD-FIXTURE');
     Http::assertNothingSent();
 });
+
+it('backfills missing mock rates without replacing configured rates', function () {
+    $migration = require database_path('migrations/2026_12_06_000010_shipping_backfill_mock_rates.php');
+    $rates = DB::table('settings')->where('key', 'shipping.mock_rates');
+    $rates->delete();
+    $migration->up();
+
+    $settings = app(Settings::class);
+    $origin = $settings->get('shipping.origin_area');
+    $request = new ShippingQuoteRequest($origin, $origin, 1000, 100_000);
+    expect(app(ShippingPort::class)->quote($request))->toHaveCount(2);
+
+    $configured = $settings->get('shipping.mock_rates');
+    $configured['same_area_per_kg'] += 500;
+    $rates->update(['value' => json_encode($configured, JSON_THROW_ON_ERROR)]);
+    $migration->up();
+
+    expect($settings->get('shipping.mock_rates'))->toBe($configured);
+});
