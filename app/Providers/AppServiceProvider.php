@@ -44,7 +44,9 @@ use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
+use App\Modules\Payment\Contracts\PaymentGatewayPort;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Modules\Payment\Infrastructure\MockPaymentGateway;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
@@ -94,6 +96,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(StockReservations::class, StockReservationService::class);
+        $this->app->singleton(PaymentGatewayPort::class, MockPaymentGateway::class);
+        $this->app->bind(\App\Modules\Order\Contracts\PaymentOrderLookup::class, \App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup::class);
     }
 
     /**
