@@ -69,7 +69,7 @@ development_status:
   5-1-checkout-identitas-alamat-dan-ringkasan: in-progress
   5-2-ongkir-via-shippingport-mock: in-progress
   5-3-kelayakan-cod: review
-  5-4-pembentukan-order-atomic: ready-for-dev
+  5-4-pembentukan-order-atomic: in-progress
   epic-5-retrospective: optional
 
   epic-6: backlog

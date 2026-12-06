@@ -14,11 +14,11 @@
 
 | Story | PIC asal → pelaksana | Progress aktual | PR / bukti |
 |---|---|---|---|
-| 13.3 | Alan → Vito | Session → OpenOrder → snapshot + rekap Analytics; integrasi HTTP 5.4 belum ada | 9 Feature test / 30 assertion PASS |
-| 16.1 | Vito | Belum dimulai | — |
+| 13.3 | Alan → Vito | Session → HTTP checkout 5.4 → snapshot order/rekap Analytics; bukan hanya pemanggilan action manual | #44; test placement/rollback + 9 test atribusi PASS |
+| 16.1 | Vito | Port mock manual + UI campaign, permission/audit; tetap terpisah di branch story/16-1 | #45; 7 test tambahan dan browser 390px PASS; belum digabung ke branch checkout ini |
 | 5.2 | Alan → Vito | ShippingPort + quote dari Settings; pembulatan integer dan mock AWB deterministik; integrasi halaman 5.1/submit 5.4 menyusul | 7 Feature test / 48 assertion PASS; PHPStan hanya 11 error baseline Order/Payment |
 | 5.1 | Faza → Vito | Alamat baru/tersimpan scoped → kurir mock → ringkasan server; belum membuat order | 5 Feature test PASS; browser 360px tanpa overflow/error; build/tsc PASS |
-| 5.4 | Faza → Vito | Belum dimulai | — |
+| 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | 41 test terkait / 352 assertion PASS; browser 360px sampai order nyata; full suite/review menyusul |
 | 8.1 / 8.2 | Sukma → Vito | Belum dimulai | — |
 | 12.1 | Alan → Vito | Belum dimulai | — |
 | 12.2 | Sukma → Vito | Belum dimulai | — |
