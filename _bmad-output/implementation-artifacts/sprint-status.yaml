@@ -55,7 +55,7 @@ development_status:
   2-4-detail-produk-varian-dan-ketersediaan: review
   epic-2-retrospective: optional
 
-  epic-3: backlog
+  epic-3: in-progress
   3-1-cart-tamu-dan-akun: review
   3-2-validasi-cart-terhadap-stok-dan-harga: review
   epic-3-retrospective: optional
@@ -80,7 +80,7 @@ development_status:
   6-5-rekonsiliasi-periodik-dan-halaman-payment: ready-for-dev
   epic-6-retrospective: optional
 
-  epic-7: backlog
+  epic-7: in-progress
   7-1-model-order-dan-state-machine: review
   7-2-konfirmasi-invoice-dan-riwayat-order: review
   7-3-pembatalan-order: review
@@ -98,14 +98,14 @@ development_status:
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional
 
-  epic-10: backlog
+  epic-10: in-progress
   10-1-komponen-dan-versi-hpp: review
   10-2-pricing-simulator-dan-margin-guard: ready-for-dev
   10-3-harga-retail-dan-price-list-agen: ready-for-dev
   10-4-profit-snapshot-order: review
   epic-10-retrospective: optional
 
-  epic-11: backlog
+  epic-11: in-progress
   11-1-admin-pelanggan: review
   11-2-pengajuan-dan-status-agen: review
   11-3-level-agen-dan-checkout-agen: in-progress
