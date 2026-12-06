@@ -63,6 +63,7 @@ class Order extends Model
     {
         return [
             'shipping_address' => 'array',
+            'voucher_codes' => 'array',
             'payment_method' => PaymentMethod::class,
             'status' => OrderStatus::class,
             'held_from' => OrderStatus::class,

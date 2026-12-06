@@ -38,6 +38,7 @@ final class OpenOrder
      *     shipping_fee?: int,
      *     total: int,
      *     expires_at?: \DateTimeInterface|null,
+     *     voucher_codes?: list<string>, // applied codes from server-side promotion evaluation
      * }  $data
      * @param  list<array{
      *     product_variant_id?: int|null,
@@ -58,6 +59,7 @@ final class OpenOrder
         return DB::transaction(function () use ($data, $items, $transition): Order {
             $placedAt = now();
             $attribution = $this->attribution->current();
+            $voucherCodes = array_values(array_unique($data['voucher_codes'] ?? []));
             $order = $this->createWithUniqueNumber([
                 'customer_id' => $data['customer_id'] ?? null,
                 'customer_name' => $data['customer_name'],
@@ -73,10 +75,11 @@ final class OpenOrder
                 'expires_at' => $data['expires_at'] ?? null,
                 'placed_at' => $placedAt,
                 ...$attribution->toArray(),
+                'voucher_codes' => $voucherCodes,
             ]);
 
             $order->items()->createMany($items);
-            $this->attribution->record($order->id, $attribution);
+            $this->attribution->record($order->id, $attribution, $voucherCodes);
 
             OrderStatusHistory::query()->create([
                 'order_id' => $order->id,
