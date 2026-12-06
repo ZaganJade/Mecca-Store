@@ -34,6 +34,8 @@ class ReconciliationItem extends Model
 
     public const REASON_LATE_PAYMENT = 'late_payment';
 
+    public const REASON_COD_DISCREPANCY = 'cod_discrepancy';
+
     protected $table = 'reconciliation_items';
 
     protected $fillable = [
