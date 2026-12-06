@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
@@ -58,6 +59,8 @@ use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Promotion\Contracts\OrderAttribution;
+use App\Modules\Promotion\Contracts\SocialPublisherPort;
+use App\Modules\Promotion\Infrastructure\ManualSocialPublisher;
 use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use Carbon\CarbonImmutable;
@@ -95,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
         $this->app->bind(OrderAttribution::class, SessionOrderAttribution::class);
+        $this->app->bind(SocialPublisherPort::class, ManualSocialPublisher::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
@@ -120,6 +124,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         IdentityGates::register();
+        Gate::define('publish-campaign', fn (User $user): bool => $user->role->isStaff());
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
