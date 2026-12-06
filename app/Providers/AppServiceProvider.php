@@ -96,7 +96,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(StockReservations::class, StockReservationService::class);
-        $this->app->singleton(PaymentGatewayPort::class, MockPaymentGateway::class);
+        $this->app->singleton(PaymentGatewayPort::class, function (): MockPaymentGateway {
+            $secret = config('payment.mock_webhook_secret');
+
+            return new MockPaymentGateway(is_string($secret) ? $secret : null);
+        });
         $this->app->bind(\App\Modules\Order\Contracts\PaymentOrderLookup::class, \App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup::class);
     }
 
