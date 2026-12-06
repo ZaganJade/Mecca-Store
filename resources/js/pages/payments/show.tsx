@@ -26,6 +26,7 @@ interface PaymentData {
 interface Props {
     order: OrderSummary;
     payment: PaymentData | null;
+    create_url: string | null;
 }
 
 function formatRupiah(amount: number): string {
@@ -36,14 +37,15 @@ function formatRupiah(amount: number): string {
     }).format(amount);
 }
 
-export default function PaymentShow({ order, payment }: Props) {
+export default function PaymentShow({ order, payment, create_url }: Props) {
     const [submitting, setSubmitting] = useState(false);
     const { props } = usePage<{ flash?: { status?: string; error?: string } }>();
 
     const handleCreateCharge = () => {
+        if (!create_url) return;
         setSubmitting(true);
         router.post(
-            `/orders/${order.order_number}/payment`,
+            create_url,
             {},
             {
                 onFinish: () => setSubmitting(false),
@@ -91,7 +93,7 @@ export default function PaymentShow({ order, payment }: Props) {
                         </p>
                         <button
                             type="button"
-                            disabled={submitting}
+                            disabled={submitting || !create_url}
                             onClick={handleCreateCharge}
                             className="mt-4 w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
                         >
@@ -132,7 +134,7 @@ export default function PaymentShow({ order, payment }: Props) {
                             payment gateway.
                         </p>
 
-                        {(payment.status === 'failed' || payment.status === 'expired') && (
+                        {create_url && ['initiated', 'failed', 'expired'].includes(payment.status) && (
                             <button
                                 type="button"
                                 disabled={submitting}

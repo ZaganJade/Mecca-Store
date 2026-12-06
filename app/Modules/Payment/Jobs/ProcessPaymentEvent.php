@@ -81,7 +81,7 @@ final class ProcessPaymentEvent implements ShouldQueue
             if ($event->amount !== null && $payment->amount !== $event->amount) {
                 $before = ['status' => $payment->status->value];
 
-                if ($payment->status !== PaymentStatus::UnderReview) {
+                if ($payment->canTransitionTo(PaymentStatus::UnderReview)) {
                     $payment->transitionTo(PaymentStatus::UnderReview, 'Amount webhook tidak cocok.');
                     $payment->save();
                 }
@@ -134,12 +134,28 @@ final class ProcessPaymentEvent implements ShouldQueue
                 return;
             }
 
+            if ($payment->status === PaymentStatus::UnderReview && ReconciliationItem::query()
+                ->where('payment_id', $payment->id)
+                ->where('status', ReconciliationItem::STATUS_OPEN)
+                ->exists()) {
+                $event->status = PaymentEvent::STATUS_IGNORED;
+                $event->processed_at = CarbonImmutable::now();
+                $event->error_message = 'Masih ada rekonsiliasi terbuka.';
+                $event->save();
+
+                return;
+            }
+
             $before = ['status' => $payment->status->value];
 
             if ($targetStatus === PaymentStatus::Paid) {
-                if ($payment->status === PaymentStatus::Expired) {
-                    $payment->transitionTo(PaymentStatus::UnderReview, 'Late payment diterima setelah expired.');
-                    $payment->save();
+                $occurredAt = $event->occurred_at ?? CarbonImmutable::now();
+                $late = $payment->expires_at !== null && $occurredAt->greaterThanOrEqualTo($payment->expires_at);
+                if ($late || ! $payment->canTransitionTo(PaymentStatus::Paid)) {
+                    if ($payment->canTransitionTo(PaymentStatus::UnderReview)) {
+                        $payment->transitionTo(PaymentStatus::UnderReview, 'Konfirmasi pembayaran perlu direkonsiliasi.');
+                        $payment->save();
+                    }
 
                     ReconciliationItem::query()->create([
                         'payment_id' => $payment->id,
@@ -171,7 +187,6 @@ final class ProcessPaymentEvent implements ShouldQueue
                     return;
                 }
 
-                $occurredAt = $event->occurred_at ?? CarbonImmutable::now();
                 $payment->transitionTo(PaymentStatus::Paid);
                 $payment->paid_at = $occurredAt;
                 $payment->save();

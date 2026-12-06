@@ -9,10 +9,8 @@ use App\Modules\Payment\Domain\PaymentEvent;
 use App\Modules\Payment\Jobs\ProcessPaymentEvent;
 use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 final class PaymentWebhookController extends Controller
 {
@@ -59,52 +57,26 @@ final class PaymentWebhookController extends Controller
         /** @var array<string, mixed> $payload */
         $payload = is_array($decoded) ? $decoded : ['raw' => $rawBody];
 
-        try {
-            $paymentEvent = DB::transaction(function () use ($webhookEvent, $payload): ?PaymentEvent {
-                $exists = PaymentEvent::query()
-                    ->where('provider', $webhookEvent->provider)
-                    ->where('provider_event_id', $webhookEvent->providerEventId)
-                    ->exists();
+        $paymentEvent = PaymentEvent::query()->firstOrCreate([
+            'provider' => $webhookEvent->provider,
+            'provider_event_id' => $webhookEvent->providerEventId,
+        ], [
+            'provider_ref' => $webhookEvent->providerRef,
+            'event_type' => $webhookEvent->status->value,
+            'amount' => $webhookEvent->amount,
+            'occurred_at' => $webhookEvent->occurredAt,
+            'payload' => $payload,
+            'status' => PaymentEvent::STATUS_RECEIVED,
+        ]);
 
-                if ($exists) {
-                    return null;
-                }
-
-                $created = PaymentEvent::query()->create([
-                    'provider' => $webhookEvent->provider,
-                    'provider_event_id' => $webhookEvent->providerEventId,
-                    'provider_ref' => $webhookEvent->providerRef,
-                    'event_type' => $webhookEvent->status->value,
-                    'amount' => $webhookEvent->amount,
-                    'occurred_at' => $webhookEvent->occurredAt,
-                    'payload' => $payload,
-                    'status' => PaymentEvent::STATUS_RECEIVED,
-                ]);
-
-                ProcessPaymentEvent::dispatch($created->id)->afterCommit();
-
-                return $created;
-            });
-        } catch (QueryException $e) {
-            // Tangani race condition unique constraint (provider, provider_event_id)
-            if (in_array((string) $e->getCode(), ['23000', '23505'], true)) {
-                return response()->json([
-                    'status' => 'duplicate_ignored',
-                ], 200);
-            }
-
-            throw $e;
+        if ($paymentEvent->status !== PaymentEvent::STATUS_RECEIVED) {
+            return response()->json(['status' => 'duplicate_ignored']);
         }
 
-        if ($paymentEvent === null) {
-            return response()->json([
-                'status' => 'duplicate_ignored',
-            ], 200);
-        }
+        // A redelivery can recover an event saved before an earlier dispatch failed.
+        // The job locks the event and refuses to process it twice.
+        ProcessPaymentEvent::dispatch($paymentEvent->id)->afterCommit();
 
-        return response()->json([
-            'status' => 'accepted',
-            'payment_event_id' => $paymentEvent->id,
-        ], 200);
+        return response()->json(['status' => 'accepted', 'payment_event_id' => $paymentEvent->id]);
     }
 }

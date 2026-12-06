@@ -14,11 +14,14 @@ use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
-function mockWebhookHeaders(?int $timestamp = null, string $signature = 'valid-sig'): array
+beforeEach(fn () => config(['payment.mock_webhook_secret' => 'test-only-key']));
+
+function mockWebhookHeaders(array $payload, ?int $timestamp = null, ?string $signature = null): array
 {
+    $timestamp ??= CarbonImmutable::now()->getTimestamp();
     return [
-        'X-Mock-Signature' => $signature,
-        'X-Mock-Timestamp' => (string) ($timestamp ?? CarbonImmutable::now()->getTimestamp()),
+        'X-Mock-Signature' => $signature ?? hash_hmac('sha256', $timestamp.'.'.json_encode($payload, JSON_THROW_ON_ERROR), 'test-only-key'),
+        'X-Mock-Timestamp' => (string) $timestamp,
     ];
 }
 
@@ -33,7 +36,7 @@ it('AC-6.2 rejects webhook with invalid signature without storing event', functi
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(signature: 'invalid'),
+        mockWebhookHeaders($payload, signature: 'invalid'),
     )->assertStatus(401)
         ->assertJsonPath('error_code', 'signature_invalid');
 
@@ -53,7 +56,7 @@ it('AC-6.2 rejects webhook outside replay window', function () {
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(timestamp: $expiredTimestamp),
+        mockWebhookHeaders($payload, timestamp: $expiredTimestamp),
     )->assertStatus(400)
         ->assertJsonPath('error_code', 'replay_rejected');
 
@@ -77,7 +80,7 @@ it('AC-6.2 marks payment under_review and creates reconciliation item when amoun
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(),
+        mockWebhookHeaders($payload),
     )->assertOk()
         ->assertJsonPath('status', 'accepted');
 
@@ -117,7 +120,7 @@ it('AC-6.2 creates reconciliation item when webhook provider reference is unknow
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(),
+        mockWebhookHeaders($payload),
     )->assertOk();
 
     $this->assertDatabaseHas('reconciliation_items', [
@@ -149,7 +152,7 @@ it('AC-6.3 verifies paid webhook once and ignores duplicate provider_event_id', 
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(),
+        mockWebhookHeaders($payload),
     )->assertOk()
         ->assertJsonPath('status', 'accepted');
 
@@ -157,7 +160,7 @@ it('AC-6.3 verifies paid webhook once and ignores duplicate provider_event_id', 
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(),
+        mockWebhookHeaders($payload),
     )->assertOk()
         ->assertJsonPath('status', 'duplicate_ignored');
 
@@ -192,11 +195,32 @@ it('AC-6.3 dispatches PaymentFailed when failed webhook is verified', function (
     $this->postJson(
         route('webhooks.payments.handle', ['provider' => MockPaymentGateway::PROVIDER]),
         $payload,
-        mockWebhookHeaders(),
+        mockWebhookHeaders($payload),
     )->assertOk();
 
     $payment->refresh();
 
     expect($payment->status)->toBe(PaymentStatus::Failed);
     Event::assertDispatchedTimes(PaymentFailed::class, 1);
+});
+
+it('recovers a previously saved event which has not been processed', function () {
+    Event::fake([PaymentPaid::class]);
+    $payment = app(CreatePaymentCharge::class)->handle(Order::factory()->create(['total' => 150_000]));
+    $payload = [
+        'event_id' => 'persisted-event', 'provider_ref' => $payment->provider_ref,
+        'amount' => 150_000, 'status' => 'paid', 'occurred_at' => CarbonImmutable::now()->toIso8601String(),
+    ];
+    $event = PaymentEvent::query()->create([
+        'provider' => 'mock', 'provider_event_id' => $payload['event_id'],
+        'provider_ref' => $payment->provider_ref, 'event_type' => 'paid', 'amount' => 150_000,
+        'occurred_at' => $payload['occurred_at'], 'payload' => $payload, 'status' => PaymentEvent::STATUS_RECEIVED,
+    ]);
+
+    $this->postJson(route('webhooks.payments.handle', ['provider' => 'mock']), $payload, mockWebhookHeaders($payload))
+        ->assertOk()->assertJsonPath('payment_event_id', $event->id);
+
+    $this->assertDatabaseCount('payment_events', 1);
+    expect($event->fresh()->status)->toBe(PaymentEvent::STATUS_PROCESSED);
+    Event::assertDispatchedTimes(PaymentPaid::class, 1);
 });

@@ -28,6 +28,8 @@ final class MockPaymentGateway implements PaymentGatewayPort
     /** @var array<string, RefundResult> */
     private array $refundsByIdempotencyKey = [];
 
+    public function __construct(private readonly ?string $webhookSecret = null) {}
+
     public function createCharge(CreateChargeRequest $request): ChargeResult
     {
         if (isset($this->chargesByIdempotencyKey[$request->idempotencyKey])) {
@@ -83,7 +85,9 @@ final class MockPaymentGateway implements PaymentGatewayPort
         }
 
         $signature = $normalizedHeaders['x-mock-signature'] ?? '';
-        if ($signature === '' || $signature === 'invalid') {
+        $timestampRaw = $normalizedHeaders['x-mock-timestamp'] ?? '';
+        if ($this->webhookSecret === null || trim($this->webhookSecret) === ''
+            || ! hash_equals(hash_hmac('sha256', $timestampRaw.'.'.$rawBody, $this->webhookSecret), $signature)) {
             throw new ProviderException(
                 message: 'Signature webhook mock tidak valid.',
                 errorCode: 'signature_invalid',
@@ -91,8 +95,7 @@ final class MockPaymentGateway implements PaymentGatewayPort
             );
         }
 
-        $timestampRaw = $normalizedHeaders['x-mock-timestamp'] ?? '';
-        $timestamp = is_numeric($timestampRaw) ? (int) $timestampRaw : 0;
+        $timestamp = preg_match('/\A[0-9]{1,10}\z/', $timestampRaw) === 1 ? (int) $timestampRaw : 0;
         if ($timestamp <= 0 || abs(CarbonImmutable::now()->getTimestamp() - $timestamp) > self::REPLAY_WINDOW_SECONDS) {
             throw new ProviderException(
                 message: 'Timestamp webhook melewati replay window 5 menit.',
@@ -111,13 +114,29 @@ final class MockPaymentGateway implements PaymentGatewayPort
             );
         }
 
-        $providerRef = (string) ($payload['provider_ref'] ?? '');
-        $providerEventId = (string) ($payload['event_id'] ?? '');
-        $amount = (int) ($payload['amount'] ?? 0);
-        $rawStatus = (string) ($payload['status'] ?? 'pending');
-        $occurredAt = isset($payload['occurred_at']) && is_string($payload['occurred_at'])
-            ? CarbonImmutable::parse($payload['occurred_at'])
-            : CarbonImmutable::now();
+        $providerRef = $payload['provider_ref'] ?? null;
+        $providerEventId = $payload['event_id'] ?? null;
+        $amount = $payload['amount'] ?? null;
+        $rawStatus = $payload['status'] ?? null;
+        $occurredAtRaw = $payload['occurred_at'] ?? null;
+        if (! is_string($providerRef) || trim($providerRef) === '' || strlen($providerRef) > 150
+            || ! is_string($providerEventId) || trim($providerEventId) === '' || strlen($providerEventId) > 150
+            || ! is_int($amount) || $amount < 0 || ! is_string($rawStatus)
+            || ! is_string($occurredAtRaw)
+            || preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})\z/', $occurredAtRaw) !== 1) {
+            throw new ProviderException('Field webhook tidak valid.', 'invalid_payload', false);
+        }
+
+        try {
+            $instant = new \DateTimeImmutable($occurredAtRaw);
+        } catch (\Exception) {
+            throw new ProviderException('Waktu event tidak valid.', 'invalid_payload', false);
+        }
+
+        if (\DateTimeImmutable::getLastErrors() !== false || $instant->getTimestamp() > $timestamp + self::REPLAY_WINDOW_SECONDS) {
+            throw new ProviderException('Waktu event tidak valid.', 'invalid_payload', false);
+        }
+        $occurredAt = CarbonImmutable::instance($instant)->utc();
 
         $status = $this->mapProviderStatus($rawStatus);
 
@@ -197,7 +216,8 @@ final class MockPaymentGateway implements PaymentGatewayPort
             'under_review' => PaymentStatus::UnderReview,
             'partially_refunded' => PaymentStatus::PartiallyRefunded,
             'refunded' => PaymentStatus::Refunded,
-            default => PaymentStatus::Pending,
+            'pending' => PaymentStatus::Pending,
+            default => throw new ProviderException('Status provider tidak dikenal.', 'invalid_payload', false),
         };
     }
 }

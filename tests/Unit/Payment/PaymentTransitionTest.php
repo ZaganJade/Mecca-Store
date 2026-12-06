@@ -56,7 +56,7 @@ it('rejects every invalid payment transition server-side', function () {
 });
 
 it('handles deterministic mock gateway scenarios for webhook verification, fetchStatus, and idempotent refund', function () {
-    $gateway = new MockPaymentGateway;
+    $gateway = new MockPaymentGateway('test-only-key');
 
     // 1. Sukses & idempotency key sama mengembalikan referensi sama
     $request = new CreateChargeRequest(
@@ -94,9 +94,10 @@ it('handles deterministic mock gateway scenarios for webhook verification, fetch
         'occurred_at' => CarbonImmutable::now()->toIso8601String(),
     ], JSON_THROW_ON_ERROR);
 
+    $timestamp = (string) CarbonImmutable::now()->getTimestamp();
     $event = $gateway->verifyWebhook($payload, [
-        'X-Mock-Signature' => 'valid-sig',
-        'X-Mock-Timestamp' => (string) CarbonImmutable::now()->getTimestamp(),
+        'X-Mock-Signature' => hash_hmac('sha256', $timestamp.'.'.$payload, 'test-only-key'),
+        'X-Mock-Timestamp' => $timestamp,
     ]);
 
     expect($event->status)->toBe(PaymentStatus::Paid);
