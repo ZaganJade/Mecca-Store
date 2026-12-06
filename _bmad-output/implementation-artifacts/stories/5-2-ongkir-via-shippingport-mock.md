@@ -42,12 +42,12 @@ So that saya bisa memilih pengiriman.
 - [x] `ShippingPort::quote` + `MockShipping` dari `shipping.mock_rates` (AD-11)
 - [x] Pembulatan berat ke atas per kg; EXPRESS ×1,5
 - [x] Test tarif area sama/beda
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
 - PIC baseline Alan; pengambilalihan Vito sesuai handoff 2026-12-06.
-  Port/DTO readonly + mock deterministik tersedia, 7 Feature test (48 assertion)
+  Port/DTO readonly + mock deterministik tersedia, 8 Feature test (50 assertion)
   PASS. Halaman dan revalidasi quote saat submit mengikuti integrasi 5.1/5.4;
   belum mengklaim seluruh DoD selesai. PHPStan masih 11 error baseline
   Order/Payment; tidak ada error baru pada Shipping.

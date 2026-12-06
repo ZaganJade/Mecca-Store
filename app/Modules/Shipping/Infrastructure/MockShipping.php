@@ -60,6 +60,8 @@ final class MockShipping implements ShippingPort
         }
 
         // Hasil sama untuk retry order yang sama; tidak membuat pengiriman eksternal.
-        return new ShipmentResult('MOCK-'.$request->orderNumber);
+        $awb = 'MOCK-'.$request->orderNumber;
+
+        return new ShipmentResult($awb, '/admin/shipping/labels/'.$awb);
     }
 }
