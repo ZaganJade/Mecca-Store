@@ -14,7 +14,7 @@
 
 | Story | PIC asal → pelaksana | Progress aktual | PR / bukti |
 |---|---|---|---|
-| 13.3 | Alan → Vito | Belum dimulai | — |
+| 13.3 | Alan → Vito | Session → OpenOrder → snapshot + rekap Analytics; integrasi HTTP 5.4 belum ada | 9 Feature test / 30 assertion PASS |
 | 16.1 | Vito | Belum dimulai | — |
 | 8.1 / 8.2 | Sukma → Vito | Belum dimulai | — |
 | 12.1 | Alan → Vito | Belum dimulai | — |

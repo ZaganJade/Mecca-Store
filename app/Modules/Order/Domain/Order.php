@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'order_number', 'invoice_number', 'customer_id', 'customer_name', 'customer_email', 'customer_phone',
     'shipping_address', 'payment_method', 'status', 'held_from', 'subtotal',
     'discount_total', 'shipping_fee', 'total', 'expires_at', 'placed_at',
+    'source', 'medium', 'campaign', 'referral', 'voucher_codes',
 ])]
 class Order extends Model
 {

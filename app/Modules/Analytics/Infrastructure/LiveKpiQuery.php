@@ -79,9 +79,21 @@ final class LiveKpiQuery implements KpiReadModel
             outOfStockSkus: (int) ($stock->out_of_stock ?? 0),
             returns: null,
             topProducts: $top,
-            // Atribusi campaign (Story 13.3) belum ada; semua order masuk Direct/Unknown (BRULE-24).
-            campaignSources: $orderCount > 0 ? [['source' => 'Direct/Unknown', 'orders' => $orderCount, 'revenue' => $revenue]] : [],
+            campaignSources: $this->campaignSources($orders),
         );
+    }
+
+    /** @return list<array{source: string, orders: int, revenue: int}> */
+    private function campaignSources(Builder $orders): array
+    {
+        $result = [];
+        foreach ((clone $orders)->groupBy('orders.source')
+            ->selectRaw('orders.source as source, COUNT(*) as orders, SUM(orders.subtotal - orders.discount_total) as revenue')
+            ->orderBy('orders.source')->get() as $row) {
+            $result[] = ['source' => (string) $row->source, 'orders' => (int) $row->orders, 'revenue' => (int) $row->revenue];
+        }
+
+        return $result;
     }
 
     private function recognizedOrders(KpiPeriod $period): Builder

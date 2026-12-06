@@ -8,6 +8,7 @@ use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderNumber;
 use App\Modules\Order\Domain\OrderStatusHistory;
 use App\Modules\Order\Domain\PaymentMethod;
+use App\Modules\Promotion\Contracts\OrderAttribution;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,6 +22,8 @@ use Illuminate\Support\Str;
 final class OpenOrder
 {
     private const MAX_NUMBER_ATTEMPTS = 5;
+
+    public function __construct(private readonly OrderAttribution $attribution) {}
 
     /**
      * @param  array{
@@ -54,6 +57,7 @@ final class OpenOrder
 
         return DB::transaction(function () use ($data, $items, $transition): Order {
             $placedAt = now();
+            $attribution = $this->attribution->current();
             $order = $this->createWithUniqueNumber([
                 'customer_id' => $data['customer_id'] ?? null,
                 'customer_name' => $data['customer_name'],
@@ -68,9 +72,11 @@ final class OpenOrder
                 'total' => $data['total'],
                 'expires_at' => $data['expires_at'] ?? null,
                 'placed_at' => $placedAt,
+                ...$attribution->toArray(),
             ]);
 
             $order->items()->createMany($items);
+            $this->attribution->record($order->id, $attribution);
 
             OrderStatusHistory::query()->create([
                 'order_id' => $order->id,

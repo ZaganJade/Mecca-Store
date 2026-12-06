@@ -41,12 +41,15 @@ use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Contracts\OrderTransitions;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
+use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
+use App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
@@ -54,6 +57,8 @@ use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
+use App\Modules\Promotion\Contracts\OrderAttribution;
+use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -89,6 +94,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
+        $this->app->bind(OrderAttribution::class, SessionOrderAttribution::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
@@ -101,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
 
             return new MockPaymentGateway(is_string($secret) ? $secret : null);
         });
-        $this->app->bind(\App\Modules\Order\Contracts\PaymentOrderLookup::class, \App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup::class);
+        $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
     }
 
     /**
@@ -118,7 +124,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
         Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
-        Event::listen(OrderPlaced::class, \App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced::class);
+        Event::listen(OrderPlaced::class, CreateCodSettlementOnOrderPlaced::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
