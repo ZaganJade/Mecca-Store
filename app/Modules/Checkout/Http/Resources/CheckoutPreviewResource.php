@@ -21,6 +21,7 @@ class CheckoutPreviewResource extends JsonResource
             'shipping_fee' => $data['shipping_fee'], 'total' => $data['total'],
             'rates' => array_map(fn (ShippingRate $rate): array => [
                 'courier' => $rate->courier, 'service' => $rate->service, 'cost' => $rate->cost, 'etd_days' => $rate->etdDays,
+                'cod_eligible' => $data['cod_by_rate'][$rate->courier][$rate->service] ?? false,
             ], $data['rates']),
             'cod_eligible' => $data['cod_eligible'],
         ];
