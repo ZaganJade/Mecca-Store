@@ -30,6 +30,15 @@ class SettingsSeeder extends Seeder
             'cod.settlement_tolerance' => 0,
             'shipping.origin_area' => 'AREA-ORIGIN',
             'shipping.couriers' => ['MOCK-REG', 'MOCK-EXPRESS'],
+            'shipping.mock_rates' => [
+                'same_area_per_kg' => 10_000,
+                'other_area_per_kg' => 18_000,
+                'express_multiplier_bps' => 15_000,
+                'regular_etd_days' => '2–3',
+                'express_etd_days' => '1',
+            ],
+            // FIXTURE DEV — contoh pemetaan kode pos → area tujuan (PRD §12A; ganti via Settings).
+            'shipping.postal_code_areas' => ['00000' => 'AREA-ORIGIN', '60243' => 'AREA-COD-1'],
             'hpp.required_components' => ['bahan', 'aksesori', 'tenaga_kerja', 'packaging'],
             'pricing.floor_margin_retail_bps' => 3000,
             'pricing.floor_margin_agent_bps' => 1500,

@@ -26,4 +26,14 @@ final class FulfillmentNotAllowed extends DomainException
             sprintf('Label pengiriman untuk pesanan [%s] belum dibuat. Selesaikan langkah packing terlebih dahulu.', $orderNumber),
         );
     }
+
+    public static function shippingAddressIncomplete(string $orderNumber): self
+    {
+        return new self(sprintf('Alamat pengiriman order [%s] belum lengkap; label tidak dibuat.', $orderNumber));
+    }
+
+    public static function codStockNotCommitted(string $orderNumber): self
+    {
+        return new self(sprintf('Stok pesanan COD [%s] belum berhasil di-commit; serah-terima ditahan.', $orderNumber));
+    }
 }

@@ -9,9 +9,11 @@ use App\Modules\Administration\Infrastructure\DatabaseSettings;
 use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Infrastructure\LiveKpiQuery;
 use App\Modules\Catalog\Contracts\CatalogRetailPrices;
+use App\Modules\Catalog\Contracts\CheckoutCatalog;
 use App\Modules\Catalog\Contracts\ProductCatalog;
 use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentCatalogRetailPrices;
+use App\Modules\Catalog\Infrastructure\EloquentCheckoutCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentSkuCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Checkout\Contracts\CodEligibilityCheck;
@@ -19,10 +21,12 @@ use App\Modules\Checkout\Infrastructure\SettingsCodEligibility;
 use App\Modules\Checkout\Listeners\MergeGuestCartOnLogin;
 use App\Modules\Customer\Contracts\AgentDirectory;
 use App\Modules\Customer\Contracts\AgentOrderRules;
+use App\Modules\Customer\Contracts\ShippingAddresses;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
+use App\Modules\Customer\Infrastructure\EloquentShippingAddresses;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
@@ -47,6 +51,7 @@ use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
+use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
@@ -55,7 +60,9 @@ use App\Modules\Payment\Infrastructure\MockPaymentGateway;
 use App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
+use App\Modules\Pricing\Contracts\PriceQuote;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
+use App\Modules\Pricing\Infrastructure\CurrentCartPriceQuote;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
@@ -63,7 +70,8 @@ use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
-use App\Modules\Shipping\Infrastructure\MockShippingGateway;
+use App\Modules\Shipping\Infrastructure\MockShipping;
+use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -98,6 +106,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
+        $this->app->bind(CheckoutCatalog::class, EloquentCheckoutCatalog::class);
+        $this->app->bind(ShippingAddresses::class, EloquentShippingAddresses::class);
+        $this->app->bind(PriceQuote::class, CurrentCartPriceQuote::class);
+        $this->app->bind(ShippingPort::class, function (): ShippingPort {
+            if (config('services.shipping.driver') !== 'mock') {
+                throw new ProviderException('shipping_driver_unavailable', false);
+            }
+
+            return $this->app->make(MockShipping::class);
+        });
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
@@ -112,7 +130,6 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
         $this->app->bind(OrderPaymentLookup::class, EloquentOrderPaymentLookup::class);
-        $this->app->singleton(ShippingPort::class, MockShippingGateway::class);
     }
 
     /**
@@ -131,6 +148,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
         Event::listen(OrderPlaced::class, CreateCodSettlementOnOrderPlaced::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
+        Event::listen(PaymentPaid::class, ConfirmOrderOnPaymentPaid::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
         Event::listen(TwoFactorAuthenticationConfirmed::class, RecordTwoFactorAuditLog::class);

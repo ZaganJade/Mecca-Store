@@ -11,6 +11,7 @@ use App\Modules\Payment\Domain\PaymentStatus;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
 use App\Modules\Shipping\Domain\Shipment;
 use App\Modules\Shipping\Domain\ShipmentStatus;
+use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -25,6 +26,18 @@ function makeOpsAdmin(): User
         'two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'),
         'two_factor_confirmed_at' => now(),
     ]);
+}
+
+beforeEach(fn () => $this->seed(SettingsSeeder::class));
+
+function fulfillmentTestAddress(): array
+{
+    return [
+        'recipient_name' => 'Penerima tes', 'phone' => '081234567890',
+        'address_line' => 'Jl. Merdeka 1', 'district' => 'Wonokromo',
+        'city' => 'Surabaya', 'province' => 'Jawa Timur',
+        'postal_code' => '60243', 'area_code' => 'AREA-COD-1',
+    ];
 }
 
 it('AC-8.1 renders admin fulfillment page with Inertia and blocks non-staff users', function () {
@@ -56,6 +69,7 @@ it('AC-8.1 & AC-8.2 processes COD order without paid payment, records packing/la
     $order = Order::factory()->create([
         'payment_method' => PaymentMethod::Cod,
         'status' => OrderStatus::Confirmed,
+        'shipping_address' => fulfillmentTestAddress(),
         'total' => 250000,
         'shipping_fee' => 18000,
     ]);
@@ -73,6 +87,7 @@ it('AC-8.1 & AC-8.2 processes COD order without paid payment, records packing/la
 
     $stockMock = Mockery::mock(StockReservations::class);
     $stockMock->shouldReceive('commit')->once()->with($order->id);
+    $stockMock->shouldReceive('isCommitted')->once()->with($order->id)->andReturnTrue();
     app()->instance(StockReservations::class, $stockMock);
 
     // Lompatan status confirmed -> packed ditolak server-side
@@ -168,6 +183,7 @@ it('AC-8.1 requires online order to be paid before processing and does not re-co
     $order = Order::factory()->create([
         'payment_method' => PaymentMethod::Online,
         'status' => OrderStatus::Confirmed,
+        'shipping_address' => fulfillmentTestAddress(),
         'total' => 300000,
     ]);
 
@@ -212,13 +228,16 @@ it('AC-8.1 handles delivery_failed and RTS flow with order_status delivery_faile
     $order = Order::factory()->create([
         'payment_method' => PaymentMethod::Cod,
         'status' => OrderStatus::Confirmed,
+        'shipping_address' => fulfillmentTestAddress(),
         'total' => 150000,
     ]);
 
     $this->actingAs($admin)->post(route('admin.fulfillment.process', $order))->assertRedirect();
     $this->actingAs($admin)->post(route('admin.fulfillment.pack', $order), ['courier' => 'sicepat', 'service' => 'REG'])->assertRedirect();
+    $stockMock = Mockery::mock(StockReservations::class);
+    $stockMock->shouldReceive('isCommitted')->once()->with($order->id)->andReturnTrue();
+    app()->instance(StockReservations::class, $stockMock);
     $this->actingAs($admin)->post(route('admin.fulfillment.ship', $order))->assertRedirect();
-
     // Gagal kirim -> order delivery_failed, shipment failed
     $this->actingAs($admin)
         ->post(route('admin.fulfillment.fail-delivery', $order), [
@@ -257,13 +276,16 @@ it('AC-8.7 rejects regular cancellation once order is fulfilled (shipped or deli
     $order = Order::factory()->create([
         'payment_method' => PaymentMethod::Cod,
         'status' => OrderStatus::Confirmed,
+        'shipping_address' => fulfillmentTestAddress(),
         'total' => 190000,
     ]);
 
     $this->actingAs($admin)->post(route('admin.fulfillment.process', $order))->assertRedirect();
     $this->actingAs($admin)->post(route('admin.fulfillment.pack', $order), ['courier' => 'jne', 'service' => 'REG'])->assertRedirect();
+    $stockMock = Mockery::mock(StockReservations::class);
+    $stockMock->shouldReceive('isCommitted')->once()->with($order->id)->andReturnTrue();
+    app()->instance(StockReservations::class, $stockMock);
     $this->actingAs($admin)->post(route('admin.fulfillment.ship', $order))->assertRedirect();
-
     // Sudah shipped -> cancel jalur biasa wajib ditolak
     $this->actingAs($admin)
         ->post(route('admin.fulfillment.cancel', $order), [

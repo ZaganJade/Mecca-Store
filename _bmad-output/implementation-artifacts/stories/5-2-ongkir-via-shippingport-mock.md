@@ -1,12 +1,12 @@
 ---
 id: "5-2"
 title: "Ongkir via ShippingPort Mock"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
 sprint: "8"
-assignee: "Alan — Tech Lead & Platform"
+assignee: "Vito — Catalog & Inventory"
 depends_on: ["18.2"]
 inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
@@ -19,11 +19,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 3 SP |
-| PIC | Alan — Tech Lead & Platform |
+| PIC | Vito — mengambil alih dari Alan (2026-12-06) |
 | Desainer Figma (reviewer UI) | Faza (FR-012) |
 | Bergantung pada | 18.2 |
 
@@ -39,12 +39,18 @@ So that saya bisa memilih pengiriman.
 
 ## Tasks
 
-- [ ] `ShippingPort::quote` + `MockShipping` dari `shipping.mock_rates` (AD-11)
-- [ ] Pembulatan berat ke atas per kg; EXPRESS ×1,5
-- [ ] Test tarif area sama/beda
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] `ShippingPort::quote` + `MockShipping` dari `shipping.mock_rates` (AD-11)
+- [x] Pembulatan berat ke atas per kg; EXPRESS ×1,5
+- [x] Test tarif area sama/beda
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- PIC baseline Alan; pengambilalihan Vito sesuai handoff 2026-12-06.
+  Port/DTO readonly + mock deterministik tersedia, 8 Feature test (50 assertion)
+  PASS. Halaman dan revalidasi quote saat submit mengikuti integrasi 5.1/5.4;
+  belum mengklaim seluruh DoD selesai. PHPStan masih 11 error baseline
+  Order/Payment; tidak ada error baru pada Shipping.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/5-1-checkout-shipping-cod.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

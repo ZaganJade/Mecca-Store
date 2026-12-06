@@ -23,6 +23,29 @@ Penomoran sprint melanjutkan papan Notion "Papan Proyek Mecca Store": Sprint 1�
 
 ## Antrian kerja per PIC
 
+### Pengambilalihan dependency oleh Vito — 2026-12-06
+
+Atas permintaan Vito, dependency di bawah boleh dikerjakan Vito untuk menuntaskan
+story miliknya. PIC baseline di tabel tetap dipertahankan sebagai riwayat; tabel
+ini menunjukkan pelaksana aktual. AC, SP, dan nomor sprint **tidak berubah**.
+Pemeriksaan `origin/main` pada `da0c52f` dan PR #39–#42: 3.2, 6.1, 6.2, dan 6.4
+sudah digabung; belum ada PR terbuka untuk dependency di bawah.
+
+| Story | PIC baseline | Pelaksana aktual | Alasan / handoff |
+|---|---|---|---|
+| 13.3 | Alan | **Vito (ambil alih)** | Atribusi campaign untuk 16.1; snapshot order dan integrasi analytics |
+| 16.1 | Vito | Vito | Link campaign manual dan port social; API tetap disabled tanpa persetujuan |
+| 5.1 / 5.2 / 5.4 | Faza / Alan / Faza | **Vito (dependency checkout)** | Dikerjakan bila belum tersedia saat integrasi 13.3/5.3; jangan menduplikasi PR teman |
+| 8.1 / 8.2 | Sukma | **Vito (ambil alih)** | Shipment dan bukti delivered diperlukan retur dan replacement |
+| 12.1 | Alan | **Vito (ambil alih)** | Pengajuan + evidence retur sebagai sumber inspeksi |
+| 12.2 | Sukma | **Vito (ambil alih)** | Review dan status retur untuk 12.3/12.5 |
+| 12.3 / 12.5 | Vito | Vito | Lengkapi integrasi nyata dan UI; fondasi yang merged belum berarti alur selesai |
+
+Progress, bukti uji, PR, dan sisa integrasi dicatat di
+[handoff-vito-2026-12-06.md](handoff-vito-2026-12-06.md).
+`review` bukan `done`: merge/review manusia dan dependency yang belum terpenuhi
+tidak boleh dicentang otomatis.
+
 | Sprint | Alan | Vito | Faza | Sukma | Fernandito |
 |---|---|---|---|---|---|
 | 7 | 0.1 → 18.1 → 18.2 | 2.1 → 2.2 | 2.3 → 3.1 → 3.2 | 1.1 → 1.2 | 1.3 → 2.4 |

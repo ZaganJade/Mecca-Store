@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Shipping\Contracts\Data;
+namespace App\Modules\Shipping\Contracts;
 
 final readonly class ShippingRate
 {
@@ -8,6 +8,6 @@ final readonly class ShippingRate
         public string $courier,
         public string $service,
         public int $cost,
-        public int $etdDays,
+        public string $etdDays,
     ) {}
 }

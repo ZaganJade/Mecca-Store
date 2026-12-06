@@ -125,6 +125,14 @@ final class StockReservationService implements StockReservations
         }, 3);
     }
 
+    public function isCommitted(int $orderId): bool
+    {
+        $reservations = StockReservation::query()->where('order_id', $orderId)->get(['status']);
+
+        return $reservations->isNotEmpty()
+            && $reservations->every(fn (StockReservation $reservation): bool => $reservation->status === ReservationStatus::Consumed);
+    }
+
     public function releaseExpired(): int
     {
         return DB::transaction(function (): int {
