@@ -18,10 +18,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $cart_id
  * @property int $product_variant_id
+ * @property string|null $sku
+ * @property string|null $product_name
+ * @property string|null $variant_label
  * @property int $qty
  * @property int $unit_price
  */
-#[Fillable(['cart_id', 'product_variant_id', 'qty', 'unit_price'])]
+#[Fillable([
+    'cart_id', 'product_variant_id', 'sku', 'product_name', 'variant_label', 'qty', 'unit_price',
+])]
 class CartItem extends Model
 {
     /** @use HasFactory<CartItemFactory> */

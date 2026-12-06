@@ -4,12 +4,31 @@ export type CartLine = {
     sku: string;
     name: string;
     variant_label: string | null;
-    /** Rupiah integer dari server; React hanya memformat (AD-10). */
+    /** Harga snapshot saat item ditambahkan; rupiah integer dari server. */
     unit_price: number;
+    /** Harga aktif saat cart dibuka; rupiah integer dari server. */
+    current_unit_price: number;
     qty: number;
     /** Subtotal per baris dari server (AD-10). */
     subtotal: number;
     available: boolean;
+    in_stock: boolean;
+    stock_available: number;
+    over_stock: boolean;
+    price_changed: boolean;
+};
+
+export type CartAdjustment = {
+    line_id: number;
+    name: string;
+    previous_qty: number;
+    new_qty: number;
+};
+
+/** Slot indikasi voucher; diisi modul Promotion pada Story 13.2. */
+export type CartPromotion = {
+    label: string;
+    description: string | null;
 };
 
 export type CartSummary = {
@@ -18,6 +37,10 @@ export type CartSummary = {
     /** Subtotal cart dari server (AD-10). */
     subtotal: number;
     has_unavailable_items: boolean;
+    has_stock_issues: boolean;
+    has_price_changes: boolean;
+    promotion: CartPromotion | null;
+    adjustments: CartAdjustment[];
 };
 
 export type CartPageProps = {

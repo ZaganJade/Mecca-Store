@@ -44,6 +44,13 @@ class HandleInertiaRequests extends Middleware
                 'can' => IdentityGates::abilitiesFor($request->user()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'flash' => [
+                'status' => function () use ($request): ?string {
+                    $status = $request->session()->get('status');
+
+                    return is_string($status) ? $status : null;
+                },
+            ],
         ];
     }
 }
