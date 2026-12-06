@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('cod_settlements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payment_id')->unique()->constrained('payments')->cascadeOnDelete();
-            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
+            $table->foreignId('order_id')->unique()->constrained('orders')->cascadeOnDelete();
             $table->string('courier_code', 50)->nullable();
             $table->unsignedBigInteger('expected_amount');
             $table->unsignedBigInteger('collected_amount')->nullable();

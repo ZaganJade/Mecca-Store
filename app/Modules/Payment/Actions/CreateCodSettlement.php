@@ -3,7 +3,9 @@
 namespace App\Modules\Payment\Actions;
 
 use App\Modules\Administration\Contracts\AuditLog;
-use App\Modules\Order\Domain\Order;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Domain\OrderStatus;
+use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Payment\Domain\CodSettlement;
 use App\Modules\Payment\Domain\CodSettlementStatus;
 use App\Modules\Payment\Domain\Payment;
@@ -14,16 +16,23 @@ final class CreateCodSettlement
 {
     public function __construct(
         private readonly AuditLog $auditLog,
+        private readonly PaymentOrderLookup $orders,
     ) {}
 
     public function handle(
-        Order $order,
+        int $orderId,
         ?string $courierCode = null,
         ?int $actorId = null,
         string $actorRole = 'system',
         ?string $ipAddress = null,
-    ): CodSettlement {
-        return DB::transaction(function () use ($order, $courierCode, $actorId, $actorRole, $ipAddress): CodSettlement {
+    ): ?CodSettlement {
+        return DB::transaction(function () use ($orderId, $courierCode, $actorId, $actorRole, $ipAddress): ?CodSettlement {
+            $order = $this->orders->find($orderId, forUpdate: true);
+            if ($order === null || $order->method !== PaymentMethod::Cod || $order->total <= 0
+                || in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Expired], true)) {
+                return null;
+            }
+
             /** @var CodSettlement|null $existing */
             $existing = CodSettlement::query()
                 ->where('order_id', $order->id)
@@ -46,7 +55,7 @@ final class CreateCodSettlement
                     'status' => PaymentStatus::Pending,
                     'amount' => $order->total,
                     'refunded_amount' => 0,
-                    'provider_ref' => sprintf('COD-%s', $order->order_number ?? (string) $order->id),
+                    'provider_ref' => sprintf('COD-%s', $order->number),
                 ],
             );
 

@@ -3,9 +3,12 @@
 namespace App\Modules\Payment\Actions;
 
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Payment\Domain\CodSettlement;
 use App\Modules\Payment\Domain\CodSettlementStatus;
 use App\Modules\Payment\Domain\Events\PaymentFailed;
+use App\Modules\Payment\Domain\Exceptions\InvalidCodSettlementTransition;
 use App\Modules\Payment\Domain\Payment;
 use App\Modules\Payment\Domain\PaymentStatus;
 use Carbon\CarbonImmutable;
@@ -16,6 +19,7 @@ final class MarkCodDeliveryFailed
 {
     public function __construct(
         private readonly AuditLog $auditLog,
+        private readonly PaymentOrderLookup $orders,
     ) {}
 
     public function handle(
@@ -26,6 +30,12 @@ final class MarkCodDeliveryFailed
         ?string $ipAddress = null,
     ): CodSettlement {
         return DB::transaction(function () use ($codSettlementId, $reason, $actorId, $actorRole, $ipAddress): CodSettlement {
+            $orderId = CodSettlement::query()->findOrFail($codSettlementId)->order_id;
+            $order = $this->orders->find($orderId, forUpdate: true);
+            if (! in_array($order?->status, [OrderStatus::DeliveryFailed, OrderStatus::ReturningToSender, OrderStatus::ReturnedToSender], true)) {
+                throw new InvalidCodSettlementTransition('Kegagalan COD memerlukan status order gagal kirim atau RTS.');
+            }
+
             /** @var CodSettlement $settlement */
             $settlement = CodSettlement::query()->lockForUpdate()->findOrFail($codSettlementId);
             /** @var Payment $payment */

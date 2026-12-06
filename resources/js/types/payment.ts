@@ -36,6 +36,13 @@ export interface CodSettlementSummary {
 
 export interface CodSettlementPageProps {
     settlements: CodSettlementItem[];
+    canReconcile: boolean;
+    pagination: {
+        page: number;
+        last_page: number;
+        previous_url: string | null;
+        next_url: string | null;
+    };
     filters: {
         status: string;
     };

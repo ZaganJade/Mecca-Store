@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Order\Domain\Order;
+use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Payment\Actions\CreateCodSettlement;
 use App\Modules\Payment\Domain\CodSettlementStatus;
 use App\Modules\Payment\Domain\Events\CodDiscrepancyFound;
@@ -46,8 +47,8 @@ it('AC-6.7 renders admin COD settlement page with Inertia and blocks non-staff u
         ->assertForbidden();
 
     $admin = makeFinanceAdmin();
-    $order = Order::factory()->create(['total' => 200000]);
-    app(CreateCodSettlement::class)->handle($order, 'jne');
+    $order = Order::factory()->cod()->create(['total' => 200000]);
+    app(CreateCodSettlement::class)->handle($order->id, 'jne');
 
     $this->actingAs($admin)
         ->get(route('admin.payments.cod-settlements.index'))
@@ -66,8 +67,8 @@ it('AC-6.7 transitions COD awaiting_collection -> collected -> settled within to
     bindCodTolerance(1000);
 
     $admin = makeFinanceAdmin();
-    $order = Order::factory()->create(['total' => 150000]);
-    $settlement = app(CreateCodSettlement::class)->handle($order, 'jne');
+    $order = Order::factory()->cod()->status(OrderStatus::Delivered)->create(['total' => 150000]);
+    $settlement = app(CreateCodSettlement::class)->handle($order->id, 'jne');
 
     expect($settlement->status)->toBe(CodSettlementStatus::AwaitingCollection);
     expect($settlement->payment->status)->toBe(PaymentStatus::Pending);
@@ -129,8 +130,8 @@ it('AC-6.7 marks delivery_failed or RTS as failed and dispatches PaymentFailed',
     Event::fake([PaymentFailed::class, PaymentPaid::class]);
 
     $admin = makeFinanceAdmin();
-    $order = Order::factory()->create(['total' => 120000]);
-    $settlement = app(CreateCodSettlement::class)->handle($order, 'sicepat');
+    $order = Order::factory()->cod()->status(OrderStatus::DeliveryFailed)->create(['total' => 120000]);
+    $settlement = app(CreateCodSettlement::class)->handle($order->id, 'sicepat');
 
     $this->actingAs($admin)
         ->post(route('admin.payments.cod-settlements.fail', $settlement), [
@@ -152,8 +153,8 @@ it('AC-6.7 marks amount mismatch beyond tolerance as discrepancy and only settle
     bindCodTolerance(500);
 
     $admin = makeFinanceAdmin();
-    $order = Order::factory()->create(['total' => 200000]);
-    $settlement = app(CreateCodSettlement::class)->handle($order, 'jnt');
+    $order = Order::factory()->cod()->status(OrderStatus::Delivered)->create(['total' => 200000]);
+    $settlement = app(CreateCodSettlement::class)->handle($order->id, 'jnt');
 
     $this->actingAs($admin)
         ->post(route('admin.payments.cod-settlements.collect', $settlement), [
@@ -197,9 +198,11 @@ it('AC-6.7 marks amount mismatch beyond tolerance as discrepancy and only settle
         ->assertSessionHasErrors('status');
 
     // Harus lewat rekonsiliasi -> baru menjadi settled & payment paid
-    $this->actingAs($admin)
+    $owner = User::factory()->owner()->create();
+    $this->actingAs($owner)
         ->post(route('admin.payments.cod-settlements.reconcile', $settlement), [
             'reconciled_amount' => 200000,
+            'remitted' => true,
             'reconciliation_notes' => 'Kurir melunasi kekurangan Rp10.000 via transfer bank.',
             'settlement_reference' => 'RECON-COD-001',
         ])
@@ -228,11 +231,11 @@ it('AC-6.7 marks unremitted COD funds as discrepancy', function () {
     bindCodTolerance(0);
 
     $admin = makeFinanceAdmin();
-    $order = Order::factory()->create(['total' => 175000]);
-    $settlement = app(CreateCodSettlement::class)->handle($order, 'jne');
+    $order = Order::factory()->cod()->status(OrderStatus::Delivered)->create(['total' => 175000]);
+    $settlement = app(CreateCodSettlement::class)->handle($order->id, 'jne');
 
     $this->actingAs($admin)
-        ->post(route('admin.payments.cod-settlements.collect', $settlement))
+        ->post(route('admin.payments.cod-settlements.collect', $settlement), ['collected_amount' => $order->total])
         ->assertRedirect();
 
     $this->actingAs($admin)

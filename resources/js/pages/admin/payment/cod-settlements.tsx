@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { CodSettlementItem, CodSettlementPageProps, CodSettlementStatus } from '@/types/payment';
 
@@ -39,6 +39,8 @@ function formatRupiah(amount: number | null): string {
 
 export default function CodSettlementsPage({
     settlements,
+    pagination,
+    canReconcile,
     filters,
     settlementTolerance,
     summary,
@@ -51,7 +53,7 @@ export default function CodSettlementsPage({
     const [activeModal, setActiveModal] = useState<ActiveModal>(null);
     const [submitting, setSubmitting] = useState(false);
     const [amountInput, setAmountInput] = useState('');
-    const [remittedInput, setRemittedInput] = useState(true);
+    const [remittedInput, setRemittedInput] = useState(false);
     const [referenceInput, setReferenceInput] = useState('');
     const [notesInput, setNotesInput] = useState('');
 
@@ -59,13 +61,8 @@ export default function CodSettlementsPage({
         setActiveModal(modal);
         setReferenceInput('');
         setNotesInput('');
-        setRemittedInput(true);
-
-        if (modal) {
-            setAmountInput(String(modal.item.expected_amount));
-        } else {
-            setAmountInput('');
-        }
+        setRemittedInput(false);
+        setAmountInput('');
     };
 
     const handleFilter = (status: string) => {
@@ -95,7 +92,7 @@ export default function CodSettlementsPage({
         if (type === 'collect') {
             router.post(
                 `${baseUrl}/collect`,
-                { collected_amount: Number(amountInput) || item.expected_amount },
+                { collected_amount: Number(amountInput) },
                 options,
             );
             return;
@@ -110,7 +107,7 @@ export default function CodSettlementsPage({
             router.post(
                 `${baseUrl}/settle`,
                 {
-                    received_amount: remittedInput ? Number(amountInput) || 0 : 0,
+                    received_amount: remittedInput ? Number(amountInput) : 0,
                     remitted: remittedInput,
                     settlement_reference: referenceInput || null,
                     reason: notesInput || null,
@@ -123,7 +120,8 @@ export default function CodSettlementsPage({
         router.post(
             `${baseUrl}/reconcile`,
             {
-                reconciled_amount: Number(amountInput) || 0,
+                reconciled_amount: Number(amountInput),
+                remitted: remittedInput,
                 reconciliation_notes: notesInput,
                 settlement_reference: referenceInput || null,
             },
@@ -310,7 +308,7 @@ export default function CodSettlementsPage({
                                             </button>
                                         )}
 
-                                        {item.status === 'discrepancy' && (
+                                        {canReconcile && item.status === 'discrepancy' && (
                                             <button
                                                 type="button"
                                                 onClick={() => openModal({ type: 'reconcile', item })}
@@ -403,7 +401,7 @@ export default function CodSettlementsPage({
                                                             Catat Setoran
                                                         </button>
                                                     )}
-                                                    {item.status === 'discrepancy' && (
+                                                    {canReconcile && item.status === 'discrepancy' && (
                                                         <button
                                                             type="button"
                                                             onClick={() =>
@@ -422,6 +420,13 @@ export default function CodSettlementsPage({
                             </table>
                         </div>
                     </>
+                )}
+                {pagination.last_page > 1 && (
+                    <nav aria-label="Halaman settlement" className="flex flex-wrap justify-center items-center gap-4 text-sm">
+                        {pagination.previous_url && <Link href={pagination.previous_url} className="underline">Sebelumnya</Link>}
+                        <span>Halaman {pagination.page} dari {pagination.last_page}</span>
+                        {pagination.next_url && <Link href={pagination.next_url} className="underline">Berikutnya</Link>}
+                    </nav>
                 )}
             </div>
 
@@ -447,10 +452,11 @@ export default function CodSettlementsPage({
                             — Tagihan {formatRupiah(activeModal.item.expected_amount)}
                         </p>
 
-                        {activeModal.type === 'settle' && (
+                        {(activeModal.type === 'settle' || activeModal.type === 'reconcile') && (
                             <label className="flex items-center gap-2 text-sm text-neutral-700">
                                 <input
                                     type="checkbox"
+                                    required={activeModal.type === 'reconcile'}
                                     checked={remittedInput}
                                     onChange={(e) => setRemittedInput(e.target.checked)}
                                 />
@@ -470,7 +476,7 @@ export default function CodSettlementsPage({
                                     <input
                                         id="cod-amount"
                                         type="number"
-                                        min={0}
+                                        min={activeModal.type === 'reconcile' ? 1 : 0}
                                         required
                                         value={amountInput}
                                         onChange={(e) => setAmountInput(e.target.value)}

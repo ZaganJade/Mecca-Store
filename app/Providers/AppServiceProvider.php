@@ -118,6 +118,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
         Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
+        Event::listen(OrderPlaced::class, \App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);

@@ -27,7 +27,7 @@ final class RecordCodSettlement
     public function handle(
         int $codSettlementId,
         int $receivedAmount,
-        bool $remitted = true,
+        bool $remitted,
         ?string $settlementReference = null,
         ?string $reason = null,
         ?int $actorId = null,
@@ -50,7 +50,7 @@ final class RecordCodSettlement
             $tolerance = max(0, (int) ($this->settings->get('cod.settlement_tolerance', 0) ?? 0));
             $effectiveReceived = $remitted ? max(0, $receivedAmount) : 0;
             $discrepancyAmount = $effectiveReceived - $settlement->expected_amount;
-            $isDiscrepancy = ! $remitted || abs($discrepancyAmount) > $tolerance;
+            $isDiscrepancy = ! $remitted || $effectiveReceived <= 0 || abs($discrepancyAmount) > $tolerance;
 
             $before = [
                 'status' => $settlement->status->value,

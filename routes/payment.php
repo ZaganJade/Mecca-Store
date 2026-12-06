@@ -24,5 +24,6 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::post('cod-settlements/{codSettlement}/settle', [CodSettlementController::class, 'settle'])
             ->name('cod-settlements.settle');
         Route::post('cod-settlements/{codSettlement}/reconcile', [CodSettlementController::class, 'reconcile'])
+            ->middleware('can:owner-only')
             ->name('cod-settlements.reconcile');
     });

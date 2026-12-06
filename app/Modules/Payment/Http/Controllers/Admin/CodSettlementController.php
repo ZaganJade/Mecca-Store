@@ -37,6 +37,13 @@ final class CodSettlementController extends Controller
 
         return Inertia::render('admin/payment/cod-settlements', [
             'settlements' => CodSettlementResource::collection($settlements)->resolve($request),
+            'pagination' => [
+                'page' => $settlements->currentPage(),
+                'last_page' => $settlements->lastPage(),
+                'previous_url' => $settlements->previousPageUrl(),
+                'next_url' => $settlements->nextPageUrl(),
+            ],
+            'canReconcile' => $request->user()?->can(\App\Modules\Identity\Infrastructure\IdentityGates::OWNER_ONLY) === true,
             'filters' => [
                 'status' => $statusFilter,
             ],
@@ -52,15 +59,15 @@ final class CodSettlementController extends Controller
 
     public function collect(Request $request, CodSettlement $codSettlement, MarkCodCollected $action): RedirectResponse
     {
-        /** @var array{collected_amount?: int|null} $validated */
+        /** @var array{collected_amount: int} $validated */
         $validated = $request->validate([
-            'collected_amount' => ['nullable', 'integer', 'min:0'],
+            'collected_amount' => ['required', 'integer', 'min:0'],
         ]);
 
         try {
             $action->handle(
                 codSettlementId: $codSettlement->id,
-                collectedAmount: isset($validated['collected_amount']) ? (int) $validated['collected_amount'] : null,
+                collectedAmount: (int) $validated['collected_amount'],
                 actorId: $request->user()?->id,
                 actorRole: $this->resolveActorRole($request),
                 ipAddress: $request->ip(),
@@ -96,10 +103,10 @@ final class CodSettlementController extends Controller
 
     public function settle(Request $request, CodSettlement $codSettlement, RecordCodSettlement $action): RedirectResponse
     {
-        /** @var array{received_amount: int, remitted?: bool, settlement_reference?: string|null, reason?: string|null} $validated */
+        /** @var array{received_amount: int, remitted: bool, settlement_reference?: string|null, reason?: string|null} $validated */
         $validated = $request->validate([
             'received_amount' => ['required', 'integer', 'min:0'],
-            'remitted' => ['nullable', 'boolean'],
+            'remitted' => ['required', 'boolean'],
             'settlement_reference' => ['nullable', 'string', 'max:150'],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
@@ -108,7 +115,7 @@ final class CodSettlementController extends Controller
             $updated = $action->handle(
                 codSettlementId: $codSettlement->id,
                 receivedAmount: (int) $validated['received_amount'],
-                remitted: (bool) ($validated['remitted'] ?? true),
+                remitted: (bool) $validated['remitted'],
                 settlementReference: $validated['settlement_reference'] ?? null,
                 reason: $validated['reason'] ?? null,
                 actorId: $request->user()?->id,
@@ -131,6 +138,7 @@ final class CodSettlementController extends Controller
         /** @var array{reconciled_amount: int, reconciliation_notes: string, settlement_reference?: string|null} $validated */
         $validated = $request->validate([
             'reconciled_amount' => ['required', 'integer', 'min:0'],
+            'remitted' => ['accepted'],
             'reconciliation_notes' => ['required', 'string', 'max:1000'],
             'settlement_reference' => ['nullable', 'string', 'max:150'],
         ]);
@@ -140,6 +148,7 @@ final class CodSettlementController extends Controller
                 codSettlementId: $codSettlement->id,
                 reconciledAmount: (int) $validated['reconciled_amount'],
                 reconciliationNotes: $validated['reconciliation_notes'],
+                fundsConfirmed: true,
                 settlementReference: $validated['settlement_reference'] ?? null,
                 actorId: $request->user()?->id,
                 actorRole: $this->resolveActorRole($request),
