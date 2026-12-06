@@ -16,6 +16,8 @@
 |---|---|---|---|
 | 13.3 | Alan → Vito | Belum dimulai | — |
 | 16.1 | Vito | Belum dimulai | — |
+| 5.2 | Alan → Vito | ShippingPort + quote dari Settings; pembulatan integer dan mock AWB deterministik; integrasi halaman 5.1/submit 5.4 menyusul | 7 Feature test / 48 assertion PASS; PHPStan hanya 11 error baseline Order/Payment |
+| 5.1 / 5.4 | Faza → Vito | Belum dimulai | — |
 | 8.1 / 8.2 | Sukma → Vito | Belum dimulai | — |
 | 12.1 | Alan → Vito | Belum dimulai | — |
 | 12.2 | Sukma → Vito | Belum dimulai | — |
