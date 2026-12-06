@@ -28,6 +28,7 @@ export default function Checkout({
     preview,
     identity,
     can_place_order,
+    checkout_token,
 }: CheckoutPageProps) {
     const page = usePage();
     const errors = Object.values(page.props.errors ?? {});
@@ -100,6 +101,10 @@ export default function Checkout({
                     className="space-y-4"
                     onSubmit={(event) => {
                         event.preventDefault();
+                        form.transform((data) => ({
+                            ...data,
+                            idempotency_key: checkout_token,
+                        }));
                         form.post(
                             step === 'address'
                                 ? '/checkout/address'

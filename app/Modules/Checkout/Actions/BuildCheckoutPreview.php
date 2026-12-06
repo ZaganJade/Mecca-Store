@@ -9,8 +9,10 @@ use App\Modules\Checkout\Domain\Cart;
 use App\Modules\Customer\Contracts\AgentOrderRules;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Pricing\Contracts\PriceQuote;
+use App\Modules\Promotion\Contracts\PromotionEvaluator;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Contracts\ShippingQuoteRequest;
+use App\Modules\Shipping\Contracts\ShippingRate;
 use App\Support\ProviderException;
 use Illuminate\Validation\ValidationException;
 
@@ -23,14 +25,16 @@ final class BuildCheckoutPreview
         private readonly ShippingPort $shipping,
         private readonly Settings $settings,
         private readonly CodEligibilityCheck $cod,
+        private readonly PromotionEvaluator $promotions,
     ) {}
 
     /**
      * @param  array<string, mixed>|null  $address
-     * @param  array{courier: string, service: string, payment_method: string}|null  $selection
+     * @param  array{courier: string, service: string, payment_method: string, voucher_code?: string|null}|null  $selection
+     * @param  list<ShippingRate>|null  $quotedRates  Hanya hasil quote server di luar transaksi.
      * @return array<string, mixed>
      */
-    public function handle(Cart $cart, ?User $viewer, ?array $address = null, ?array $selection = null): array
+    public function handle(Cart $cart, ?User $viewer, ?array $address = null, ?array $selection = null, ?array $quotedRates = null): array
     {
         $lines = array_values($cart->items()->orderBy('product_variant_id')->get()->map(fn ($item): array => [
             'sku_id' => $item->product_variant_id, 'quantity' => $item->qty,
@@ -53,8 +57,8 @@ final class BuildCheckoutPreview
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
-        $rates = [];
-        if ($address !== null) {
+        $rates = $quotedRates ?? [];
+        if ($address !== null && $quotedRates === null) {
             try {
                 $rates = $this->shipping->quote(new ShippingQuoteRequest(
                     (string) $this->settings->get('shipping.origin_area'), $address['area_code'], $quote->weightGram, $quote->subtotal,
@@ -73,8 +77,31 @@ final class BuildCheckoutPreview
             throw ValidationException::withMessages(['courier' => 'Pilihan kurir tidak tersedia. Pilih ulang pengiriman.']);
         }
         $shippingFee = $rate === null ? 0 : $rate->cost;
+        $promotion = $this->promotions->apply([
+            'lines' => $quote->lines, 'subtotal' => $quote->subtotal, 'shipping_fee' => $shippingFee,
+            'agent_prices' => $quote->agentPrices,
+        ], $selection['voucher_code'] ?? null);
+        $discounted = [];
+        $allocatedDiscount = 0;
+        foreach ($quote->lines as $line) {
+            $discount = $promotion->lineDiscounts[$line['sku_id']] ?? 0;
+            if ($discount < 0 || $discount > $line['line_total']) {
+                throw ValidationException::withMessages(['voucher_code' => 'Alokasi diskon belum valid. Hapus voucher dan coba lagi.']);
+            }
+            $allocatedDiscount += $discount;
+            $line['discount_amount'] = $discount;
+            $line['line_total'] -= $discount;
+            $discounted[] = $line;
+        }
+        if ($promotion->discountTotal !== $allocatedDiscount || $promotion->shippingDiscount < 0
+            || $promotion->shippingDiscount > $shippingFee
+            || ($quote->agentPrices && $promotion->voucherCodes !== [])) {
+            throw ValidationException::withMessages(['voucher_code' => 'Voucher tidak dapat diterapkan pada pesanan ini.']);
+        }
+        $shippingFee -= $promotion->shippingDiscount;
+        $total = $quote->subtotal - $promotion->discountTotal + $shippingFee;
         $cod = $this->cod->evaluate([
-            'area_code' => $address['area_code'] ?? '', 'total' => $quote->subtotal + $shippingFee,
+            'area_code' => $address['area_code'] ?? '', 'total' => $total,
             'product_ids' => array_column($quote->lines, 'product_id'), 'customer_id' => $viewer?->id,
         ]);
         if (($selection['payment_method'] ?? null) === 'cod' && ! $cod->available) {
@@ -82,8 +109,8 @@ final class BuildCheckoutPreview
         }
 
         return [
-            'lines' => $quote->lines, 'subtotal' => $quote->subtotal, 'discount_total' => 0,
-            'shipping_fee' => $shippingFee, 'total' => $quote->subtotal + $shippingFee,
+            'lines' => $discounted, 'subtotal' => $quote->subtotal, 'discount_total' => $promotion->discountTotal,
+            'shipping_fee' => $shippingFee, 'total' => $total, 'voucher_codes' => $promotion->voucherCodes,
             'weight_gram' => $quote->weightGram, 'rates' => $rates, 'selected_rate' => $rate,
             'cod_eligible' => $cod->available, 'agent_snapshot' => [
                 'applies' => $rules->applies, 'level' => $rules->level, 'min_order_qty' => $rules->minOrderQty,

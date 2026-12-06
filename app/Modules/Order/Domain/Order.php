@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shipping_address', 'payment_method', 'status', 'held_from', 'subtotal',
     'discount_total', 'shipping_fee', 'total', 'expires_at', 'placed_at',
     'source', 'medium', 'campaign', 'referral', 'voucher_codes',
+    'agent_snapshot', 'shipping_snapshot',
 ])]
 class Order extends Model
 {
@@ -63,6 +64,9 @@ class Order extends Model
     {
         return [
             'shipping_address' => 'array',
+            'agent_snapshot' => 'array',
+            'shipping_snapshot' => 'array',
+            'voucher_codes' => 'array',
             'payment_method' => PaymentMethod::class,
             'status' => OrderStatus::class,
             'held_from' => OrderStatus::class,

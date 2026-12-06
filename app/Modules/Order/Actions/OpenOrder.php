@@ -38,6 +38,9 @@ final class OpenOrder
      *     shipping_fee?: int,
      *     total: int,
      *     expires_at?: \DateTimeInterface|null,
+     *     voucher_codes?: list<string>,
+     *     agent_snapshot?: array<string, mixed>,
+     *     shipping_snapshot?: array<string, mixed>,
      * }  $data
      * @param  list<array{
      *     product_variant_id?: int|null,
@@ -73,10 +76,13 @@ final class OpenOrder
                 'expires_at' => $data['expires_at'] ?? null,
                 'placed_at' => $placedAt,
                 ...$attribution->toArray(),
+                'voucher_codes' => $data['voucher_codes'] ?? [],
+                'agent_snapshot' => $data['agent_snapshot'] ?? null,
+                'shipping_snapshot' => $data['shipping_snapshot'] ?? null,
             ]);
 
             $order->items()->createMany($items);
-            $this->attribution->record($order->id, $attribution);
+            $this->attribution->record($order->id, $attribution, $data['voucher_codes'] ?? []);
 
             OrderStatusHistory::query()->create([
                 'order_id' => $order->id,
