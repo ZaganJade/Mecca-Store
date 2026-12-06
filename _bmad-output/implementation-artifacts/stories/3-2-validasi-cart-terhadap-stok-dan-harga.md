@@ -1,7 +1,7 @@
 ---
 id: "3-2"
 title: "Validasi Cart terhadap Stok dan Harga"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-03 — Cart |
 | Sprint | 7 |
 | Estimasi | 2 SP |
@@ -42,11 +42,11 @@ So that saya tidak kaget saat checkout.
 
 ## Tasks
 
-- [ ] Batasi qty via `StockAvailability` (tanpa reservasi)
-- [ ] Tandai perubahan harga/status saat cart dibuka
-- [ ] Slot indikasi promo (kosong sampai 13.2)
-- [ ] Test qty > available dibatasi; cart tidak mengubah stok
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Batasi qty via `StockAvailability` (tanpa reservasi)
+- [x] Tandai perubahan harga/status saat cart dibuka
+- [x] Slot indikasi promo (kosong sampai 13.2)
+- [x] Test qty > available dibatasi; cart tidak mengubah stok
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

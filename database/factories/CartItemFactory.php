@@ -22,6 +22,9 @@ class CartItemFactory extends Factory
         return [
             'cart_id' => Cart::factory(),
             'product_variant_id' => FixtureSkuCatalog::ACTIVE_VARIANT_ID,
+            'sku' => 'DBP-MAROON-M',
+            'product_name' => 'Dress Batik Parang',
+            'variant_label' => 'M / Maroon',
             'qty' => 1,
             'unit_price' => 289_000,
         ];

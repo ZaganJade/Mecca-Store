@@ -7,8 +7,11 @@ use App\Modules\Checkout\Actions\AddItemToCart;
 use App\Modules\Checkout\Actions\BuildCartSummary;
 use App\Modules\Checkout\Actions\RemoveCartItem;
 use App\Modules\Checkout\Actions\ResolveCurrentCart;
+use App\Modules\Checkout\Actions\RevalidateCart;
 use App\Modules\Checkout\Actions\UpdateCartItemQuantity;
 use App\Modules\Checkout\Domain\CartItem;
+use App\Modules\Checkout\Domain\CartMutationResult;
+use App\Modules\Checkout\Domain\Exceptions\InsufficientStock;
 use App\Modules\Checkout\Domain\Exceptions\SkuNotPurchasable;
 use App\Modules\Checkout\Http\Requests\StoreCartItemRequest;
 use App\Modules\Checkout\Http\Requests\UpdateCartItemRequest;
@@ -24,15 +27,21 @@ use Inertia\Response;
  *
  * Guest memakai token cart di session; setelah login cart digabung ke akun
  * oleh listener Login (AC-3.6). Semua perubahan baris dibatasi ke cart milik
- * sesi/akun saat ini.
+ * sesi/akun saat ini. Qty dibatasi stok tersedia tanpa reservasi (AC-3.4,
+ * AC-3.7); harga/status divalidasi ulang saat cart dibuka (AC-3.5).
  */
 class CartController extends Controller
 {
     public function __construct(private readonly ResolveCurrentCart $resolveCart) {}
 
-    public function index(Request $request, BuildCartSummary $buildSummary): Response
-    {
-        $summary = $buildSummary->handle($this->resolveCart->handle($request));
+    public function index(
+        Request $request,
+        RevalidateCart $revalidate,
+        BuildCartSummary $buildSummary,
+    ): Response {
+        $cart = $this->resolveCart->handle($request);
+        $adjustments = $revalidate->handle($cart);
+        $summary = $buildSummary->handle($cart, $adjustments);
 
         return Inertia::render('storefront/cart/index', [
             'cart' => (new CartSummaryResource($summary))->resolve($request),
@@ -43,7 +52,7 @@ class CartController extends Controller
     public function store(StoreCartItemRequest $request, AddItemToCart $addItem): RedirectResponse
     {
         try {
-            $addItem->handle(
+            $result = $addItem->handle(
                 cart: $this->resolveCart->handle($request),
                 variantId: (int) $request->validated('product_variant_id'),
                 qty: (int) $request->validated('quantity'),
@@ -52,9 +61,15 @@ class CartController extends Controller
             throw ValidationException::withMessages([
                 'product_variant_id' => $exception->getMessage(),
             ]);
+        } catch (InsufficientStock $exception) {
+            throw ValidationException::withMessages([
+                'quantity' => $exception->getMessage(),
+            ]);
         }
 
-        return redirect()->route('cart.index');
+        return redirect()
+            ->route('cart.index')
+            ->with('status', $this->mutationNotice($result, 'Item ditambahkan ke keranjang.'));
     }
 
     public function update(
@@ -63,9 +78,18 @@ class CartController extends Controller
         UpdateCartItemQuantity $updateQuantity,
     ): RedirectResponse {
         $this->ensureOwnedByCurrentCart($request, $cartItem);
-        $updateQuantity->handle($cartItem, (int) $request->validated('quantity'));
 
-        return redirect()->route('cart.index');
+        try {
+            $result = $updateQuantity->handle($cartItem, (int) $request->validated('quantity'));
+        } catch (InsufficientStock|SkuNotPurchasable $exception) {
+            throw ValidationException::withMessages([
+                'quantity' => $exception->getMessage(),
+            ]);
+        }
+
+        return redirect()
+            ->route('cart.index')
+            ->with('status', $this->mutationNotice($result, 'Jumlah item diperbarui.'));
     }
 
     public function destroy(
@@ -76,7 +100,9 @@ class CartController extends Controller
         $this->ensureOwnedByCurrentCart($request, $cartItem);
         $removeItem->handle($cartItem);
 
-        return redirect()->route('cart.index');
+        return redirect()
+            ->route('cart.index')
+            ->with('status', 'Item dihapus dari keranjang.');
     }
 
     /**
@@ -88,5 +114,20 @@ class CartController extends Controller
         $cart = $this->resolveCart->handle($request);
 
         abort_unless($cartItem->cart_id === $cart->id, 404);
+    }
+
+    /**
+     * Jelaskan penyesuaian qty ke pengguna (AC-3.4); pembatasan stok
+     * dibedakan dari batas teknis jumlah baris.
+     */
+    private function mutationNotice(CartMutationResult $result, string $fallback): string
+    {
+        if (! $result->adjusted) {
+            return $fallback;
+        }
+
+        return $result->limitedByStock
+            ? "Jumlah disesuaikan menjadi {$result->appliedQty} karena stok tersedia hanya {$result->availableQty}."
+            : "Jumlah disesuaikan menjadi {$result->appliedQty}.";
     }
 }

@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    BadgePercent,
     CheckCircle2,
     Minus,
     Plus,
@@ -41,19 +42,25 @@ function CartLineRow({
     onRemove: (line: CartLine) => void;
 }) {
     const [quantity, setQuantity] = useState(line.qty);
+    const quantityLimit = Math.min(maxQty, line.stock_available);
+    const canEdit =
+        line.available && line.in_stock && quantityLimit >= 1 && !processing;
 
-    // Server adalah sumber kebenaran qty setelah setiap perubahan (AD-10).
+    // Server adalah sumber kebenaran qty setelah revalidasi stok (AD-10).
     useEffect(() => {
         setQuantity(line.qty);
     }, [line.qty]);
 
     const commit = (next: number) => {
-        const clamped = Math.min(maxQty, Math.max(1, next));
+        if (!canEdit) {
+            return;
+        }
 
-        setQuantity(clamped);
+        const requested = Math.min(maxQty, Math.max(1, Math.trunc(next) || 1));
+        setQuantity(Math.min(requested, quantityLimit));
 
-        if (clamped !== line.qty) {
-            onChangeQuantity(line, clamped);
+        if (requested !== line.qty) {
+            onChangeQuantity(line, requested);
         }
     };
 
@@ -83,9 +90,21 @@ function CartLineRow({
                     <p className="text-xs text-muted-foreground">
                         SKU {line.sku}
                     </p>
-                    {!line.available && (
+                    {!line.available ? (
                         <p className="text-xs font-medium text-destructive">
                             Produk sudah tidak tersedia
+                        </p>
+                    ) : !line.in_stock ? (
+                        <p className="text-xs font-medium text-destructive">
+                            Stok habis
+                        </p>
+                    ) : line.over_stock ? (
+                        <p className="text-xs font-medium text-destructive">
+                            Jumlah melebihi stok tersisa {line.stock_available}
+                        </p>
+                    ) : (
+                        <p className="text-xs text-muted-foreground">
+                            Sisa stok {line.stock_available}
                         </p>
                     )}
                 </div>
@@ -109,7 +128,7 @@ function CartLineRow({
                 >
                     <fieldset
                         className="flex items-center gap-1"
-                        disabled={processing || !line.available}
+                        disabled={!canEdit}
                     >
                         <legend className="sr-only">Jumlah {line.name}</legend>
                         <Button
@@ -117,9 +136,7 @@ function CartLineRow({
                             variant="outline"
                             size="icon"
                             aria-label={`Kurangi jumlah ${line.name}`}
-                            disabled={
-                                processing || !line.available || quantity <= 1
-                            }
+                            disabled={!canEdit || quantity <= 1}
                             onClick={() => commit(quantity - 1)}
                         >
                             <Minus className="size-4" aria-hidden />
@@ -138,7 +155,7 @@ function CartLineRow({
                             onChange={(event) =>
                                 setQuantity(Number(event.target.value) || 1)
                             }
-                            disabled={processing || !line.available}
+                            disabled={!canEdit}
                             className="h-9 w-16 text-center"
                         />
                         <Button
@@ -146,22 +163,14 @@ function CartLineRow({
                             variant="outline"
                             size="icon"
                             aria-label={`Tambah jumlah ${line.name}`}
-                            disabled={
-                                processing ||
-                                !line.available ||
-                                quantity >= maxQty
-                            }
+                            disabled={!canEdit || quantity >= quantityLimit}
                             onClick={() => commit(quantity + 1)}
                         >
                             <Plus className="size-4" aria-hidden />
                         </Button>
                     </fieldset>
                     {quantity !== line.qty && (
-                        <Button
-                            type="submit"
-                            size="sm"
-                            disabled={processing || !line.available}
-                        >
+                        <Button type="submit" size="sm" disabled={!canEdit}>
                             {processing ? (
                                 <Spinner className="size-4" />
                             ) : (
@@ -172,9 +181,21 @@ function CartLineRow({
                 </form>
 
                 <div className="text-right">
-                    <p className="text-xs text-muted-foreground">
-                        {formatRupiah(line.unit_price)} / item
-                    </p>
+                    {line.price_changed ? (
+                        <p className="text-xs text-muted-foreground">
+                            <span className="line-through">
+                                {formatRupiah(line.unit_price)}
+                            </span>{' '}
+                            <span className="font-medium text-foreground">
+                                {formatRupiah(line.current_unit_price)}
+                            </span>{' '}
+                            / item
+                        </p>
+                    ) : (
+                        <p className="text-xs text-muted-foreground">
+                            {formatRupiah(line.current_unit_price)} / item
+                        </p>
+                    )}
                     <p className="text-sm font-semibold">
                         {formatRupiah(line.subtotal)}
                     </p>
@@ -185,15 +206,15 @@ function CartLineRow({
 }
 
 export default function CartIndex({ cart, max_qty }: CartPageProps) {
-    const errors = usePage().props.errors as Record<string, string> | undefined;
+    const page = usePage();
+    const errors = page.props.errors as Record<string, string> | undefined;
+    const flash = page.props.flash as { status?: string | null } | undefined;
     const errorMessages = useMemo(() => Object.values(errors ?? {}), [errors]);
 
     const [processingId, setProcessingId] = useState<number | null>(null);
-    const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
     const changeQuantity = (line: CartLine, quantity: number) => {
         setProcessingId(line.id);
-        setSuccessMessage(null);
 
         router.patch(
             `/cart/items/${line.id}`,
@@ -201,8 +222,6 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
             {
                 preserveScroll: true,
                 preserveState: true,
-                onSuccess: () =>
-                    setSuccessMessage(`Jumlah ${line.name} diperbarui.`),
                 onFinish: () => setProcessingId(null),
             },
         );
@@ -210,11 +229,9 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
 
     const removeLine = (line: CartLine) => {
         setProcessingId(line.id);
-        setSuccessMessage(null);
 
         router.delete(`/cart/items/${line.id}`, {
             preserveScroll: true,
-            onSuccess: () => setSuccessMessage(`${line.name} dihapus.`),
             onFinish: () => setProcessingId(null),
         });
     };
@@ -242,11 +259,40 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                     />
                 )}
 
-                {successMessage && (
+                {flash?.status && (
                     <Alert aria-live="polite">
                         <CheckCircle2 aria-hidden />
-                        <AlertTitle>Berhasil</AlertTitle>
-                        <AlertDescription>{successMessage}</AlertDescription>
+                        <AlertTitle>Keranjang diperbarui</AlertTitle>
+                        <AlertDescription>{flash.status}</AlertDescription>
+                    </Alert>
+                )}
+
+                {cart.adjustments.length > 0 && (
+                    <Alert>
+                        <TriangleAlert aria-hidden />
+                        <AlertTitle>Jumlah disesuaikan dengan stok</AlertTitle>
+                        <AlertDescription>
+                            <ul className="list-inside list-disc">
+                                {cart.adjustments.map((adjustment) => (
+                                    <li key={adjustment.line_id}>
+                                        {adjustment.name}:{' '}
+                                        {adjustment.previous_qty} menjadi{' '}
+                                        {adjustment.new_qty} item.
+                                    </li>
+                                ))}
+                            </ul>
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {cart.has_price_changes && (
+                    <Alert>
+                        <BadgePercent aria-hidden />
+                        <AlertTitle>Harga produk berubah</AlertTitle>
+                        <AlertDescription>
+                            Subtotal memakai harga terbaru dari server. Harga
+                            final dikunci saat checkout.
+                        </AlertDescription>
                     </Alert>
                 )}
 
@@ -258,6 +304,29 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                             Hapus produk yang ditandai sebelum melanjutkan
                             belanja.
                         </AlertDescription>
+                    </Alert>
+                )}
+
+                {cart.has_stock_issues && (
+                    <Alert variant="destructive">
+                        <TriangleAlert aria-hidden />
+                        <AlertTitle>Stok produk tidak mencukupi</AlertTitle>
+                        <AlertDescription>
+                            Turunkan jumlah atau hapus produk yang stoknya
+                            habis. Stok baru dikurangi saat checkout.
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {cart.promotion && (
+                    <Alert>
+                        <BadgePercent aria-hidden />
+                        <AlertTitle>{cart.promotion.label}</AlertTitle>
+                        {cart.promotion.description && (
+                            <AlertDescription>
+                                {cart.promotion.description}
+                            </AlertDescription>
+                        )}
                     </Alert>
                 )}
 
@@ -317,6 +386,8 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                         <p className="text-xs text-muted-foreground">
                             Subtotal dihitung ulang oleh server. Ongkir, promo,
                             dan ketersediaan stok final dicek saat checkout.
+                            Stok tidak dikurangi sampai reservasi checkout
+                            dibuat.
                         </p>
                     </section>
                 )}

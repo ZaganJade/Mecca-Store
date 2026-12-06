@@ -5,6 +5,9 @@ use App\Modules\Checkout\Domain\Cart;
 use App\Modules\Checkout\Domain\CartItem;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\CartCatalogFixtures;
+
+beforeEach(fn () => CartCatalogFixtures::seed());
 
 // Story 3.1 — Cart Tamu dan Akun (AC-3.1, AC-3.2, AC-3.3, AC-3.6)
 

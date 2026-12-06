@@ -54,7 +54,7 @@ development_status:
 
   epic-3: backlog
   3-1-cart-tamu-dan-akun: ready-for-dev
-  3-2-validasi-cart-terhadap-stok-dan-harga: ready-for-dev
+  3-2-validasi-cart-terhadap-stok-dan-harga: review
   epic-3-retrospective: optional
 
   epic-4: in-progress
