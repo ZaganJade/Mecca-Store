@@ -77,6 +77,7 @@ class CustomerOrderController extends Controller
         return Inertia::render('storefront/order/confirmation', [
             'order' => $this->detail($order),
             'invoice_url' => $this->invoiceUrl($request, $order),
+            'payment_url' => $this->paymentUrl($request, $order),
         ]);
     }
 
@@ -100,6 +101,23 @@ class CustomerOrderController extends Controller
     private function detail(Order $order): array
     {
         return (new OrderResource($order->load(['items', 'statusHistories'])))->resolve();
+    }
+
+    private function paymentUrl(Request $request, Order $order): ?string
+    {
+        if ($order->payment_method !== \App\Modules\Order\Domain\PaymentMethod::Online
+            || $order->status !== \App\Modules\Order\Domain\OrderStatus::PendingPayment
+            || ($order->expires_at !== null && ! $order->expires_at->isFuture())) {
+            return null;
+        }
+
+        if ($order->isOwnedBy($request->user()?->id)) {
+            return route('orders.payment.show', $order);
+        }
+
+        return $order->customer_id === null
+            ? url()->temporarySignedRoute('orders.payment.show', $order->expires_at ?? now()->addHour(), $order)
+            : null;
     }
 
     private function invoiceUrl(Request $request, Order $order): string

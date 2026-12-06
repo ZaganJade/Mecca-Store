@@ -12,9 +12,11 @@ import type { OrderDetail } from '@/types/order';
 export default function OrderConfirmation({
     order,
     invoice_url,
+    payment_url,
 }: {
     order: OrderDetail;
     invoice_url: string;
+    payment_url: string | null;
 }) {
     return (
         <>
@@ -68,7 +70,12 @@ export default function OrderConfirmation({
                 </section>
 
                 <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button asChild className="flex-1">
+                    {payment_url && (
+                        <Button asChild className="flex-1">
+                            <a href={payment_url}>Bayar sekarang</a>
+                        </Button>
+                    )}
+                    <Button asChild variant={payment_url ? 'outline' : 'default'} className="flex-1">
                         <a href={invoice_url}>Lihat invoice</a>
                     </Button>
                     <Button asChild variant="outline" className="flex-1">

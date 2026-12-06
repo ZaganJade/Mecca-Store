@@ -4,6 +4,7 @@ namespace App\Modules\Payment\Actions;
 
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Payment\Contracts\Data\CreateChargeRequest;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
@@ -12,6 +13,7 @@ use App\Modules\Payment\Domain\PaymentStatus;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
 use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -22,6 +24,7 @@ final class CreatePaymentCharge
         private readonly PaymentGatewayPort $gateway,
         private readonly Settings $settings,
         private readonly AuditLog $auditLog,
+        private readonly PaymentOrderLookup $orders,
     ) {}
 
     public function handle(
@@ -32,127 +35,102 @@ final class CreatePaymentCharge
         ?string $idempotencyKey = null,
     ): Payment {
         $baselineTransactionLevel = app()->runningUnitTests() ? 1 : 0;
-
         if (DB::transactionLevel() > $baselineTransactionLevel) {
             throw new LogicException('CreatePaymentCharge harus dipanggil di luar transaksi database (ARC-P02).');
         }
 
-        // Jika sudah ada payment aktif (pending/paid/under_review), kembalikan langsung.
-        $existing = Payment::query()
-            ->where('order_id', $order->id)
-            ->whereIn('status', [
-                PaymentStatus::Pending->value,
-                PaymentStatus::Paid->value,
-                PaymentStatus::UnderReview->value,
-            ])
-            ->latest('id')
-            ->first();
+        // The order row exists even when there is no payment row to lock yet.
+        [$payment, $snapshot] = DB::transaction(function () use ($order, $idempotencyKey): array {
+            $snapshot = $this->orders->find($order->id, forUpdate: true);
+            if ($snapshot === null || ! $snapshot->canStartOnlinePayment()) {
+                throw new DomainException('Order ini tidak dapat menerima pembayaran online.');
+            }
 
-        if ($existing !== null) {
-            return $existing;
-        }
+            $payment = Payment::query()
+                ->where('order_id', $snapshot->id)
+                ->whereIn('status', [PaymentStatus::Initiated, PaymentStatus::Pending, PaymentStatus::Paid,
+                    PaymentStatus::UnderReview, PaymentStatus::PartiallyRefunded, PaymentStatus::Refunded])
+                ->latest('id')->lockForUpdate()->first();
 
-        $key = $idempotencyKey ?? sprintf('pay-%s-%s', $order->order_number, Str::ulid()->toBase32());
-        $expiryMinutes = (int) ($this->settings->get('payment.expiry_minutes', 60) ?? 60);
-        $expiresAt = $order->expires_at ?? CarbonImmutable::now()->addMinutes(max(1, $expiryMinutes));
-
-        // 1. Catat payment berstatus initiated di transaksi singkat.
-        /** @var Payment $payment */
-        $payment = DB::transaction(function () use ($order, $key, $expiresAt): Payment {
-            return Payment::query()->create([
-                'order_id' => $order->id,
+            $payment ??= Payment::query()->create([
+                'order_id' => $snapshot->id,
                 'provider' => MockPaymentGateway::PROVIDER,
-                'method' => $order->payment_method->value,
+                'method' => $snapshot->method->value,
                 'status' => PaymentStatus::Initiated,
-                'amount' => $order->total,
+                'amount' => $snapshot->total,
                 'refunded_amount' => 0,
-                'idempotency_key' => $key,
-                'expires_at' => $expiresAt,
+                'idempotency_key' => $idempotencyKey ?? sprintf('pay-%s-%s', $snapshot->number, Str::ulid()->toBase32()),
+                'expires_at' => $snapshot->expiresAt ?? CarbonImmutable::now()->addMinutes(max(1, (int) $this->settings->get('checkout.online_payment_expiry_minutes', 60))),
             ]);
+
+            return [$payment, $snapshot];
         });
 
-        // 2. Panggil provider di LUAR transaksi database (ARC-P02).
+        if ($payment->status !== PaymentStatus::Initiated) {
+            return $payment;
+        }
+
+        // The provider must deduplicate concurrent/retried calls with this persisted key.
         try {
             $result = $this->gateway->createCharge(new CreateChargeRequest(
-                orderNumber: $order->order_number,
-                amount: $order->total,
-                method: $order->payment_method->value,
-                customerEmail: $order->customer_email,
-                expiresAt: $expiresAt,
-                idempotencyKey: $key,
+                orderNumber: $snapshot->number,
+                amount: $payment->amount,
+                method: $payment->method,
+                customerEmail: $snapshot->email,
+                expiresAt: $payment->expires_at ?? throw new LogicException('Payment attempt lacks an expiry.'),
+                idempotencyKey: $payment->idempotency_key,
             ));
-        } catch (ProviderException $e) {
-            /** @var Payment $failedPayment */
-            $failedPayment = DB::transaction(function () use ($payment, $e, $actorId, $actorRole, $ipAddress, $order): Payment {
-                /** @var Payment $locked */
+        } catch (ProviderException $failure) {
+            return DB::transaction(function () use ($payment, $snapshot, $failure, $actorId, $actorRole, $ipAddress): Payment {
                 $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-                $before = ['status' => $locked->status->value];
+                if ($locked->status !== PaymentStatus::Initiated) {
+                    return $locked;
+                }
 
-                $locked->transitionTo(PaymentStatus::Failed, $e->getMessage());
+                if ($failure->retryable) {
+                    $locked->failure_reason = 'Provider belum mengonfirmasi charge. Coba lagi dengan percobaan yang sama.';
+                } else {
+                    $locked->transitionTo(PaymentStatus::Failed, 'Provider menolak pembuatan charge.');
+                }
                 $locked->save();
-
                 $this->auditLog->record(
-                    actorId: $actorId,
-                    actorRole: $actorRole,
-                    action: 'payment.charge_failed',
-                    objectType: 'payment',
-                    objectId: (string) $locked->id,
-                    before: $before,
-                    after: [
-                        'status' => $locked->status->value,
-                        'error_code' => $e->errorCode,
-                    ],
-                    reason: $e->getMessage(),
-                    ipAddress: $ipAddress,
-                    reference: $order->order_number,
+                    actorId: $actorId, actorRole: $actorRole,
+                    action: $failure->retryable ? 'payment.charge_retryable' : 'payment.charge_failed',
+                    objectType: 'payment', objectId: (string) $locked->id,
+                    before: ['status' => PaymentStatus::Initiated->value],
+                    after: ['status' => $locked->status->value, 'error_code' => $failure->errorCode],
+                    reason: $locked->failure_reason, ipAddress: $ipAddress, reference: $snapshot->number,
                 );
 
                 return $locked;
             });
-
-            return $failedPayment;
         }
 
-        // 3. Simpan hasil charge & transisikan status secara atomic.
-        /** @var Payment $updatedPayment */
-        $updatedPayment = DB::transaction(function () use ($payment, $result, $actorId, $actorRole, $ipAddress, $order): Payment {
-            /** @var Payment $locked */
+        return DB::transaction(function () use ($payment, $snapshot, $result, $actorId, $actorRole, $ipAddress): Payment {
             $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-            $before = ['status' => $locked->status->value];
+            if ($locked->status !== PaymentStatus::Initiated) {
+                return $locked;
+            }
 
-            $targetStatus = $result->expiresAt->isPast()
-                ? PaymentStatus::Expired
-                : PaymentStatus::Pending;
-
+            $expiresAt = $locked->expires_at !== null && $locked->expires_at->lessThan($result->expiresAt)
+                ? $locked->expires_at : $result->expiresAt;
             $locked->provider = $result->provider;
             $locked->provider_ref = $result->providerRef;
             $locked->payment_url = $result->paymentUrl;
             $locked->instructions = $result->instructions;
-            $locked->expires_at = $result->expiresAt;
-            $locked->transitionTo($targetStatus);
+            $locked->expires_at = $expiresAt;
+            $locked->failure_reason = null;
+            $locked->transitionTo($expiresAt->isFuture() ? PaymentStatus::Pending : PaymentStatus::Expired);
             $locked->save();
-
             $this->auditLog->record(
-                actorId: $actorId,
-                actorRole: $actorRole,
-                action: 'payment.charge_created',
-                objectType: 'payment',
-                objectId: (string) $locked->id,
-                before: $before,
-                after: [
-                    'status' => $locked->status->value,
-                    'provider' => $locked->provider,
-                    'provider_ref' => $locked->provider_ref,
-                    'amount' => $locked->amount,
-                ],
-                reason: null,
-                ipAddress: $ipAddress,
-                reference: $order->order_number,
+                actorId: $actorId, actorRole: $actorRole, action: 'payment.charge_created',
+                objectType: 'payment', objectId: (string) $locked->id,
+                before: ['status' => PaymentStatus::Initiated->value],
+                after: ['status' => $locked->status->value, 'provider' => $locked->provider, 'provider_ref' => $locked->provider_ref, 'amount' => $locked->amount],
+                reason: null, ipAddress: $ipAddress, reference: $snapshot->number,
             );
 
             return $locked;
         });
-
-        return $updatedPayment;
     }
 }

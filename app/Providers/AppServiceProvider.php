@@ -97,6 +97,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(StockReservations::class, StockReservationService::class);
         $this->app->singleton(PaymentGatewayPort::class, MockPaymentGateway::class);
+        $this->app->bind(\App\Modules\Order\Contracts\PaymentOrderLookup::class, \App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup::class);
     }
 
     /**
