@@ -90,7 +90,7 @@ final class PackAndCreateShipment
                 etdDays: $etdDays,
             ),
             recipient: [
-                'name' => $order->customer_name,
+                'name' => $address['recipient_name'] ?? $order->customer_name,
                 'phone' => $recipientPhone,
                 'address' => $addressLine,
                 'area_code' => $areaCode,

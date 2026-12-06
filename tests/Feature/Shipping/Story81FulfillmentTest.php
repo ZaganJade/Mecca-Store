@@ -8,6 +8,9 @@ use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Payment\Domain\Payment;
 use App\Modules\Payment\Domain\PaymentStatus;
+use App\Modules\Shipping\Contracts\ShipmentRequest;
+use App\Modules\Shipping\Contracts\ShipmentResult;
+use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
 use App\Modules\Shipping\Domain\Shipment;
 use App\Modules\Shipping\Domain\ShipmentStatus;
@@ -62,6 +65,37 @@ it('AC-8.1 renders admin fulfillment page with Inertia and blocks non-staff user
             ->where('orders.0.order_number', $order->order_number)
             ->where('orders.0.status', OrderStatus::Confirmed->value)
             ->where('summary.confirmed', 1));
+});
+
+it('uses the shipping address recipient name when creating a shipment label', function () {
+    Event::fake([ShipmentCreated::class]);
+    $admin = makeOpsAdmin();
+    $address = fulfillmentTestAddress();
+    $address['recipient_name'] = 'Nama penerima alamat';
+    $order = Order::factory()->create([
+        'customer_name' => 'Nama akun pelanggan',
+        'payment_method' => PaymentMethod::Cod,
+        'status' => OrderStatus::Processing,
+        'shipping_address' => $address,
+    ]);
+
+    $shippingPort = Mockery::mock(ShippingPort::class);
+    $capturedRequest = null;
+    $shippingPort->shouldReceive('createShipment')
+        ->once()
+        ->andReturnUsing(function (ShipmentRequest $request) use ($order, &$capturedRequest): ShipmentResult {
+            $capturedRequest = $request;
+
+            return new ShipmentResult('MOCK-'.$order->order_number, '/label');
+        });
+    app()->instance(ShippingPort::class, $shippingPort);
+
+    $this->actingAs($admin)
+        ->post(route('admin.fulfillment.pack', $order), ['courier' => 'jne', 'service' => 'REG'])
+        ->assertRedirect();
+
+    expect($capturedRequest?->recipient['name'] ?? null)->toBe($address['recipient_name']);
+    expect($order->refresh()->status)->toBe(OrderStatus::Packed);
 });
 
 it('AC-8.1 & AC-8.2 processes COD order without paid payment, records packing/label/handover, and commits COD stock on ShipmentCreated', function () {
