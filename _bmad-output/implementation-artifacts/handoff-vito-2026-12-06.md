@@ -14,7 +14,7 @@
 
 | Story | PIC asal → pelaksana | Progress aktual | PR / bukti |
 |---|---|---|---|
-| 13.3 | Alan → Vito | Belum dimulai | — |
+| 13.3 | Alan → Vito | Session → OpenOrder → snapshot + rekap Analytics; integrasi HTTP 5.4 belum ada | 9 Feature test / 30 assertion PASS |
 | 16.1 | Vito | Belum dimulai | — |
 | 5.2 | Alan → Vito | ShippingPort + quote dari Settings; pembulatan integer dan mock AWB deterministik; integrasi halaman 5.1/submit 5.4 menyusul | 7 Feature test / 48 assertion PASS; PHPStan hanya 11 error baseline Order/Payment |
 | 5.1 | Faza → Vito | Alamat baru/tersimpan scoped → kurir mock → ringkasan server; belum membuat order | 5 Feature test PASS; browser 360px tanpa overflow/error; build/tsc PASS |

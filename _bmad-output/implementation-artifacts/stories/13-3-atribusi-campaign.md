@@ -1,12 +1,12 @@
 ---
 id: "13-3"
 title: "Atribusi Campaign"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 2 SP
 sprint: "10"
-assignee: "Alan — Tech Lead & Platform"
+assignee: "Vito — Catalog & Inventory"
 depends_on: ["5.4"]
 inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
@@ -19,11 +19,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 2 SP |
-| PIC | Alan — Tech Lead & Platform |
+| PIC | Vito — mengambil alih dari Alan (2026-12-06) |
 | Desainer Figma (reviewer UI) | Alan (FR-038) |
 | Bergantung pada | 5.4 |
 
@@ -41,12 +41,16 @@ So that efektivitas promosi terukur.
 
 ## Tasks
 
-- [ ] Middleware simpan UTM tersanitasi (SEC-05) ke session
+- [x] Middleware simpan UTM tersanitasi (SEC-05) ke session
 - [ ] Tulis ke order saat checkout; tanpa parameter → Direct/Unknown
-- [ ] Rekap per order untuk dibaca Analytics
+- [x] Rekap per order untuk dibaca Analytics
 - [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- PIC baseline Alan; diambil alih Vito atas permintaan 2026-12-06.
+  Snapshot dipasang pada `Order/Actions/OpenOrder` via kontrak Promotion.
+  Integrasi HTTP checkout 5.4 masih harus diuji sebelum status `review`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/13-1-promo-and-attribution.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

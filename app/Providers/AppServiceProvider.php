@@ -63,6 +63,8 @@ use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
+use App\Modules\Promotion\Contracts\OrderAttribution;
+use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Infrastructure\MockShipping;
@@ -111,6 +113,7 @@ class AppServiceProvider extends ServiceProvider
 
             return $this->app->make(MockShipping::class);
         });
+        $this->app->bind(OrderAttribution::class, SessionOrderAttribution::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
