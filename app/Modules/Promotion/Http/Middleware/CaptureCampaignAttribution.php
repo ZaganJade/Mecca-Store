@@ -18,7 +18,11 @@ final class CaptureCampaignAttribution
             $data = [];
 
             foreach (['source' => 'utm_source', 'medium' => 'utm_medium', 'campaign' => 'utm_campaign', 'referral' => 'referral'] as $key => $parameter) {
-                $data[$key] = CampaignAttribution::clean($request->query($parameter));
+                $raw = $request->query($parameter);
+                $data[$key] = CampaignAttribution::clean($raw);
+                if ($raw !== null && $data[$key] === null) {
+                    return $next($request);
+                }
             }
 
             // Navigasi tanpa parameter tidak menghapus atribusi sesi. Parameter tidak
