@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('mode', 20);
             $table->string('post_ref')->nullable();
             $table->uuid('idempotency_key')->unique();
-            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

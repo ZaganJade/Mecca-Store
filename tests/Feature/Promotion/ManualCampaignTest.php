@@ -86,3 +86,32 @@ it('deduplicates retried publication requests', function () {
     $this->post(route('admin.campaigns.store'), $data)->assertRedirect();
     expect(Campaign::query()->count())->toBe(1);
 });
+
+it('keeps the campaign when its creator is deleted', function () {
+    $admin = User::factory()->admin()->create();
+    $campaign = app(CreateManualCampaign::class)->handle($admin, manualCampaignData());
+
+    $admin->delete();
+
+    expect($campaign->fresh()->created_by)->toBeNull();
+});
+
+it('returns the campaign saved by a competing request with the same key', function () {
+    $admin = User::factory()->admin()->create();
+    $data = manualCampaignData();
+    $published = null;
+    $publisher = Mockery::mock(SocialPublisherPort::class);
+    $publisher->shouldReceive('publish')->once()->andReturnUsing(function () use ($admin, $data, &$published) {
+        $published = Campaign::factory()->create([
+            ...$data, 'created_by' => $admin->id,
+        ]);
+
+        return new \App\Modules\Promotion\Contracts\SocialPublicationResult(postRef: null, mode: 'manual');
+    });
+    app()->instance(SocialPublisherPort::class, $publisher);
+
+    $returned = app(CreateManualCampaign::class)->handle($admin, $data);
+
+    expect($returned->id)->toBe($published->id);
+    $this->assertDatabaseCount('campaigns', 1);
+});

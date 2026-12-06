@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $caption
  * @property string $mode
  * @property string|null $post_ref
- * @property int $created_by
+ * @property int|null $created_by
  */
 #[Fillable(['code', 'name', 'source', 'medium', 'destination_path', 'caption', 'mode', 'post_ref', 'idempotency_key', 'created_by'])]
 class Campaign extends Model

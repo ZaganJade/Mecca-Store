@@ -49,15 +49,25 @@ final class CreateManualCampaign
             mediaPaths: [], campaignUrl: $campaign->link(), idempotencyKey: $data['idempotency_key'],
         ));
 
-        return DB::transaction(function () use ($campaign, $result, $actor): Campaign {
-            $campaign->forceFill(['mode' => $result->mode, 'post_ref' => $result->postRef])->save();
-            $this->audit->record(
-                actorId: $actor->id, actorRole: $actor->role->value,
-                action: 'campaign.manual_link_created', objectType: 'campaign', objectId: (string) $campaign->id,
-                after: ['code' => $campaign->code, 'source' => $campaign->source, 'mode' => $campaign->mode],
-            );
+        try {
+            return DB::transaction(function () use ($campaign, $result, $actor): Campaign {
+                $campaign->forceFill(['mode' => $result->mode, 'post_ref' => $result->postRef])->save();
+                $this->audit->record(
+                    actorId: $actor->id, actorRole: $actor->role->value,
+                    action: 'campaign.manual_link_created', objectType: 'campaign', objectId: (string) $campaign->id,
+                    after: ['code' => $campaign->code, 'source' => $campaign->source, 'mode' => $campaign->mode],
+                );
 
-            return $campaign;
-        });
+                return $campaign;
+            });
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+            $existing = Campaign::query()->where('idempotency_key', $data['idempotency_key'])->first();
+            if ($existing === null) {
+                throw $exception;
+            }
+            abort_unless($existing->created_by === $actor->id, 409);
+
+            return $existing;
+        }
     }
 }
