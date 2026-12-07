@@ -1,7 +1,7 @@
 ---
 id: "13-3"
 title: "Atribusi Campaign"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 2 SP |
@@ -42,15 +42,17 @@ So that efektivitas promosi terukur.
 ## Tasks
 
 - [x] Middleware simpan UTM tersanitasi (SEC-05) ke session
-- [ ] Tulis ke order saat checkout; tanpa parameter → Direct/Unknown
+- [x] Tulis ke order saat checkout; tanpa parameter → Direct/Unknown
 - [x] Rekap per order untuk dibaca Analytics
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
 - PIC baseline Alan; diambil alih Vito atas permintaan 2026-12-06.
   Snapshot dipasang pada `Order/Actions/OpenOrder` via kontrak Promotion.
-  Integrasi HTTP checkout 5.4 masih harus diuji sebelum status `review`.
+  Integrasi HTTP checkout 5.4 telah diuji: campaign → sesi → konfirmasi →
+  snapshot order/rekap atribusi; 12 regression test placement termasuk rollback.
+  Full quality gate dan review manusia belum diklaim selesai.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/13-1-promo-and-attribution.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

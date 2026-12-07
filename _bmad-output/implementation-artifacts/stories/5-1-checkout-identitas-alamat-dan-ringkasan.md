@@ -1,12 +1,12 @@
 ---
 id: "5-1"
 title: "Checkout: Identitas, Alamat, dan Ringkasan"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
 sprint: "8"
-assignee: "Faza — Cart, Checkout & Promo"
+assignee: "Vito — Catalog & Inventory"
 depends_on: ["3.2", "1.3"]
 inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
@@ -19,11 +19,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 3 SP |
-| PIC | Faza — Cart, Checkout & Promo |
+| PIC | Vito — mengambil alih dari Faza (2026-12-06) |
 | Desainer Figma (reviewer UI) | Sukma (FR-010), Faza (FR-002) |
 | Bergantung pada | 3.2, 1.3 |
 
@@ -41,12 +41,21 @@ So that saya yakin order sudah benar.
 
 ## Tasks
 
-- [ ] Halaman checkout multi-langkah mobile
-- [ ] Pilih alamat tersimpan atau isi baru
-- [ ] Ringkasan dari server; tombol konfirmasi tunggal
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Halaman checkout multi-langkah mobile
+- [x] Pilih alamat tersimpan atau isi baru
+- [x] Ringkasan dari server; tombol konfirmasi tunggal
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- PIC baseline Faza; diambil alih Vito sesuai handoff 2026-12-06.
+  Preview alamat → pengiriman/pembayaran → ringkasan berjalan melalui HTTP
+  dan browser 360px (tanpa overflow, error konsol, atau request gagal).
+  Belum membentuk order sampai Story 5.4; tombol konfirmasi masih disabled.
+  Kontrak Catalog/Customer menjaga scope alamat/berat/SKU; PriceQuote memakai
+  harga retail/agen yang sudah tersedia dan menyembunyikan HPP dari props.
+- 5 test checkout + 7 test Shipping: 12 PASS / 118 assertion. Build/tsc PASS.
+  PHPStan tetap 11 error baseline di Order/Payment; belum seluruh DoD.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/5-1-checkout-shipping-cod.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

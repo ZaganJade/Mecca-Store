@@ -46,6 +46,12 @@ Progress, bukti uji, PR, dan sisa integrasi dicatat di
 `review` bukan `done`: merge/review manusia dan dependency yang belum terpenuhi
 tidak boleh dicentang otomatis.
 
+**Pembaruan setelah pemeriksaan ulang 2026-12-06:** #43/#46/#47 sudah merged.
+Sukma/tim meneruskan 8.1 (#48 merged) dan 8.2 (#49 terbuka). Pengambilalihan
+8.1/8.2 di atas adalah izin cadangan, **bukan klaim implementasi Vito**;
+Vito memakai hasil tim dan menguji integrasinya, tidak membuat versi tandingan.
+Pada 2026-12-07, #49 juga sudah merged (`main` `9fc92c2`).
+
 | Sprint | Alan | Vito | Faza | Sukma | Fernandito |
 |---|---|---|---|---|---|
 | 7 | 0.1 → 18.1 → 18.2 | 2.1 → 2.2 | 2.3 → 3.1 → 3.2 | 1.1 → 1.2 | 1.3 → 2.4 |

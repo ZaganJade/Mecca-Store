@@ -3,15 +3,19 @@
 namespace App\Modules\Checkout\Infrastructure;
 
 use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Catalog\Domain\Product;
+use App\Modules\Catalog\Contracts\CodProducts;
 use App\Modules\Checkout\Contracts\CodEligibilityCheck;
 use App\Modules\Checkout\Domain\CodEligibility;
 use App\Modules\Checkout\Domain\CodRejectionReason;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Order\Contracts\CodDeliveryHistory;
 
 final class SettingsCodEligibility implements CodEligibilityCheck
 {
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly CodProducts $products,
+        private readonly CodDeliveryHistory $history,
+    ) {}
 
     public function evaluate(array $context): CodEligibility
     {
@@ -49,10 +53,7 @@ final class SettingsCodEligibility implements CodEligibilityCheck
             return true;
         }
 
-        return ! Product::query()
-            ->whereIn('id', $productIds)
-            ->where('cod_eligible', false)
-            ->exists();
+        return $this->products->allEligible($productIds);
     }
 
     private function exceedsFailedDeliveries(?int $customerId): bool
@@ -68,11 +69,7 @@ final class SettingsCodEligibility implements CodEligibilityCheck
             return false;
         }
 
-        $failed = DB::table('orders')
-            ->where('customer_id', $customerId)
-            ->whereIn('status', ['delivery_failed', 'returned_to_sender'])
-            ->where('placed_at', '>=', now()->subDays($windowDays))
-            ->count();
+        $failed = $this->history->failedCount($customerId, now()->subDays($windowDays));
 
         return $failed >= $maxFailed;
     }

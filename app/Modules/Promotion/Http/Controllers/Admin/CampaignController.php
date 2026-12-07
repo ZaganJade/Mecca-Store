@@ -28,7 +28,16 @@ class CampaignController extends Controller
 
     public function store(Request $request, CreateManualCampaign $create): RedirectResponse
     {
-        $create->handle($request->user(), $request->only(['name', 'source', 'medium', 'destination_path', 'caption', 'idempotency_key']));
+        /** @var array{name: string, source: string, medium: string, destination_path: string, caption?: string|null, idempotency_key: string} $data */
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'source' => ['required', 'regex:/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}\z/'],
+            'medium' => ['required', 'regex:/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}\z/'],
+            'destination_path' => ['required', 'regex:/\A\/[a-zA-Z0-9\/_-]*\z/', 'max:255'],
+            'caption' => ['nullable', 'string', 'max:2000'],
+            'idempotency_key' => ['required', 'uuid'],
+        ]);
+        $create->handle($request->user(), $data);
 
         return to_route('admin.campaigns.index')->with('status', 'Tautan campaign manual siap digunakan.');
     }

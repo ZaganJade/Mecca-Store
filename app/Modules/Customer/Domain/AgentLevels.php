@@ -2,6 +2,8 @@
 
 namespace App\Modules\Customer\Domain;
 
+use Illuminate\Support\Facades\DB;
+
 /**
  * Level agen dari tabel `agent_levels` (seed dari fixture PRD §12A: Silver, Gold).
  * Sumber tunggal agar perubahan owner di price list langsung berlaku untuk harga agen.
@@ -21,6 +23,11 @@ final class AgentLevels
      */
     public function find(string $code): ?array
     {
-        return AgentLevel::query()->where('code', $code)->first()?->toRule();
+        $query = AgentLevel::query()->where('code', $code);
+        if (DB::transactionLevel() > 0) {
+            $query->lockForUpdate();
+        }
+
+        return $query->first()?->toRule();
     }
 }

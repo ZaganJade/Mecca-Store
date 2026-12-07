@@ -1,7 +1,7 @@
 ---
 id: "8-1"
 title: "Fulfillment Berurutan"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-08 — Fulfillment and Tracking |
 | Sprint | 9 |
 | Estimasi | 3 SP |
@@ -41,10 +41,10 @@ So that pengiriman terkendali.
 
 ## Tasks
 
-- [ ] Aksi processing → packed → shipped; COD boleh tanpa paid
-- [ ] `ShippingPort::createShipment` + label; event `ShipmentCreated` (commit stok COD)
-- [ ] Order fulfilled tidak bisa cancel biasa
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Aksi processing → packed → shipped; COD boleh tanpa paid
+- [x] `ShippingPort::createShipment` + label; event `ShipmentCreated` (commit stok COD)
+- [x] Order fulfilled tidak bisa cancel biasa
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

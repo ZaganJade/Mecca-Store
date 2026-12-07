@@ -62,3 +62,57 @@ export type CodEligibility = {
     reasons: CodRejectionReason[];
     max_order_value: number | null;
 };
+
+export type ShippingRate = {
+    courier: string;
+    service: string;
+    cost: number;
+    etd_days: string;
+    /** Dihitung server per tarif; React hanya menampilkannya (AD-10). */
+    cod_eligible: boolean;
+};
+
+export type CheckoutAddress = {
+    recipient_name: string;
+    phone: string;
+    address_line: string;
+    city: string;
+    province: string;
+    postal_code: string;
+    area_code?: string;
+};
+
+export type CheckoutPageProps = {
+    step: 'address' | 'shipping' | 'review';
+    addresses: (CheckoutAddress & { id: number; label: string })[];
+    draft: {
+        customer_name: string;
+        customer_email: string;
+        address: CheckoutAddress;
+    } | null;
+    selection: {
+        courier: string;
+        service: string;
+        payment_method: 'online' | 'cod';
+    } | null;
+    preview: {
+        lines: {
+            sku_id: number;
+            sku: string;
+            product_name: string;
+            variant_label: string | null;
+            quantity: number;
+            unit_price: number;
+            line_total: number;
+        }[];
+        subtotal: number;
+        discount_total: number;
+        shipping_fee: number;
+        total: number;
+        rates: ShippingRate[];
+        cod_eligible: boolean;
+    };
+    identity: { name: string | null; email: string | null };
+    can_place_order: boolean;
+    checkout_token: string | null;
+};

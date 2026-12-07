@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-25-2026 00:00
-last_updated: 12-06-2026
+last_updated: 12-07-2026
 project: Mecca Store Marketplace
 project_key: NOKEY
 tracking_system: file-system
@@ -65,11 +65,11 @@ development_status:
   4-2-reservasi-stok-dengan-expiry: done
   epic-4-retrospective: optional
 
-  epic-5: backlog
-  5-1-checkout-identitas-alamat-dan-ringkasan: ready-for-dev
-  5-2-ongkir-via-shippingport-mock: ready-for-dev
+  epic-5: in-progress
+  5-1-checkout-identitas-alamat-dan-ringkasan: review
+  5-2-ongkir-via-shippingport-mock: review
   5-3-kelayakan-cod: review
-  5-4-pembentukan-order-atomic: ready-for-dev
+  5-4-pembentukan-order-atomic: review
   epic-5-retrospective: optional
 
   epic-6: backlog
@@ -87,8 +87,8 @@ development_status:
   7-4-notifikasi-email-order: review
   epic-7-retrospective: optional
 
-  epic-8: backlog
-  8-1-fulfillment-berurutan: ready-for-dev
+  epic-8: in-progress
+  8-1-fulfillment-berurutan: review
   8-2-tracking-dan-timeline-pengiriman: ready-for-dev
   epic-8-retrospective: optional
 
@@ -122,7 +122,7 @@ development_status:
   epic-13: in-progress
   13-1-kelola-voucher: ready-for-dev
   13-2-validasi-voucher-di-checkout: ready-for-dev
-  13-3-atribusi-campaign: in-progress
+  13-3-atribusi-campaign: review
   epic-13-retrospective: optional
 
   epic-14: backlog
@@ -140,7 +140,7 @@ development_status:
   epic-15-retrospective: optional
 
   epic-16: in-progress
-  16-1-campaign-link-manual-dan-socialpublisherport: in-progress
+  16-1-campaign-link-manual-dan-socialpublisherport: review
   16-2-publikasi-asinkron-dan-riwayat: ready-for-dev
   epic-16-retrospective: optional
 

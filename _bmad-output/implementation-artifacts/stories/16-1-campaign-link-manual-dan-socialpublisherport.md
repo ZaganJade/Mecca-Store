@@ -1,7 +1,7 @@
 ---
 id: "16-1"
 title: "Campaign Link Manual dan SocialPublisherPort"
-status: in-progress
+status: review
 readiness: ready
 priority: Could
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-16 — Social API Integration |
 | Sprint | Stabilisasi |
 | Estimasi | 3 SP |
@@ -50,8 +50,8 @@ So that promosi tetap jalan tanpa izin API.
 
 - Implementasi manual diuji melalui port mock, HTTP, dan browser 390px
   (buat tautan → hasil tampil; tombol API disabled; tanpa overflow/error konsol).
-  Dependency 13.3 tetap in-progress sampai wiring HTTP checkout tersedia.
-  Seluruh DoD/review belum diklaim selesai.
+  Dependency 13.3 merged through #44/#50; PR 16.1 is now under review.
+  DoD remains open until code-owner approval and merge verification complete.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/16-1-social-api-integration.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

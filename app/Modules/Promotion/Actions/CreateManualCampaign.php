@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Promotion\Contracts\SocialPublicationRequest;
 use App\Modules\Promotion\Contracts\SocialPublisherPort;
 use App\Modules\Promotion\Domain\Campaign;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -60,7 +61,7 @@ final class CreateManualCampaign
 
                 return $campaign;
             });
-        } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+        } catch (UniqueConstraintViolationException $exception) {
             $existing = Campaign::query()->where('idempotency_key', $data['idempotency_key'])->first();
             if ($existing === null) {
                 throw $exception;

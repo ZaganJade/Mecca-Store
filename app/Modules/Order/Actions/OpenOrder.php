@@ -39,6 +39,8 @@ final class OpenOrder
      *     total: int,
      *     expires_at?: \DateTimeInterface|null,
      *     voucher_codes?: list<string>, // applied codes from server-side promotion evaluation
+     *     agent_snapshot?: array<string, mixed>,
+     *     shipping_snapshot?: array<string, mixed>,
      * }  $data
      * @param  list<array{
      *     product_variant_id?: int|null,
@@ -76,6 +78,8 @@ final class OpenOrder
                 'placed_at' => $placedAt,
                 ...$attribution->toArray(),
                 'voucher_codes' => $voucherCodes,
+                'agent_snapshot' => $data['agent_snapshot'] ?? null,
+                'shipping_snapshot' => $data['shipping_snapshot'] ?? null,
             ]);
 
             $order->items()->createMany($items);

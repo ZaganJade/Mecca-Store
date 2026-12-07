@@ -33,6 +33,7 @@ final class TemplatedEmail extends Mailable
             'order.placed' => 'mail.order.placed',
             'order.paid' => 'mail.order.paid',
             'order.cancelled' => 'mail.order.cancelled',
+            'shipment.status_changed' => 'mail.shipping.status-changed',
             default => throw new InvalidArgumentException("Template email tidak dikenal: {$this->template}"),
         };
 

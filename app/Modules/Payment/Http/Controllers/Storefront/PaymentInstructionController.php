@@ -3,10 +3,11 @@
 namespace App\Modules\Payment\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Domain\Order;
 use App\Modules\Payment\Actions\CreatePaymentCharge;
 use App\Modules\Payment\Domain\Payment;
+use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,7 +96,11 @@ final class PaymentInstructionController extends Controller
         $authorizedUntil = (int) $request->query('expires');
         $expires = $order->expires_at?->getTimestamp() ?? now()->addHour()->getTimestamp();
 
-        return url()->temporarySignedRoute($route, \Carbon\CarbonImmutable::createFromTimestamp(min($authorizedUntil, $expires)), $order);
+        return url()->temporarySignedRoute(
+            $route,
+            CarbonImmutable::createFromTimestamp(min($authorizedUntil, $expires)),
+            ['order' => $order],
+        );
     }
 
     private function authorizeOrderAccess(Request $request, Order $order): void

@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Promotion\Actions\CreateManualCampaign;
 use App\Modules\Promotion\Contracts\SocialPublicationRequest;
+use App\Modules\Promotion\Contracts\SocialPublicationResult;
 use App\Modules\Promotion\Contracts\SocialPublisherPort;
 use App\Modules\Promotion\Domain\Campaign;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -106,7 +107,7 @@ it('returns the campaign saved by a competing request with the same key', functi
             ...$data, 'created_by' => $admin->id,
         ]);
 
-        return new \App\Modules\Promotion\Contracts\SocialPublicationResult(postRef: null, mode: 'manual');
+        return new SocialPublicationResult(postRef: null, mode: 'manual');
     });
     app()->instance(SocialPublisherPort::class, $publisher);
 
