@@ -51,7 +51,7 @@ So that barang bermasalah dapat diselesaikan.
 - PIC baseline Alan; Vito mengerjakan dependency ini untuk menuntaskan 12.3/12.5.
   Order/delivery dibaca melalui Contracts pemilik, kuantitas kumulatif dikunci
   pada order dan tidak boleh melebihi eligible. File gagal dibersihkan.
-- 10 Feature test / 119 assertion PASS, termasuk perjalanan HTTP checkout COD
+- 10 Feature test / 121 assertion PASS, termasuk perjalanan HTTP checkout COD
   → process → pack → handover → delivered → pengajuan retur. Listener tidak
   dipanggil manual; afterCommit dijalankan pada database test in-memory.
 - Bukti JPEG/PNG/WebP di-reencode tanpa EXIF, nama acak, disk private, URL
@@ -63,8 +63,12 @@ So that barang bermasalah dapat diselesaikan.
 - Job penutupan window ada pada Order sebagai pemilik status; tidak menyelesaikan
   order yang masih memiliki retur non-final. Validasi pengajuan tetap menolak
   window lewat walaupun job belum dijalankan.
-- Review/status 12.2, inspeksi 12.3, replacement 12.5 dan UI verification akhir
-  masih menyusul; status ini belum `done`.
+- Review/status 12.2, inspeksi 12.3 dan replacement 12.5 masih menyusul;
+  status ini belum `done`.
+- Browser 360px: pilih item → unggah foto → kirim → status Diajukan, foto
+  signed/privat benar-benar dimuat. Tanpa overflow/error konsol/request.
+  Full suite: 486 test / 485 PASS / satu error workflow AC-S.3 dari #36;
+  tidak ada assertion failure. PHPStan 0 error, tsc/build PASS.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

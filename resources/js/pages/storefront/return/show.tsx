@@ -22,7 +22,7 @@ export default function ShowReturn({
                 <Link href="/returns" className="text-sm underline">
                     Semua retur saya
                 </Link>
-                <h1 className="text-xl font-semibold break-words">
+                <h1 className="text-lg font-semibold break-words">
                     {item.return_number}
                 </h1>
                 <p
@@ -101,7 +101,7 @@ export default function ShowReturn({
                                 key={index}
                                 className="border-l-2 border-primary pl-3 text-sm"
                             >
-                                <p>{entry.status.replaceAll('_', ' ')}</p>
+                                <p>{entry.status_label}</p>
                                 <p className="text-xs text-muted-foreground">
                                     {date(entry.occurred_at)} WIB
                                 </p>

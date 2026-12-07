@@ -50,6 +50,7 @@ it('AC-12.1 and AC-12.2 submit a real return with private re-encoded evidence au
     $this->assertDatabaseCount('return_inspections', 0);
     $this->get(route('returns.show', $case))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('storefront/return/show')->where('return_case.status', 'submitted')
+        ->where('return_case.history.0.status_label', 'Diajukan')
         ->has('return_case.evidence', 1)->missing('return_case.evidence.0.path'));
 });
 

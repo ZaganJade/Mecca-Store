@@ -5,6 +5,7 @@ namespace App\Modules\Return\Http\Resources;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Domain\ReturnEvidence;
 use App\Modules\Return\Domain\ReturnItem;
+use App\Modules\Return\Domain\ReturnStatus;
 use App\Modules\Return\Domain\ReturnStatusHistory;
 use App\Modules\Return\Infrastructure\EvidenceLinks;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ReturnCaseResource extends JsonResource
             ])->values()->all(),
             'history' => $this->history->map(fn (ReturnStatusHistory $history): array => [
                 'transition' => $history->transition, 'status' => $history->to_status, 'reason' => $history->reason,
+                'status_label' => ReturnStatus::from($history->to_status)->label(),
                 'occurred_at' => $history->getAttribute('created_at')->toIso8601String(),
             ])->values()->all(),
         ];

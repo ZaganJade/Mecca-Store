@@ -34,6 +34,7 @@ export type ReturnCase = {
     history: {
         transition: string;
         status: string;
+        status_label: string;
         reason: string | null;
         occurred_at: string;
     }[];
