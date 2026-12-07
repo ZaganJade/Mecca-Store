@@ -5,6 +5,7 @@ namespace App\Modules\Pricing\Actions;
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Catalog\Domain\ProductVariant;
+use App\Modules\Pricing\Domain\Exceptions\PriceApprovalViolation;
 use App\Modules\Pricing\Domain\PriceApproval;
 use App\Modules\Pricing\Domain\PriceApprovalStatus;
 use App\Modules\Pricing\Domain\PriceChannel;
@@ -49,41 +50,7 @@ final class PublishSkuPrice
             throw new InvalidArgumentException('Level agen wajib dipilih untuk price list agen.');
         }
 
-        $simulation = $this->simulate->handle(
-            variantId: $variant->id,
-            channel: $channel,
-            price: $price,
-            at: $effectiveFrom->isFuture() ? now() : $effectiveFrom,
-        );
-
-        $hasValidApproval = $approval !== null
-            && $approval->status === PriceApprovalStatus::Approved
-            && $approval->product_variant_id === $variant->id
-            && $approval->channel === $channel
-            && $approval->agent_level_code === $normalizedLevel
-            && $approval->proposed_price === $price;
-
-        if ($simulation->belowFloor && ! $hasValidApproval) {
-            $currentPrice = $this->currentEffectivePrice($variant, $channel, $normalizedLevel);
-            $reason = $notes !== null && trim($notes) !== ''
-                ? trim($notes)
-                : sprintf('Usulan harga %s di bawah floor margin', $channel->label());
-
-            $pending = $this->requestApproval->handle(
-                variant: $variant,
-                channel: $channel,
-                proposedPrice: $price,
-                actor: $actor,
-                reason: $reason,
-                agentLevelCode: $normalizedLevel,
-                effectiveFrom: $effectiveFrom,
-                currentPrice: $currentPrice,
-            );
-
-            return new PublishPriceResult(published: null, pendingApproval: $pending);
-        }
-
-        $published = DB::transaction(function () use (
+        return DB::transaction(function () use (
             $variant,
             $channel,
             $normalizedLevel,
@@ -92,9 +59,47 @@ final class PublishSkuPrice
             $actor,
             $notes,
             $approval,
-            $simulation,
-        ): SkuPriceList {
+        ): PublishPriceResult {
             ProductVariant::query()->whereKey($variant->id)->lockForUpdate()->first();
+
+            $simulation = $this->simulate->handle(
+                variantId: $variant->id,
+                channel: $channel,
+                price: $price,
+                at: $effectiveFrom->isFuture() ? now() : $effectiveFrom,
+            );
+
+            if ($simulation->hpp === null || $simulation->hppVersionId === null) {
+                throw PriceApprovalViolation::missingHpp();
+            }
+
+            $hasValidApproval = $approval !== null
+                && $approval->status === PriceApprovalStatus::Approved
+                && $approval->product_variant_id === $variant->id
+                && $approval->channel === $channel
+                && $approval->agent_level_code === $normalizedLevel
+                && $approval->proposed_price === $price;
+
+            if ($simulation->belowFloor && ! $hasValidApproval) {
+                $currentPrice = $this->currentEffectivePrice($variant, $channel, $normalizedLevel);
+                $reason = $notes !== null && trim($notes) !== ''
+                    ? trim($notes)
+                    : sprintf('Usulan harga %s di bawah floor margin', $channel->label());
+
+                $pending = $this->requestApproval->handle(
+                    variant: $variant,
+                    channel: $channel,
+                    proposedPrice: $price,
+                    actor: $actor,
+                    reason: $reason,
+                    agentLevelCode: $normalizedLevel,
+                    effectiveFrom: $effectiveFrom,
+                    currentPrice: $currentPrice,
+                    simulation: $simulation,
+                );
+
+                return new PublishPriceResult(published: null, pendingApproval: $pending);
+            }
 
             $previous = SkuPriceList::query()
                 ->where('product_variant_id', $variant->id)
@@ -148,10 +153,8 @@ final class PublishSkuPrice
                 reference: $variant->sku,
             );
 
-            return $entry;
+            return new PublishPriceResult(published: $entry, pendingApproval: null);
         });
-
-        return new PublishPriceResult(published: $published, pendingApproval: null);
     }
 
     private function currentEffectivePrice(ProductVariant $variant, PriceChannel $channel, ?string $agentLevelCode): int

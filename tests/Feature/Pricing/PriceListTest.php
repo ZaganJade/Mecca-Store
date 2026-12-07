@@ -5,7 +5,10 @@ use App\Modules\Administration\Domain\ActivityLog;
 use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Customer\Domain\AgentProfile;
 use App\Modules\Pricing\Actions\PublishHppVersion;
+use App\Modules\Pricing\Actions\PublishSkuPrice;
+use App\Modules\Pricing\Actions\RequestPriceBelowFloorApproval;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
+use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\PriceQuote;
 use App\Modules\Pricing\Domain\HppComponentType;
 use App\Modules\Pricing\Domain\PriceApproval;
@@ -15,6 +18,8 @@ use App\Modules\Pricing\Domain\SkuPriceList;
 use Carbon\CarbonImmutable;
 use Database\Seeders\AgentLevelSeeder;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 10.3 — Harga Retail dan Price List Agen (AC-10.4, FR-029, AD-14, BRULE-11/13/26)
@@ -217,4 +222,94 @@ it('AC-10.4 membatasi pengelolaan price list hanya untuk owner', function () {
         'price' => 250_000,
         'effective_from' => now()->setTimezone('Asia/Jakarta')->format('Y-m-d'),
     ])->assertForbidden();
+});
+
+it('rejects publishing a price when the SKU has no effective HPP', function () {
+    $variantWithoutHpp = ProductVariant::factory()->create(['sku' => 'PL-NO-HPP']);
+
+    $this->actingAs($this->owner)
+        ->post(route('admin.pricing.prices.store', $variantWithoutHpp), [
+            'channel' => PriceChannel::Retail->value,
+            'price' => 250_000,
+            'effective_from' => now()->setTimezone('Asia/Jakarta')->format('Y-m-d'),
+        ])
+        ->assertSessionHasErrors('price');
+
+    expect(SkuPriceList::query()->where('product_variant_id', $variantWithoutHpp->id)->exists())->toBeFalse();
+});
+
+it('loads HPP only after the SKU row is locked for price publication', function () {
+    $skuRowRead = false;
+    $initialTransactionLevel = DB::transactionLevel();
+    DB::listen(function (QueryExecuted $query) use (&$skuRowRead): void {
+        $sql = strtolower(ltrim($query->sql));
+
+        if (str_starts_with($sql, 'select') && str_contains($sql, 'product_variants')) {
+            $skuRowRead = true;
+        }
+    });
+
+    $hppVersionId = $this->hppVersion->id;
+    $hppLookup = Mockery::mock(HppLookup::class);
+    $hppLookup->shouldReceive('effectiveAt')
+        ->once()
+        ->andReturnUsing(function (array $skuIds, $at) use (&$skuRowRead, $hppVersionId, $initialTransactionLevel): array {
+            expect(DB::transactionLevel())->toBeGreaterThan($initialTransactionLevel)
+                ->and($skuRowRead)->toBeTrue();
+
+            return [$skuIds[0] => [
+                'hpp' => 100_000,
+                'is_complete' => true,
+                'hpp_version_id' => $hppVersionId,
+            ]];
+        });
+    $this->app->instance(HppLookup::class, $hppLookup);
+
+    $result = app(PublishSkuPrice::class)->handle(
+        variant: $this->variant,
+        channel: PriceChannel::Retail,
+        price: 250_000,
+        effectiveFrom: CarbonImmutable::now()->subDay(),
+        actor: $this->owner,
+    );
+
+    expect($result->published?->hpp_version_id)->toBe($hppVersionId);
+});
+
+it('locks the SKU before calculating HPP for a standalone floor approval request', function () {
+    $skuRowRead = false;
+    $initialTransactionLevel = DB::transactionLevel();
+    DB::listen(function (QueryExecuted $query) use (&$skuRowRead): void {
+        $sql = strtolower(ltrim($query->sql));
+
+        if (str_starts_with($sql, 'select') && str_contains($sql, 'product_variants')) {
+            $skuRowRead = true;
+        }
+    });
+
+    $hppVersionId = $this->hppVersion->id;
+    $hppLookup = Mockery::mock(HppLookup::class);
+    $hppLookup->shouldReceive('effectiveAt')
+        ->once()
+        ->andReturnUsing(function (array $skuIds, $at) use (&$skuRowRead, $hppVersionId, $initialTransactionLevel): array {
+            expect(DB::transactionLevel())->toBeGreaterThan($initialTransactionLevel)
+                ->and($skuRowRead)->toBeTrue();
+
+            return [$skuIds[0] => [
+                'hpp' => 100_000,
+                'is_complete' => true,
+                'hpp_version_id' => $hppVersionId,
+            ]];
+        });
+    $this->app->instance(HppLookup::class, $hppLookup);
+
+    $approval = app(RequestPriceBelowFloorApproval::class)->handle(
+        variant: $this->variant,
+        channel: PriceChannel::Retail,
+        proposedPrice: 120_000,
+        actor: $this->owner,
+        reason: 'Harga clearance',
+    );
+
+    expect($approval->hpp_version_id)->toBe($hppVersionId);
 });

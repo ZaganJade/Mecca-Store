@@ -9,6 +9,7 @@ use App\Modules\Pricing\Domain\Exceptions\PriceApprovalViolation;
 use App\Modules\Pricing\Domain\PriceApproval;
 use App\Modules\Pricing\Domain\PriceApprovalStatus;
 use App\Modules\Pricing\Domain\PriceChannel;
+use App\Modules\Pricing\Domain\PricingSimulation;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -34,25 +35,12 @@ final class RequestPriceBelowFloorApproval
         ?CarbonImmutable $effectiveFrom = null,
         ?int $currentPrice = null,
         ?string $ipAddress = null,
+        ?PricingSimulation $simulation = null,
     ): PriceApproval {
         $trimmedReason = trim($reason);
 
         if ($trimmedReason === '') {
             throw PriceApprovalViolation::reasonRequired();
-        }
-
-        $simulation = $this->simulate->handle(
-            variantId: $variant->id,
-            channel: $channel,
-            price: $proposedPrice,
-        );
-
-        if ($simulation->hpp === null || $simulation->marginBps === null) {
-            throw PriceApprovalViolation::missingHpp();
-        }
-
-        if (! $simulation->belowFloor) {
-            throw PriceApprovalViolation::notBelowFloor();
         }
 
         return DB::transaction(function () use (
@@ -67,6 +55,22 @@ final class RequestPriceBelowFloorApproval
             $ipAddress,
             $simulation,
         ): PriceApproval {
+            ProductVariant::query()->whereKey($variant->id)->lockForUpdate()->first();
+
+            $simulation ??= $this->simulate->handle(
+                variantId: $variant->id,
+                channel: $channel,
+                price: $proposedPrice,
+            );
+
+            if ($simulation->hpp === null || $simulation->marginBps === null) {
+                throw PriceApprovalViolation::missingHpp();
+            }
+
+            if (! $simulation->belowFloor) {
+                throw PriceApprovalViolation::notBelowFloor();
+            }
+
             $approval = PriceApproval::query()->create([
                 'approval_type' => PriceApproval::TYPE_BELOW_FLOOR,
                 'product_variant_id' => $variant->id,

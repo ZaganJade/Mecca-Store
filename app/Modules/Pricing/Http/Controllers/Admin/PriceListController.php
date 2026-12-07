@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Pricing\Actions\PublishSkuPrice;
 use App\Modules\Pricing\Contracts\HppLookup;
+use App\Modules\Pricing\Domain\Exceptions\PriceApprovalViolation;
 use App\Modules\Pricing\Domain\PriceApproval;
 use App\Modules\Pricing\Domain\PriceApprovalStatus;
 use App\Modules\Pricing\Domain\PriceChannel;
@@ -206,15 +207,19 @@ class PriceListController extends Controller
         $channel = PriceChannel::from((string) $data['channel']);
         $effectiveFrom = CarbonImmutable::parse((string) $data['effective_from'], 'Asia/Jakarta')->startOfDay();
 
-        $result = $action->handle(
-            variant: $variant,
-            channel: $channel,
-            price: (int) $data['price'],
-            effectiveFrom: $effectiveFrom,
-            actor: $request->user(),
-            agentLevelCode: $channel === PriceChannel::Agent ? (string) $data['agent_level_code'] : null,
-            notes: isset($data['notes']) ? (string) $data['notes'] : null,
-        );
+        try {
+            $result = $action->handle(
+                variant: $variant,
+                channel: $channel,
+                price: (int) $data['price'],
+                effectiveFrom: $effectiveFrom,
+                actor: $request->user(),
+                agentLevelCode: $channel === PriceChannel::Agent ? (string) $data['agent_level_code'] : null,
+                notes: isset($data['notes']) ? (string) $data['notes'] : null,
+            );
+        } catch (PriceApprovalViolation $e) {
+            return back()->withErrors(['price' => $e->getMessage()]);
+        }
 
         if ($result->requiresApproval()) {
             return to_route('admin.pricing.prices.show', $variant)
