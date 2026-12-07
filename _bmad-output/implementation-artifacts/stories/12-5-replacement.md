@@ -42,10 +42,28 @@ So that masalah selesai tanpa refund.
 - [x] Replacement order/shipment/movement dengan referensi sendiri
 - [x] Test referensi terhubung ke retur asal
 - [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Integrasi order nol bertanda replacement, reservasi stok, shipment/movement nyata
 
 ## Dev Notes
 
-- Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
++- Integrasi nyata (opsi 1, disetujui Vito): order pengganti **bernilai nol**
++  dengan penanda `orders.kind = replacement`, bukan penjualan baru. Tidak
++  memicu OrderPlaced/COD settlement/profit snapshot/email. Nomor order,
++  invoice, dan reservasi stok tetap sendiri; order asal tidak berubah.
++- Alur: setelah inspeksi `inspected` dengan resolusi replacement, admin membuat
++  order pengganti. Stok direservasi; fulfillment memakai alur Shipping yang ada,
++  sehingga muncul shipment dan movement `OUT` nyata. Saat shipment dibuat,
++  referensi shipment/movement ditautkan dan retur menjadi `completed` (T-R10)
++  dengan `resolution_reference` nomor order pengganti. Kegagalan stok membatalkan
++  seluruh transaksi (tidak ada order/replacement menggantung).
++- Dashboard/KPI hanya menghitung `kind = sale`; order pengganti tetap tampil
++  di halaman order admin dengan label khusus. Referensi dapat dilihat pelanggan
++  tanpa membocorkan HPP/harga.
++- 6 test integrasi 12.5 (67 assertion) PASS, termasuk rollback stok, duplikat,
++  RBAC, dan shipment/movement nyata. Suite Return/Checkout/Shipping/Inventory/
++  Analytics 168 test / 1682 assertion PASS; PHPStan 0 error; tsc PASS.
++
+ - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
 
