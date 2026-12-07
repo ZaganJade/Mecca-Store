@@ -58,9 +58,10 @@ So that order, reservasi, dan snapshot harga konsisten.
   no-op baru. HPP efektif yang lengkap ikut snapshot, selain itu null.
   PromotionEvaluator tetap default AD-14 tanpa diskon sampai 13.1/13.2 tersedia;
   kode voucher tak dikenal ditolak jelas, tidak diam-diam diabaikan.
-- 41 test Checkout/Shipping/Promotion PASS (352 assertion); browser 360px
-  alamat → pengiriman → ringkasan → konfirmasi order sukses, tanpa overflow
-  atau error konsol/request. Full suite dan review manusia belum diklaim hijau.
+- 78 tes Checkout/Shipping/Promotion lulus (604 assertion); build, typecheck,
+  Pint, dan PHPStan terfokus lulus. Suite penuh: 476 lulus, 1 gagal pada
+  Story01ScaffoldTest karena `.github/workflows/ci.yml` tidak ada di main.
+  Review menemukan lalu memperbaiki atribusi parsial sebelum merge.
 - Integrasi memakai dependency #44 (13.3), bukan duplikasi atribusi.
 - Setelah sinkronisasi main `977821f` (termasuk #48) dan review #44:
   full suite 465 test / 464 PASS / 1 error AC-S.3 (`ci.yml` dihapus #36),
