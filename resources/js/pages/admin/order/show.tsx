@@ -45,6 +45,12 @@ export default function AdminOrderShow({
                             Invoice {order.invoice_number} ·{' '}
                             {order.placed_at_display} WIB
                         </p>
+                        {order.kind === 'replacement' && (
+                            <p className="text-sm font-medium text-primary">
+                                Order pengganti retur · tidak dihitung sebagai
+                                penjualan
+                            </p>
+                        )}
                     </div>
                     <OrderStatusBadge
                         status={order.status}

@@ -31,6 +31,7 @@ export type ReturnCase = {
         review: boolean;
         receive: boolean;
         inspect: boolean;
+        prepare_replacement: boolean;
     };
     return_awb: string | null;
     window_expires_at: string;
@@ -52,6 +53,15 @@ export type ReturnCase = {
         } | null;
     }[];
     evidence: { id: number; url: string | null }[];
+    replacements: {
+        replacement_number: string;
+        status: string;
+        status_label: string;
+        order_number: string | null;
+        shipment_reference: string | null;
+        movement_reference: string | null;
+        quantity: number;
+    }[];
     history: {
         transition: string;
         status: string;
