@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
@@ -80,7 +81,9 @@ use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Promotion\Contracts\OrderAttribution;
 use App\Modules\Promotion\Contracts\PromotionEvaluator;
+use App\Modules\Promotion\Contracts\SocialPublisherPort;
 use App\Modules\Promotion\Infrastructure\DefaultPromotionEvaluator;
+use App\Modules\Promotion\Infrastructure\ManualSocialPublisher;
 use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use App\Modules\Shipping\Contracts\ShippingPort;
@@ -135,6 +138,7 @@ class AppServiceProvider extends ServiceProvider
             return $this->app->make(MockShipping::class);
         });
         $this->app->bind(OrderAttribution::class, SessionOrderAttribution::class);
+        $this->app->bind(SocialPublisherPort::class, ManualSocialPublisher::class);
         $this->app->bind(PromotionEvaluator::class, DefaultPromotionEvaluator::class);
         $this->app->bind(ReservationDeadline::class, PolicyReservationDeadline::class);
         $this->app->bind(OrderPlacement::class, PlaceCheckoutOrder::class);
@@ -167,6 +171,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         IdentityGates::register();
+        Gate::define('publish-campaign', fn (User $user): bool => $user->role->isStaff());
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
