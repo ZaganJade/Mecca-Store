@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'evidence_scanner' => [
+        // Mock hanya boleh local/testing. Produksi harus memilih clamav.
+        'driver' => env('EVIDENCE_SCANNER_DRIVER', 'mock'),
+        'binary' => env('EVIDENCE_SCANNER_BINARY', 'clamscan'),
+    ],
     'shipping' => [
         'driver' => env('SHIPPING_DRIVER', 'mock'),
     ],
