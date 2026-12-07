@@ -8,6 +8,7 @@ use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Pricing\Domain\Exceptions\PriceApprovalViolation;
 use App\Modules\Pricing\Domain\PriceApproval;
 use App\Modules\Pricing\Domain\PriceApprovalStatus;
+use App\Modules\Pricing\Domain\SkuPriceList;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -81,6 +82,42 @@ final class DecidePriceApproval
                 ipAddress: $ipAddress,
                 reference: $locked->variant?->sku,
             );
+
+            if ($next === PriceApprovalStatus::Approved && $locked->effective_from !== null) {
+                $entry = SkuPriceList::query()->create([
+                    'product_variant_id' => $locked->product_variant_id,
+                    'channel' => $locked->channel,
+                    'agent_level_code' => $locked->agent_level_code,
+                    'hpp_version_id' => $locked->hpp_version_id,
+                    'price' => $locked->proposed_price,
+                    'margin_bps' => $locked->margin_bps,
+                    'effective_from' => $locked->effective_from->utc(),
+                    'price_approval_id' => $locked->id,
+                    'notes' => $trimmedReason ?? $locked->reason,
+                    'created_by' => $owner->id,
+                    'created_at' => now(),
+                ]);
+
+                $this->auditLog->record(
+                    actorId: $owner->id,
+                    actorRole: $owner->role->value,
+                    action: 'pricing.price_published',
+                    objectType: 'sku_price',
+                    objectId: $locked->variant->sku ?? (string) $locked->product_variant_id,
+                    before: ['price' => $locked->current_price],
+                    after: [
+                        'channel' => $locked->channel->value,
+                        'agent_level_code' => $locked->agent_level_code,
+                        'price' => $entry->price,
+                        'hpp_version_id' => $entry->hpp_version_id,
+                        'margin_bps' => $entry->margin_bps,
+                        'effective_from' => $entry->effective_from->toIso8601String(),
+                        'price_approval_id' => $locked->id,
+                    ],
+                    reason: $trimmedReason ?? $locked->reason,
+                    reference: $locked->variant?->sku,
+                );
+            }
 
             return $locked->refresh();
         });

@@ -1,7 +1,7 @@
 ---
 id: "10-3"
 title: "Harga Retail dan Price List Agen"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -39,10 +39,10 @@ So that checkout memakai harga resmi.
 
 ## Tasks
 
-- [ ] Tabel price lists retail/agen + tanggal efektif
-- [ ] Ganti implementasi `PriceQuote` (signature tetap, AD-14)
-- [ ] Audit perubahan harga
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel price lists retail/agen + tanggal efektif
+- [x] Ganti implementasi `PriceQuote` (signature tetap, AD-14)
+- [x] Audit perubahan harga
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
