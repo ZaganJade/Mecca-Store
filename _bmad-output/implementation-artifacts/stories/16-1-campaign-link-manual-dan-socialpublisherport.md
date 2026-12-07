@@ -54,6 +54,8 @@ So that promosi tetap jalan tanpa izin API.
   7 PASS, termasuk penolakan redirect eksternal, script, dan pengguna tanpa izin.
   Review UI/desainer dan UAT manusia tetap menjadi gerbang terpisah.
 
+- Review kode PR #45 disetujui reviewer berbeda dari author. Gate CI DoD belum dicentang: review #45 mencatat satu failure baseline AC-S.3 karena `.github/workflows/ci.yml` tidak tersedia; PR #55 sendiri belum memiliki status checks.
+
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/16-1-social-api-integration.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
@@ -64,7 +66,7 @@ So that promosi tetap jalan tanpa izin API.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
+- [ ] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).
