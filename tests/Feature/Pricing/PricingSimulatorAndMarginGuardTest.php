@@ -235,3 +235,39 @@ it('AC-10.5 mewajibkan alasan saat menolak approval dan membatasi akses hanya un
         'reason' => 'Coba bypass',
     ])->assertForbidden();
 });
+
+it('AC-10.5 leaves the agent current-price baseline unknown when no level is selected', function () {
+    seedActiveHppForSimulator($this->variant, $this->owner, bahan: 70_000, complete: true);
+    DB::table('settings')->where('key', 'pricing.floor_margin_agent_bps')->update(['value' => json_encode(2000)]);
+
+    $this->actingAs($this->owner)->post(route('admin.pricing.approvals.store'), [
+        'product_variant_id' => $this->variant->id,
+        'channel' => PriceChannel::Agent->value,
+        'proposed_price' => 120_000,
+        'reason' => 'Approval agen tanpa level khusus',
+    ])->assertRedirect();
+
+    expect(PriceApproval::query()->sole()->current_price)->toBeNull();
+});
+
+it('SEC-11 masks the client IP for approval requests and decisions', function () {
+    seedActiveHppForSimulator($this->variant, $this->owner, bahan: 70_000, complete: true);
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.42'])->actingAs($this->owner)
+        ->post(route('admin.pricing.approvals.store'), [
+            'product_variant_id' => $this->variant->id,
+            'channel' => PriceChannel::Retail->value,
+            'proposed_price' => 120_000,
+            'reason' => 'Clearance',
+        ])->assertRedirect();
+    $approval = PriceApproval::query()->sole();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.27'])->actingAs($this->owner)
+        ->post(route('admin.pricing.approvals.approve', $approval), [
+            'decision_reason' => 'Disetujui',
+        ])->assertRedirect();
+
+    expect(ActivityLog::query()->where('action', 'pricing.approval_requested')->sole()->ip_address_masked)
+        ->toBe('203.0.113.xxx')
+        ->and(ActivityLog::query()->where('action', 'pricing.approval_approved')->sole()->ip_address_masked)
+        ->toBe('198.51.100.xxx');
+});

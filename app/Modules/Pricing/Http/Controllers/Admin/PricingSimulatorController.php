@@ -154,6 +154,7 @@ class PricingSimulatorController extends Controller
                 proposedPrice: (int) $data['proposed_price'],
                 actor: $request->user(),
                 reason: (string) $data['reason'],
+                ipAddress: $request->ip(),
             );
         } catch (PriceApprovalViolation $e) {
             return back()->withErrors(['approval' => $e->getMessage()]);
@@ -172,7 +173,7 @@ class PricingSimulatorController extends Controller
         DecidePriceApproval $action,
     ): RedirectResponse {
         try {
-            $action->approve($approval, $request->user(), $request->validated('decision_reason'));
+            $action->approve($approval, $request->user(), $request->validated('decision_reason'), $request->ip());
         } catch (PriceApprovalViolation $e) {
             return back()->withErrors(['approval' => $e->getMessage()]);
         }
@@ -187,7 +188,7 @@ class PricingSimulatorController extends Controller
         DecidePriceApproval $action,
     ): RedirectResponse {
         try {
-            $action->reject($approval, $request->user(), (string) $request->validated('decision_reason', ''));
+            $action->reject($approval, $request->user(), (string) $request->validated('decision_reason', ''), $request->ip());
         } catch (PriceApprovalViolation $e) {
             return back()->withErrors(['decision_reason' => $e->getMessage()]);
         }

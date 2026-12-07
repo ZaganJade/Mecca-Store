@@ -33,6 +33,7 @@ final class RequestPriceBelowFloorApproval
         ?string $agentLevelCode = null,
         ?CarbonImmutable $effectiveFrom = null,
         ?int $currentPrice = null,
+        ?string $ipAddress = null,
     ): PriceApproval {
         $trimmedReason = trim($reason);
 
@@ -63,6 +64,7 @@ final class RequestPriceBelowFloorApproval
             $agentLevelCode,
             $effectiveFrom,
             $currentPrice,
+            $ipAddress,
             $simulation,
         ): PriceApproval {
             $approval = PriceApproval::query()->create([
@@ -72,7 +74,7 @@ final class RequestPriceBelowFloorApproval
                 'agent_level_code' => $channel === PriceChannel::Agent ? $agentLevelCode : null,
                 'hpp_version_id' => $simulation->hppVersionId,
                 'hpp_snapshot' => $simulation->hpp,
-                'current_price' => $currentPrice ?? $variant->price_retail,
+                'current_price' => $currentPrice ?? ($channel === PriceChannel::Retail ? $variant->price_retail : null),
                 'proposed_price' => $proposedPrice,
                 'margin_bps' => $simulation->marginBps,
                 'floor_margin_bps' => $simulation->floorMarginBps,
@@ -100,6 +102,7 @@ final class RequestPriceBelowFloorApproval
                     'status' => PriceApprovalStatus::Pending->value,
                 ],
                 reason: $trimmedReason,
+                ipAddress: $ipAddress,
                 reference: $variant->sku,
             );
 

@@ -54,7 +54,7 @@ export type PriceApprovalRow = {
     channel: 'retail' | 'agent';
     channel_label: string;
     hpp_snapshot: number | null;
-    current_price: number;
+    current_price: number | null;
     proposed_price: number;
     margin_bps: number;
     margin_percent: string;

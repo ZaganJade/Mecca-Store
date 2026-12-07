@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 3 SP |

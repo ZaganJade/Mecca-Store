@@ -19,14 +19,14 @@ final class DecidePriceApproval
         private readonly AuditLog $auditLog,
     ) {}
 
-    public function approve(PriceApproval $approval, User $owner, ?string $reason = null): PriceApproval
+    public function approve(PriceApproval $approval, User $owner, ?string $reason = null, ?string $ipAddress = null): PriceApproval
     {
-        return $this->decide($approval, $owner, PriceApprovalStatus::Approved, $reason);
+        return $this->decide($approval, $owner, PriceApprovalStatus::Approved, $reason, $ipAddress);
     }
 
-    public function reject(PriceApproval $approval, User $owner, string $reason): PriceApproval
+    public function reject(PriceApproval $approval, User $owner, string $reason, ?string $ipAddress = null): PriceApproval
     {
-        return $this->decide($approval, $owner, PriceApprovalStatus::Rejected, $reason);
+        return $this->decide($approval, $owner, PriceApprovalStatus::Rejected, $reason, $ipAddress);
     }
 
     private function decide(
@@ -34,6 +34,7 @@ final class DecidePriceApproval
         User $owner,
         PriceApprovalStatus $next,
         ?string $reason,
+        ?string $ipAddress,
     ): PriceApproval {
         if ($owner->role !== UserRole::Owner) {
             throw PriceApprovalViolation::ownerOnly();
@@ -45,7 +46,7 @@ final class DecidePriceApproval
             throw PriceApprovalViolation::reasonRequired();
         }
 
-        return DB::transaction(function () use ($approval, $owner, $next, $trimmedReason): PriceApproval {
+        return DB::transaction(function () use ($approval, $owner, $next, $trimmedReason, $ipAddress): PriceApproval {
             /** @var PriceApproval $locked */
             $locked = PriceApproval::query()->lockForUpdate()->findOrFail($approval->id);
 
@@ -77,6 +78,7 @@ final class DecidePriceApproval
                     'floor_margin_bps' => $locked->floor_margin_bps,
                 ],
                 reason: $trimmedReason ?? $locked->reason,
+                ipAddress: $ipAddress,
                 reference: $locked->variant?->sku,
             );
 

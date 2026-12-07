@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $agent_level_code
  * @property int|null $hpp_version_id
  * @property int|null $hpp_snapshot
- * @property int $current_price
+ * @property int|null $current_price
  * @property int $proposed_price
  * @property int $margin_bps
  * @property int $floor_margin_bps

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('agent_level_code', 32)->nullable();
             $table->foreignId('hpp_version_id')->nullable()->constrained('hpp_versions')->nullOnDelete();
             $table->unsignedBigInteger('hpp_snapshot')->nullable();
-            $table->unsignedBigInteger('current_price');
+            $table->unsignedBigInteger('current_price')->nullable();
             $table->unsignedBigInteger('proposed_price');
             $table->integer('margin_bps');
             $table->integer('floor_margin_bps');
