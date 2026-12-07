@@ -1,7 +1,7 @@
 ---
 id: "9-2"
 title: "Stock Opname dengan Approval"
-status: done
+status: review
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Done |
+| Status | Review |
 | Epic | PBI-09 — Inventory Movement Opname Low Stock |
 | Sprint | 9 |
 | Estimasi | 4 SP |
@@ -58,7 +58,7 @@ So that selisih stok dikoreksi secara terkendali.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
+- [ ] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).

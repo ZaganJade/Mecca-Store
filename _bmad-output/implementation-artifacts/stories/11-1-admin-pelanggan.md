@@ -1,7 +1,7 @@
 ---
 id: "11-1"
 title: "Admin Pelanggan"
-status: done
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Done |
+| Status | Review |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 2 SP |
@@ -56,7 +56,7 @@ So that layanan pelanggan konsisten.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
+- [ ] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17). Tidak ada transisi status pada story ini.
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).

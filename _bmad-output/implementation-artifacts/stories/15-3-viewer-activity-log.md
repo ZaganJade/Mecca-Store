@@ -1,7 +1,7 @@
 ---
 id: "15-3"
 title: "Viewer Activity Log"
-status: done
+status: review
 readiness: ready
 priority: Must
 estimate: 1 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Done |
+| Status | Review |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 1 SP |
@@ -54,7 +54,7 @@ So that semua perubahan kritis dapat diaudit.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
+- [ ] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17). Halaman ini read-only; log append-only.
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).

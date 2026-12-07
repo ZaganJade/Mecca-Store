@@ -68,7 +68,7 @@ development_status:
   epic-5: in-progress
   5-1-checkout-identitas-alamat-dan-ringkasan: review
   5-2-ongkir-via-shippingport-mock: review
-  5-3-kelayakan-cod: done
+  5-3-kelayakan-cod: review
   5-4-pembentukan-order-atomic: review
   epic-5-retrospective: optional
 
@@ -94,7 +94,7 @@ development_status:
 
   epic-9: in-progress
   9-1-riwayat-movement-stok: done
-  9-2-stock-opname-dengan-approval: done
+  9-2-stock-opname-dengan-approval: review
   9-3-low-stock-alert: ready-for-dev
   epic-9-retrospective: optional
 
@@ -106,7 +106,7 @@ development_status:
   epic-10-retrospective: optional
 
   epic-11: in-progress
-  11-1-admin-pelanggan: done
+  11-1-admin-pelanggan: review
   11-2-pengajuan-dan-status-agen: review
   11-3-level-agen-dan-checkout-agen: in-progress
   epic-11-retrospective: optional
@@ -135,7 +135,7 @@ development_status:
   epic-15: backlog
   15-1-halaman-settings-owner: ready-for-dev
   15-2-permission-granular: ready-for-dev
-  15-3-viewer-activity-log: done
+  15-3-viewer-activity-log: review
   15-4-verifikasi-security-baseline-dan-backup: ready-for-dev
   epic-15-retrospective: optional
 
