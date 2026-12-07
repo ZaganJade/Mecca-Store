@@ -61,7 +61,8 @@ So that masalah selesai tanpa refund.
 +  tanpa membocorkan HPP/harga.
 +- 6 test integrasi 12.5 (67 assertion) PASS, termasuk rollback stok, duplikat,
 +  RBAC, dan shipment/movement nyata. Suite Return/Checkout/Shipping/Inventory/
-+  Analytics 168 test / 1682 assertion PASS; PHPStan 0 error; tsc PASS.
++  Analytics 168 test / 1682 assertion PASS; full suite 506/507 PASS (satu error
+  baseline workflow #36); PHPStan 0 error; tsc/build PASS.
 +
  - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
