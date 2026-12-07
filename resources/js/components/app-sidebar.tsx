@@ -60,6 +60,11 @@ export function AppSidebar() {
                       icon: FolderTree,
                   },
                   { title: 'Produk', href: productIndex(), icon: Package },
+                  {
+                      title: 'Campaign manual',
+                      href: '/admin/campaigns',
+                      icon: FolderTree,
+                  },
               ]
             : []),
         ...(auth.can.shop
