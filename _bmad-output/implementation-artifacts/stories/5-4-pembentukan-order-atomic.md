@@ -63,6 +63,11 @@ So that order, reservasi, dan snapshot harga konsisten.
   Story01ScaffoldTest karena `.github/workflows/ci.yml` tidak ada di main.
   Review menemukan lalu memperbaiki atribusi parsial sebelum merge.
 - Integrasi memakai dependency #44 (13.3), bukan duplikasi atribusi.
+- Setelah sinkronisasi main `977821f` (termasuk #48) dan review #44:
+  full suite 465 test / 464 PASS / 1 error AC-S.3 (`ci.yml` dihapus #36),
+  tanpa assertion failure. PHPStan 0 error. Tidak mengklaim CI/full DoD hijau;
+  review PR #50 diperlukan. Empat format baseline di luar checkout masih
+  ditandai Pint global.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/5-1-checkout-shipping-cod.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

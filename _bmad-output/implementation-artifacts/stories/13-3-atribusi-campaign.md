@@ -1,7 +1,7 @@
 ---
 id: "13-3"
 title: "Atribusi Campaign"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 2 SP |

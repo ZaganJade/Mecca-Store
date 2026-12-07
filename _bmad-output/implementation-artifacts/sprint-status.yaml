@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-25-2026 00:00
-last_updated: 12-06-2026
+last_updated: 12-07-2026
 project: Mecca Store Marketplace
 project_key: NOKEY
 tracking_system: file-system
@@ -122,7 +122,7 @@ development_status:
   epic-13: in-progress
   13-1-kelola-voucher: ready-for-dev
   13-2-validasi-voucher-di-checkout: ready-for-dev
-  13-3-atribusi-campaign: in-progress
+  13-3-atribusi-campaign: review
   epic-13-retrospective: optional
 
   epic-14: backlog

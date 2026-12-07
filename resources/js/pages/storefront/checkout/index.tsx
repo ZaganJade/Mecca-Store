@@ -47,7 +47,6 @@ export default function Checkout({
         confirmed: false,
     });
 
-
     // Ringkasan yang berubah tidak boleh membawa centang konfirmasi lama (AC-5.6).
     useEffect(() => {
         if (step !== 'review') {
@@ -191,7 +190,7 @@ export default function Checkout({
                                 </div>
                             )}
                             {(Object.keys(labels) as (keyof typeof labels)[])
-                                .filter((key) => !form.data.address_id)
+                                .filter(() => !form.data.address_id)
                                 .map((key) => (
                                     <div key={key} className="grid gap-2">
                                         <Label htmlFor={key}>

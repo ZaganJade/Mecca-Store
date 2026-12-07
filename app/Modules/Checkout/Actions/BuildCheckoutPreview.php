@@ -100,23 +100,20 @@ final class BuildCheckoutPreview
         }
         $shippingFee -= $promotion->shippingDiscount;
         $total = $quote->subtotal - $promotion->discountTotal + $shippingFee;
-        $cod = $this->cod->evaluate([
-            'area_code' => $address['area_code'] ?? '', 'total' => $total,
-            'product_ids' => array_column($quote->lines, 'product_id'), 'customer_id' => $viewer?->id,
-        ]);
         $codAvailability = [];
         foreach ($rates as $candidate) {
-            $isSelectedRate = $rate !== null
-                && $candidate->courier === $rate->courier
-                && $candidate->service === $rate->service;
-            $candidateTotal = $isSelectedRate ? $total : $quote->subtotal + $candidate->cost;
+            $candidatePromo = $candidate === $rate ? $promotion : $this->promotions->apply([
+                'lines' => $quote->lines, 'subtotal' => $quote->subtotal, 'shipping_fee' => $candidate->cost,
+                'agent_prices' => $quote->agentPrices,
+            ], $selection['voucher_code'] ?? null);
             $codAvailability[$candidate->courier][$candidate->service] = isset($address['area_code']) && $this->cod->evaluate([
-                'area_code' => $address['area_code'], 'total' => $candidateTotal,
+                'area_code' => $address['area_code'],
+                'total' => $quote->subtotal - $candidatePromo->discountTotal + $candidate->cost - $candidatePromo->shippingDiscount,
                 'product_ids' => array_column($quote->lines, 'product_id'), 'customer_id' => $viewer?->id,
             ])->available;
         }
         $codEligible = $rate !== null && ($codAvailability[$rate->courier][$rate->service] ?? false);
-        if (($selection['payment_method'] ?? null) === 'cod' && ! $cod->available) {
+        if (($selection['payment_method'] ?? null) === 'cod' && ! $codEligible) {
             throw ValidationException::withMessages(['payment_method' => 'COD tidak tersedia untuk alamat, produk, nilai, atau profil ini. Pilih pembayaran online.']);
         }
 

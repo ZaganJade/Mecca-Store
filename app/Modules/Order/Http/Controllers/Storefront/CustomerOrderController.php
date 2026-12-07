@@ -7,6 +7,8 @@ use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Domain\Actor;
 use App\Modules\Order\Domain\Exceptions\InvalidOrderTransition;
 use App\Modules\Order\Domain\Order;
+use App\Modules\Order\Domain\OrderStatus;
+use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Order\Http\Requests\CancelOrderRequest;
 use App\Modules\Order\Http\Resources\OrderResource;
 use App\Modules\Order\Http\Resources\OrderSummaryResource;
@@ -105,8 +107,8 @@ class CustomerOrderController extends Controller
 
     private function paymentUrl(Request $request, Order $order): ?string
     {
-        if ($order->payment_method !== \App\Modules\Order\Domain\PaymentMethod::Online
-            || $order->status !== \App\Modules\Order\Domain\OrderStatus::PendingPayment
+        if ($order->payment_method !== PaymentMethod::Online
+            || $order->status !== OrderStatus::PendingPayment
             || ($order->expires_at !== null && ! $order->expires_at->isFuture())) {
             return null;
         }
@@ -116,7 +118,7 @@ class CustomerOrderController extends Controller
         }
 
         return $order->customer_id === null
-            ? url()->temporarySignedRoute('orders.payment.show', $order->expires_at ?? now()->addHour(), $order)
+            ? url()->temporarySignedRoute('orders.payment.show', $order->expires_at ?? now()->addHour(), ['order' => $order->order_number])
             : null;
     }
 
@@ -126,6 +128,6 @@ class CustomerOrderController extends Controller
             return route('orders.invoice', $order);
         }
 
-        return url()->signedRoute('orders.invoice', $order, now()->addDays(30));
+        return url()->signedRoute('orders.invoice', ['order' => $order->order_number], now()->addDays(30));
     }
 }

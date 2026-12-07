@@ -13,11 +13,12 @@ use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function campaignOrder(): Order
+function campaignOrder(array $voucherCodes = []): Order
 {
     return app(OpenOrder::class)->handle([
         'customer_name' => 'Fixture', 'customer_email' => 'fixture@example.test',
         'payment_method' => PaymentMethod::Online, 'subtotal' => 100000, 'total' => 100000,
+        'voucher_codes' => $voucherCodes,
     ], [[
         'sku' => 'FIXTURE', 'product_name' => 'Fixture', 'quantity' => 1,
         'unit_price' => 100000, 'line_total' => 100000,
@@ -52,7 +53,7 @@ it('SEC-05 rejects markup arrays oversized parameters and spreadsheet formulas',
 
 it('does not capture UTM on internal pages or replace valid attribution with invalid values', function () {
     $this->get('/?utm_source=instagram');
-    $this->get('/?utm_source[]=bad');
+    $this->get('/?utm_source[]=bad&utm_medium=social');
     $this->get('/admin/analytics?utm_source=admin');
     expect(app(OrderAttribution::class)->current()->source)->toBe('instagram');
 });
@@ -70,12 +71,13 @@ it('preserves the existing campaign snapshot when a later URL mixes invalid and 
 
 it('AC-13.6 exposes per-order attribution and voucher recap without rewriting the snapshot', function () {
     $this->get('/?utm_source=tiktok&utm_campaign=launch&referral=creator-1');
-    $order = campaignOrder();
+    $order = campaignOrder(['LAUNCH']);
+    expect($order->getAttribute('voucher_codes'))->toBe(['LAUNCH']);
     $port = app(OrderAttribution::class);
     $port->record($order->id, $port->current(), ['NOT-APPLIED']);
     $row = DB::table('attributions')->where('order_id', $order->id)->sole();
     expect($row->campaign)->toBe('launch')->and($row->referral)->toBe('creator-1')
-        ->and(json_decode($row->voucher_codes, true))->toBe([]);
+        ->and(json_decode($row->voucher_codes, true))->toBe(['LAUNCH']);
 });
 
 it('AC-13.6 groups recognized orders by their actual source for analytics', function () {
