@@ -1,7 +1,7 @@
 ---
 id: "5-4"
 title: "Pembentukan Order Atomic"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 5 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 5 SP |
@@ -58,9 +58,10 @@ So that order, reservasi, dan snapshot harga konsisten.
   no-op baru. HPP efektif yang lengkap ikut snapshot, selain itu null.
   PromotionEvaluator tetap default AD-14 tanpa diskon sampai 13.1/13.2 tersedia;
   kode voucher tak dikenal ditolak jelas, tidak diam-diam diabaikan.
-- 41 test Checkout/Shipping/Promotion PASS (352 assertion); browser 360px
-  alamat → pengiriman → ringkasan → konfirmasi order sukses, tanpa overflow
-  atau error konsol/request. Full suite dan review manusia belum diklaim hijau.
+- 78 tes Checkout/Shipping/Promotion lulus (604 assertion); build, typecheck,
+  Pint, dan PHPStan terfokus lulus. Suite penuh: 476 lulus, 1 gagal pada
+  Story01ScaffoldTest karena `.github/workflows/ci.yml` tidak ada di main.
+  Review menemukan lalu memperbaiki atribusi parsial sebelum merge.
 - Integrasi memakai dependency #44 (13.3), bukan duplikasi atribusi.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/5-1-checkout-shipping-cod.md`. Ambil hanya bagian yang menyangkut AC story ini.

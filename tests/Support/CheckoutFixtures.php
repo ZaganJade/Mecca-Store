@@ -31,11 +31,15 @@ final class CheckoutFixtures
     /** @return array<string, string> */
     public static function address(?string $area = null): array
     {
+        $settings = app(Settings::class);
+        $postalAreas = $settings->get('shipping.postal_code_areas', []);
+        $targetArea = $area ?? (string) $settings->get('shipping.origin_area');
+        $postalCode = is_array($postalAreas) ? array_search($targetArea, $postalAreas, true) : false;
+
         return [
             'customer_email' => 'fixture@example.test', 'recipient_name' => 'Fixture',
             'phone' => '081200000000', 'address_line' => 'Alamat fixture', 'city' => 'Fixture',
-            'province' => 'Fixture', 'postal_code' => '00000',
-            'area_code' => $area ?? app(Settings::class)->get('shipping.origin_area'),
+            'province' => 'Fixture', 'postal_code' => (is_string($postalCode) || is_int($postalCode)) ? (string) $postalCode : '99999',
         ];
     }
 

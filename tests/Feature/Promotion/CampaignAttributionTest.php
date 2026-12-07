@@ -57,6 +57,17 @@ it('does not capture UTM on internal pages or replace valid attribution with inv
     expect(app(OrderAttribution::class)->current()->source)->toBe('instagram');
 });
 
+it('preserves the existing campaign snapshot when a later URL mixes invalid and valid values', function () {
+    $this->get('/?utm_source=instagram&utm_medium=social&utm_campaign=spring');
+    $this->get('/?utm_source[]=invalid&utm_medium=email&utm_campaign=summer');
+
+    $attribution = app(OrderAttribution::class)->current();
+
+    expect($attribution->source)->toBe('instagram')
+        ->and($attribution->medium)->toBe('social')
+        ->and($attribution->campaign)->toBe('spring');
+});
+
 it('AC-13.6 exposes per-order attribution and voucher recap without rewriting the snapshot', function () {
     $this->get('/?utm_source=tiktok&utm_campaign=launch&referral=creator-1');
     $order = campaignOrder();
