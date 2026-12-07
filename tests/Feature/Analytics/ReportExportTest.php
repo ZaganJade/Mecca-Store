@@ -2,14 +2,18 @@
 
 use App\Models\User;
 use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Analytics\Actions\ApplyReportExportTransition;
 use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Domain\KpiPeriod;
 use App\Modules\Analytics\Domain\KpiSnapshot;
 use App\Modules\Analytics\Domain\ReportExport;
 use App\Modules\Analytics\Domain\ReportExportStatus;
+use App\Modules\Analytics\Domain\ReportExportTransition;
 use App\Modules\Analytics\Jobs\BuildReportExport;
+use App\Modules\Analytics\Jobs\ExpireReportExports;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 14.4 — Ekspor Laporan CSV (AC-14.5, FR-041, ARC-03, AKS-11)
@@ -17,6 +21,24 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->seed(SettingsSeeder::class);
 });
+
+function exportKpis(int $hpp = 0, int $profit = 0): KpiReadModel
+{
+    return new class($hpp, $profit) implements KpiReadModel
+    {
+        public function __construct(private int $hpp, private int $profit) {}
+
+        public function summary(KpiPeriod $period): KpiSnapshot
+        {
+            return new KpiSnapshot(
+                revenue: 100_000, shippingRevenue: 10_000, orderCount: 1, averageOrderValue: 100_000,
+                hppTotal: $this->hpp, contributionProfit: $this->profit, profitComplete: true,
+                lowStockSkus: 0, outOfStockSkus: 0, returns: null,
+                topProducts: [], campaignSources: [],
+            );
+        }
+    };
+}
 
 it('AC-14.5 admin meminta ekspor dan job menghasilkan CSV', function () {
     Storage::fake('private');
@@ -311,4 +333,105 @@ it('AC-14.5 formula dalam data katalog tidak dieksekusi saat CSV dibuka', functi
 
     $csv = Storage::disk('private')->get($export->refresh()->path);
     expect($csv)->toContain("'=HYPERLINK");
+});
+
+it('AC-14.5 menutup masa berlaku ekspor menjadi expired dan menghapus berkas tanpa menyentuh job lain', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+    $completed = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Completed,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+        'path' => 'reports/expired.csv', 'requested_by' => $admin->id,
+        'expires_at' => now()->subMinute(),
+    ]);
+    Storage::disk('private')->put('reports/expired.csv', "a,b\n1,2\n");
+    $queued = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Queued,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04', 'requested_by' => $admin->id,
+    ]);
+    $failed = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Failed,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04', 'requested_by' => $admin->id,
+    ]);
+
+    app(ExpireReportExports::class)->handle(app(ApplyReportExportTransition::class));
+    app(ExpireReportExports::class)->handle(app(ApplyReportExportTransition::class));
+
+    expect($completed->refresh()->status)->toBe(ReportExportStatus::Expired)
+        ->and($queued->refresh()->status)->toBe(ReportExportStatus::Queued)
+        ->and($failed->refresh()->status)->toBe(ReportExportStatus::Failed);
+    Storage::disk('private')->assertMissing('reports/expired.csv');
+});
+
+it('AC-14.5 unduhan setelah kedaluwarsa mencatat status expired dan menolak akses', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Completed,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+        'path' => 'reports/late.csv', 'requested_by' => $admin->id,
+        'expires_at' => now()->subMinute(),
+    ]);
+    Storage::disk('private')->put('reports/late.csv', "a,b\n1,2\n");
+    $url = URL::temporarySignedRoute('admin.analytics.exports.download', now()->addMinutes(10), ['export' => $export->id]);
+
+    $this->actingAs($admin)->get($url)->assertStatus(410);
+    expect($export->refresh()->status)->toBe(ReportExportStatus::Expired);
+});
+
+it('AC-14.5 HPP dan profit tidak bocor ke ekspor admin non-owner', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+    $owner = User::factory()->owner()->create();
+
+    foreach ([[$admin, false], [$owner, true]] as [$user, $includeProfit]) {
+        $export = ReportExport::query()->create([
+            'report' => 'kpi', 'status' => ReportExportStatus::Queued,
+            'period_from' => '2026-12-01', 'period_to' => '2026-12-04', 'requested_by' => $user->id,
+        ]);
+        (new BuildReportExport($export->id))->handle(exportKpis(55_000, 35_000), app(Settings::class));
+        $csv = Storage::disk('private')->get($export->refresh()->path);
+
+        if ($includeProfit) {
+            expect($csv)->toContain('hpp_total')->toContain('contribution_profit');
+        } else {
+            expect($csv)->not->toContain('hpp_total')->not->toContain('contribution_profit')->not->toContain('55000');
+        }
+    }
+});
+
+it('AC-14.5 mengisi ulang periode setelah permintaan ekspor', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->post(route('admin.analytics.exports.store'), [
+        'from' => '2026-12-01', 'to' => '2026-12-04', 'confirm_pii' => true,
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs($admin)->get(route('admin.analytics.exports.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/analytics/exports')
+            ->where('period.from', '2026-12-01')->where('period.to', '2026-12-04'));
+});
+
+it('AC-14.5 ekspor completed tanpa masa berlaku tidak dapat diunduh', function () {
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Completed,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+        'path' => 'reports/legacy.csv', 'requested_by' => User::factory()->admin()->create()->id,
+    ]);
+
+    expect($export->isDownloadable())->toBeFalse();
+});
+
+it('AC-14.5 menolak transisi status export yang tidak ada di FSD', function () {
+    $transitions = app(ApplyReportExportTransition::class);
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Queued,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+    ]);
+
+    expect(fn () => $transitions->handle($export->id, ReportExportTransition::Expire))
+        ->toThrow(ValidationException::class);
+    expect($export->refresh()->status)->toBe(ReportExportStatus::Queued);
 });
