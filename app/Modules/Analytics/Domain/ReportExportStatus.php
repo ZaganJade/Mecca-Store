@@ -28,4 +28,9 @@ enum ReportExportStatus: string
     {
         return $this === self::Completed;
     }
+
+    public function isFinal(): bool
+    {
+        return in_array($this, [self::Completed, self::Failed, self::Expired], true);
+    }
 }

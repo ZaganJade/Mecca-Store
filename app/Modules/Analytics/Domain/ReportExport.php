@@ -60,7 +60,8 @@ class ReportExport extends Model
     {
         return $this->status->isDownloadable()
             && $this->path !== null
-            && ($this->expires_at === null || $this->expires_at->isFuture());
+            && $this->expires_at !== null
+            && $this->expires_at->isFuture();
     }
 
     /**
