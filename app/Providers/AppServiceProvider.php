@@ -41,6 +41,7 @@ use App\Modules\Notification\Infrastructure\MailerEmailSender;
 use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
 use App\Modules\Notification\Listeners\SendOrderPaidEmail;
 use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
+use App\Modules\Notification\Listeners\SendShipmentStatusNotification;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
@@ -52,12 +53,14 @@ use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
 use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
+use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Infrastructure\EloquentOrderPaymentLookup;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
 use App\Modules\Payment\Listeners\CreateCodSettlementOnOrderPlaced;
+use App\Modules\Payment\Listeners\OpenCodReconciliationOnDeliveryFailed;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\PriceQuote;
@@ -69,8 +72,11 @@ use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use App\Modules\Shipping\Contracts\ShippingPort;
+use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
+use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
 use App\Modules\Shipping\Infrastructure\MockShipping;
+use App\Modules\Shipping\Infrastructure\MockTrackingGateway;
 use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -130,6 +136,7 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
         $this->app->bind(OrderPaymentLookup::class, EloquentOrderPaymentLookup::class);
+        $this->app->singleton(TrackingPort::class, MockTrackingGateway::class);
     }
 
     /**
@@ -156,6 +163,9 @@ class AppServiceProvider extends ServiceProvider
         // Restock retur hanya untuk barang yang lolos inspeksi (BRULE-21).
         Event::listen(ReturnInspected::class, RestockInspectedReturn::class);
         Event::listen(ShipmentCreated::class, CommitCodStockOnShipmentCreated::class);
+        Event::listen(ShipmentStatusChanged::class, UpdateOrderStatusOnShipmentStatusChanged::class);
+        Event::listen(ShipmentStatusChanged::class, SendShipmentStatusNotification::class);
+        Event::listen(ShipmentStatusChanged::class, OpenCodReconciliationOnDeliveryFailed::class);
     }
 
     /**
