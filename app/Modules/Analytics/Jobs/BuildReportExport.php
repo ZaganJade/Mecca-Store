@@ -43,9 +43,11 @@ final class BuildReportExport implements ShouldQueue
             return;
         }
 
-        $started = $transitions->handle($export->id, ReportExportTransition::Start);
+        $started = $export->status === ReportExportStatus::Running
+            ? $export
+            : $transitions->handle($export->id, ReportExportTransition::Start);
 
-        if ($started === null || $started->status !== ReportExportStatus::Processing) {
+        if ($started === null || $started->status !== ReportExportStatus::Running) {
             return;
         }
 

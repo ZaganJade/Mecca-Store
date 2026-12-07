@@ -93,7 +93,10 @@ class ReportExportController extends Controller
         abort_unless($export->requested_by === $request->user()->id, 403);
 
         if ($export->status === ReportExportStatus::Completed && ! $export->isDownloadable()) {
-            $transitions->handle($export->id, ReportExportTransition::Expire);
+            $expired = $transitions->handle($export->id, ReportExportTransition::Expire);
+            if ($expired?->status === ReportExportStatus::Expired && $expired->path !== null) {
+                Storage::disk('private')->delete($expired->path);
+            }
         }
 
         abort_unless($export->refresh()->isDownloadable(), 410);

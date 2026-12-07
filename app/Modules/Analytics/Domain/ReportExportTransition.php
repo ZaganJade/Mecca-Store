@@ -19,7 +19,7 @@ enum ReportExportTransition: string
         return match ($this) {
             // Retry job setelah gagal boleh memulai ulang, bukan status final diam.
             self::Start => [ReportExportStatus::Queued, ReportExportStatus::Failed],
-            self::Complete, self::Fail => [ReportExportStatus::Processing],
+            self::Complete, self::Fail => [ReportExportStatus::Running],
             self::Expire => [ReportExportStatus::Completed],
         };
     }
@@ -27,7 +27,7 @@ enum ReportExportTransition: string
     public function to(): ReportExportStatus
     {
         return match ($this) {
-            self::Start => ReportExportStatus::Processing,
+            self::Start => ReportExportStatus::Running,
             self::Complete => ReportExportStatus::Completed,
             self::Fail => ReportExportStatus::Failed,
             self::Expire => ReportExportStatus::Expired,

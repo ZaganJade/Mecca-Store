@@ -377,6 +377,7 @@ it('AC-14.5 unduhan setelah kedaluwarsa mencatat status expired dan menolak akse
 
     $this->actingAs($admin)->get($url)->assertStatus(410);
     expect($export->refresh()->status)->toBe(ReportExportStatus::Expired);
+    Storage::disk('private')->assertMissing('reports/late.csv');
 });
 
 it('AC-14.5 HPP dan profit tidak bocor ke ekspor admin non-owner', function () {
@@ -434,4 +435,55 @@ it('AC-14.5 menolak transisi status export yang tidak ada di FSD', function () {
     expect(fn () => $transitions->handle($export->id, ReportExportTransition::Expire))
         ->toThrow(ValidationException::class);
     expect($export->refresh()->status)->toBe(ReportExportStatus::Queued);
+});
+it('AC-14.5 retries a redelivered export stuck in running', function () {
+    Storage::fake('private');
+    $admin = User::factory()->admin()->create();
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Running,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+        'requested_by' => $admin->id,
+    ]);
+
+    (new BuildReportExport($export->id))->handle(exportKpis(), app(Settings::class));
+
+    expect($export->refresh()->status)->toBe(ReportExportStatus::Completed);
+    Storage::disk('private')->assertExists($export->path);
+});
+
+it('AC-14.5 rejects a start status transition from running', function () {
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Running,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+    ]);
+
+    expect(fn () => app(ApplyReportExportTransition::class)->handle($export->id, ReportExportTransition::Start))
+        ->toThrow(ValidationException::class);
+});
+
+it('AC-14.5 persists the FSD running status for an active export', function () {
+    $export = ReportExport::query()->create([
+        'report' => 'kpi', 'status' => ReportExportStatus::Queued,
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+    ]);
+
+    $started = app(ApplyReportExportTransition::class)->handle($export->id, ReportExportTransition::Start);
+
+    expect($started?->status->value)->toBe('running');
+});
+
+it('AC-14.5 migrates legacy processing exports to the FSD running status', function () {
+    $admin = User::factory()->admin()->create();
+    $exportId = DB::table('report_exports')->insertGetId([
+        'report' => 'kpi', 'status' => 'processing',
+        'period_from' => '2026-12-01', 'period_to' => '2026-12-04',
+        'requested_by' => $admin->id, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $migrations = glob(database_path('migrations/*report_export_running_status.php'));
+    expect($migrations)->not->toBeEmpty();
+
+    $migration = require $migrations[0];
+    $migration->up();
+
+    expect(DB::table('report_exports')->where('id', $exportId)->value('status'))->toBe('running');
 });

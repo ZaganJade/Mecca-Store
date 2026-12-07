@@ -8,7 +8,7 @@ namespace App\Modules\Analytics\Domain;
 enum ReportExportStatus: string
 {
     case Queued = 'queued';
-    case Processing = 'processing';
+    case Running = 'running';
     case Completed = 'completed';
     case Failed = 'failed';
     case Expired = 'expired';
@@ -17,7 +17,7 @@ enum ReportExportStatus: string
     {
         return match ($this) {
             self::Queued => 'Menunggu diproses',
-            self::Processing => 'Sedang disiapkan',
+            self::Running => 'Sedang disiapkan',
             self::Completed => 'Siap diunduh',
             self::Failed => 'Gagal',
             self::Expired => 'Kedaluwarsa',
