@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
+use App\Modules\Shipping\Jobs\PollShipmentTracking;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -13,5 +14,11 @@ Artisan::command('inspire', function () {
 // Dijalankan tiap menit karena expiry dihitung dalam menit dari Settings.
 Schedule::job(new ReleaseExpiredReservations)
     ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Tracking provider diperbarui berkala; satu poll tidak boleh bertumpuk.
+Schedule::job(new PollShipmentTracking)
+    ->everyFiveMinutes()
     ->withoutOverlapping()
     ->onOneServer();

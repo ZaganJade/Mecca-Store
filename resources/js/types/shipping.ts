@@ -52,3 +52,35 @@ export interface FulfillmentPageProps {
         delivery_failed: number;
     };
 }
+
+export interface TrackingTimelineEntry {
+    id: number;
+    status: string;
+    status_label: string;
+    description: string;
+    location: string | null;
+    occurred_at: string;
+}
+
+export interface CustomerTrackingPageProps {
+    tracking: {
+        order_number: string;
+        customer_name: string;
+        payment_method: 'online' | 'cod';
+        status: string;
+        status_label: string;
+        status_description: string;
+        placed_at: string;
+        shipment: {
+            courier: string;
+            service: string;
+            awb: string | null;
+            status: string;
+            status_label: string;
+            packed_at: string | null;
+            handed_over_at: string | null;
+            delivered_at: string | null;
+        } | null;
+        timeline: TrackingTimelineEntry[];
+    };
+}

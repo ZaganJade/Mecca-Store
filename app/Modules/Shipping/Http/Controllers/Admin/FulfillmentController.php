@@ -15,6 +15,8 @@ use App\Modules\Shipping\Actions\HandoverShipment;
 use App\Modules\Shipping\Actions\PackAndCreateShipment;
 use App\Modules\Shipping\Actions\RecordDeliveryOutcome;
 use App\Modules\Shipping\Actions\StartOrderFulfillment;
+use App\Modules\Shipping\Actions\SyncShipmentTracking;
+use App\Modules\Shipping\Actions\UpdateManualAwb;
 use App\Modules\Shipping\Domain\Exceptions\FulfillmentNotAllowed;
 use App\Modules\Shipping\Domain\Exceptions\InvalidShipmentTransition;
 use App\Modules\Shipping\Domain\Shipment;
@@ -280,5 +282,48 @@ final class FulfillmentController extends Controller
         }
 
         return Actor::admin($user->id);
+    }
+
+    public function updateAwb(Request $request, Order $order, UpdateManualAwb $action): RedirectResponse
+    {
+        /** @var array{awb: string, courier?: string|null, service?: string|null} $validated */
+        $validated = $request->validate([
+            'awb' => ['required', 'string', 'max:100'],
+            'courier' => ['nullable', 'string', 'max:50'],
+            'service' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        try {
+            $shipment = $action->handle(
+                order: $order,
+                awb: $validated['awb'],
+                courier: $validated['courier'] ?? null,
+                service: $validated['service'] ?? null,
+                actor: $this->resolveActor($request),
+                ipAddress: $request->ip(),
+            );
+        } catch (FulfillmentNotAllowed $e) {
+            return back()->withErrors(['status' => $e->getMessage()]);
+        }
+
+        return back()->with('success', sprintf('Nomor resi pesanan %s diperbarui menjadi %s.', $order->order_number, $shipment->awb ?? '-'));
+    }
+
+    public function syncTracking(Order $order, SyncShipmentTracking $action): RedirectResponse
+    {
+        /** @var Shipment|null $shipment */
+        $shipment = Shipment::query()->where('order_id', $order->id)->first();
+
+        if ($shipment === null || $shipment->awb === null) {
+            return back()->withErrors(['status' => 'Nomor resi belum tersedia untuk pesanan ini.']);
+        }
+
+        try {
+            $count = $action->handle($shipment);
+        } catch (ProviderException $e) {
+            return back()->withErrors(['status' => $e->getMessage()]);
+        }
+
+        return back()->with('success', sprintf('Sinkronisasi tracking selesai (%d event baru tercatat).', $count));
     }
 }
