@@ -1,7 +1,7 @@
 ---
 id: "13-1"
 title: "Kelola Voucher"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 3 SP |
@@ -40,9 +40,9 @@ So that promosi terkontrol.
 
 ## Tasks
 
-- [ ] Tabel vouchers + target produk/kategori
-- [ ] Form voucher + daftar; audit perubahan
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel vouchers + target produk/kategori
+- [x] Form voucher + daftar; audit perubahan
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
