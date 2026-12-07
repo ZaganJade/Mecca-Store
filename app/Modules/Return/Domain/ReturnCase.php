@@ -82,6 +82,6 @@ class ReturnCase extends Model
     /** @return HasMany<ReturnInspection, $this> */
     public function inspections(): HasMany
     {
-        return $this->hasMany(ReturnInspection::class, 'return_id');
+        return $this->hasMany(ReturnInspection::class, 'return_id')->whereNotNull('return_item_id');
     }
 }
