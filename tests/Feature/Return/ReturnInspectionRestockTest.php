@@ -302,3 +302,25 @@ it('AC-12.4 rejects inspection before receipt and ignores client supplied quanti
         ->and($case->restock_decision)->toBe('not_restocked');
     $this->assertDatabaseCount('stock_movements', 0);
 });
+
+it('AC-12.4 ignores unlinked legacy inspections when completing item inspection', function () {
+    $admin = User::factory()->admin()->create();
+    $variant = ProductVariant::factory()->create();
+    $case = ReturnFixtures::received($admin, $variant);
+    ReturnInspection::query()->create([
+        'return_id' => $case->id,
+        'return_item_id' => null,
+        'event_id' => null,
+        'return_number' => $case->return_number,
+        'product_variant_id' => $variant->id,
+        'quantity' => 1,
+        'result' => InspectionResult::Layak,
+        'inspector_id' => $admin->id,
+    ]);
+
+    app(InspectReturnedItem::class)->handle(
+        $admin, $case->id, $case->return_number, $variant->id, 1, InspectionResult::Layak,
+    );
+
+    expect($case->refresh()->status)->toBe(ReturnStatus::Inspected);
+});
