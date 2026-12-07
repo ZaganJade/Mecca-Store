@@ -44,3 +44,36 @@ Tujuh entri YAML lama (3.1, 7.3, 7.4, 10.1, 10.4, 11.2, 11.3) diselaraskan
 ke status yang **sudah tertulis di file story**, tanpa mencentang task teman atau
 menaikkan satu pun menjadi `done`. Framework BMAD 6.12.4 dipasang lokal dari
 installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
+
+## Titik lanjut persisten — 2026-12-07
+
+- Tujuan tetap: tuntaskan story **Vito** dan dependency yang benar-benar
+  menghambatnya. **9.3 tetap milik Alan**, bukan penugasan Vito.
+- Daftar baseline Vito: 2.1, 2.2, 4.1, 4.2, 5.3, 9.1, 9.2, 11.1,
+  12.3, 12.5, 14.4, 15.3, 16.1. Status lama tidak menggantikan audit alur nyata.
+- Branch integrasi checkout: `story/5-4`, PR #50 menargetkan `main`.
+  Sudah menyertakan main `9fc92c2` (#49) serta review atribusi `95c3014`.
+  Tidak membuat ulang Shipping 8.1/8.2.
+- Setelah build terbaru: 7/7 test tracking Story82 PASS. Percobaan sebelumnya
+  gagal karena manifest lokal belum memuat halaman tracking saat build belum
+  selesai; ini tidak disembunyikan dengan melewati test.
+- Browser 360px setelah sinkronisasi #49: alamat dengan kode pos → pengiriman
+  → ringkasan → konfirmasi order nyata sukses; tanpa overflow/error konsol/
+  request gagal. PHPStan 0 error, tsc/build PASS. Full suite terakhir pada
+  baseline sebelumnya tetap 464/465, satu error workflow #36.
+- Berikutnya: 12.1 (Alan → Vito), 12.2 (Sukma → Vito), lalu hardening dan
+  UI 12.3/12.5 dengan retur/order/shipment/movement nyata. Belum ada kode
+  pengajuan/review retur baru saat checkpoint ini.
+- 16.1 tetap di PR #45; satukan pengujian manual campaign → HTTP checkout
+  setelah dependency #50 tersedia. Jangan menganggap 7 test port/UI lama
+  sudah membuktikan seluruh integrasi.
+- Audit 14.4 yang belum dituntaskan: path ekspor unik per job, pembatasan
+  download ke pemohon yang berwenang, field HPP/profit hanya untuk owner,
+  serta status export mengikuti FSD. Audit ulang story lama Vito sebelum
+  mencentang selesai.
+- Pertanyaan teknis URL evidence/scanner belum menghasilkan persetujuan
+  kebijakan baru. Tetap ikuti SEC-08; jangan mengklaim scanner mock adalah
+  antivirus produksi atau memasukkan secret produksi.
+- `.opencode/` adalah hasil installer lokal, **jangan stage/commit**.
+  Jangan memulihkan workflow, mengubah AC, me-reset pekerjaan tim, atau
+  mendorong langsung ke main. PR dan review manusia tetap diperlukan.
