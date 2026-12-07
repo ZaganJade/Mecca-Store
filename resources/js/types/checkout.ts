@@ -114,4 +114,5 @@ export type CheckoutPageProps = {
     };
     identity: { name: string | null; email: string | null };
     can_place_order: boolean;
+    checkout_token: string | null;
 };

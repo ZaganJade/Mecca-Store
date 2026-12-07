@@ -28,6 +28,7 @@ export default function Checkout({
     preview,
     identity,
     can_place_order,
+    checkout_token,
 }: CheckoutPageProps) {
     const page = usePage();
     const errors = Object.values(page.props.errors ?? {});
@@ -45,7 +46,6 @@ export default function Checkout({
         payment_method: selection?.payment_method ?? 'online',
         confirmed: false,
     });
-
 
     // Ringkasan yang berubah tidak boleh membawa centang konfirmasi lama (AC-5.6).
     useEffect(() => {
@@ -116,6 +116,10 @@ export default function Checkout({
                     className="space-y-4"
                     onSubmit={(event) => {
                         event.preventDefault();
+                        form.transform((data) => ({
+                            ...data,
+                            idempotency_key: checkout_token,
+                        }));
                         form.post(
                             step === 'address'
                                 ? '/checkout/address'
@@ -186,7 +190,7 @@ export default function Checkout({
                                 </div>
                             )}
                             {(Object.keys(labels) as (keyof typeof labels)[])
-                                .filter((key) => !form.data.address_id)
+                                .filter(() => !form.data.address_id)
                                 .map((key) => (
                                     <div key={key} className="grid gap-2">
                                         <Label htmlFor={key}>

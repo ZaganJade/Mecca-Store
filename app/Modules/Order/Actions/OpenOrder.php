@@ -8,6 +8,7 @@ use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderNumber;
 use App\Modules\Order\Domain\OrderStatusHistory;
 use App\Modules\Order\Domain\PaymentMethod;
+use App\Modules\Promotion\Contracts\OrderAttribution;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,6 +23,8 @@ final class OpenOrder
 {
     private const MAX_NUMBER_ATTEMPTS = 5;
 
+    public function __construct(private readonly OrderAttribution $attribution) {}
+
     /**
      * @param  array{
      *     customer_id?: int|null,
@@ -35,6 +38,9 @@ final class OpenOrder
      *     shipping_fee?: int,
      *     total: int,
      *     expires_at?: \DateTimeInterface|null,
+     *     voucher_codes?: list<string>, // applied codes from server-side promotion evaluation
+     *     agent_snapshot?: array<string, mixed>,
+     *     shipping_snapshot?: array<string, mixed>,
      * }  $data
      * @param  list<array{
      *     product_variant_id?: int|null,
@@ -54,6 +60,8 @@ final class OpenOrder
 
         return DB::transaction(function () use ($data, $items, $transition): Order {
             $placedAt = now();
+            $attribution = $this->attribution->current();
+            $voucherCodes = array_values(array_unique($data['voucher_codes'] ?? []));
             $order = $this->createWithUniqueNumber([
                 'customer_id' => $data['customer_id'] ?? null,
                 'customer_name' => $data['customer_name'],
@@ -68,9 +76,14 @@ final class OpenOrder
                 'total' => $data['total'],
                 'expires_at' => $data['expires_at'] ?? null,
                 'placed_at' => $placedAt,
+                ...$attribution->toArray(),
+                'voucher_codes' => $voucherCodes,
+                'agent_snapshot' => $data['agent_snapshot'] ?? null,
+                'shipping_snapshot' => $data['shipping_snapshot'] ?? null,
             ]);
 
             $order->items()->createMany($items);
+            $this->attribution->record($order->id, $attribution, $voucherCodes);
 
             OrderStatusHistory::query()->create([
                 'order_id' => $order->id,

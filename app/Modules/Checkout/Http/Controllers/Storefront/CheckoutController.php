@@ -3,12 +3,17 @@
 namespace App\Modules\Checkout\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Checkout\Actions\BuildCheckoutPreview;
+use App\Modules\Checkout\Actions\PlaceCheckout;
 use App\Modules\Checkout\Actions\ResolveCurrentCart;
+use App\Modules\Checkout\Domain\CheckoutAttempt;
+use App\Modules\Checkout\Domain\CheckoutReview;
 use App\Modules\Checkout\Http\Resources\CheckoutPreviewResource;
 use App\Modules\Customer\Contracts\ShippingAddresses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,7 +24,7 @@ class CheckoutController extends Controller
         private readonly ResolveCurrentCart $carts,
         private readonly BuildCheckoutPreview $preview,
         private readonly ShippingAddresses $addresses,
-        private readonly \App\Modules\Administration\Contracts\Settings $settings,
+        private readonly Settings $settings,
     ) {}
 
     public function show(Request $request): Response|RedirectResponse
@@ -30,10 +35,15 @@ class CheckoutController extends Controller
         }
         $draft = $request->session()->get('checkout.draft');
         $selection = $request->session()->get('checkout.selection');
+        if ($draft !== null && ($draft['cart_id'] ?? null) !== $cart->id) {
+            $request->session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review', 'checkout.token']);
+            $draft = null;
+            $selection = null;
+        }
         try {
             $preview = $this->preview->handle($cart, $request->user(), $draft['address'] ?? null, $selection);
         } catch (ValidationException $exception) {
-            $request->session()->forget(['checkout.selection', 'checkout.review']);
+            $request->session()->forget(['checkout.selection', 'checkout.review', 'checkout.token']);
 
             return to_route('cart.index')->withErrors($exception->errors());
         }
@@ -44,7 +54,8 @@ class CheckoutController extends Controller
             'draft' => $draft, 'selection' => $selection,
             'preview' => (new CheckoutPreviewResource($preview))->resolve($request),
             'identity' => ['name' => $request->user()?->name, 'email' => $request->user()?->email],
-            'can_place_order' => false,
+            'can_place_order' => true,
+            'checkout_token' => $request->session()->get('checkout.token'),
         ]);
     }
 
@@ -80,6 +91,7 @@ class CheckoutController extends Controller
         $area = is_array($areas) ? ($areas[$address['postal_code']] ?? null) : null;
         $address['area_code'] = is_string($area) && trim($area) !== '' ? $area : null;
         $draft = [
+            'cart_id' => $this->carts->handle($request)->id,
             'customer_name' => $viewer !== null ? $viewer->name : $address['recipient_name'],
             'customer_email' => $viewer !== null ? $viewer->email : $data['customer_email'],
             'address' => $address,
@@ -87,7 +99,7 @@ class CheckoutController extends Controller
         // Quote dilakukan sebelum menyimpan draft agar kegagalan tidak menghasilkan state setengah jadi.
         $this->preview->handle($this->carts->handle($request), $request->user(), $address);
         $request->session()->put('checkout.draft', $draft);
-        $request->session()->forget(['checkout.selection', 'checkout.review']);
+        $request->session()->forget(['checkout.selection', 'checkout.review', 'checkout.token']);
 
         return to_route('checkout.show');
     }
@@ -98,22 +110,47 @@ class CheckoutController extends Controller
             'courier' => ['required', 'string', 'max:100'],
             'service' => ['required', 'string', 'max:100'],
             'payment_method' => ['required', 'in:online,cod'],
+            'voucher_code' => ['nullable', 'string', 'max:100'],
         ]);
         $draft = $request->session()->get('checkout.draft');
-        if (! is_array($draft)) {
+        $cart = $this->carts->handle($request);
+        if (! is_array($draft) || ($draft['cart_id'] ?? null) !== $cart->id) {
             throw ValidationException::withMessages(['address' => 'Isi alamat terlebih dahulu.']);
         }
-        $preview = $this->preview->handle($this->carts->handle($request), $request->user(), $draft['address'], $selection);
+        $preview = $this->preview->handle($cart, $request->user(), $draft['address'], $selection);
+        $attempt = CheckoutAttempt::query()->create([
+            'token' => (string) Str::uuid(), 'cart_id' => $cart->id,
+            'review_hash' => CheckoutReview::fingerprint($cart->id, $draft, $selection, $preview),
+        ]);
         $request->session()->put('checkout.selection', $selection);
         $request->session()->put('checkout.review', $preview);
+        $request->session()->put('checkout.token', $attempt->token);
 
         return to_route('checkout.show');
     }
 
     public function restart(Request $request): RedirectResponse
     {
-        $request->session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review']);
+        $request->session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review', 'checkout.token']);
 
         return to_route('checkout.show');
+    }
+
+    public function store(Request $request, PlaceCheckout $place): RedirectResponse
+    {
+        $data = $request->validate(['confirmed' => ['accepted'], 'idempotency_key' => ['required', 'uuid']]);
+        try {
+            $result = $place->handle(
+                $this->carts->handle($request), $request->user(), $data['idempotency_key'],
+                $request->session()->get('checkout.draft'), $request->session()->get('checkout.selection'),
+            );
+        } catch (ValidationException $exception) {
+            $request->session()->forget(['checkout.selection', 'checkout.review', 'checkout.token']);
+
+            return to_route('checkout.show')->withErrors($exception->errors());
+        }
+        $request->session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review', 'checkout.token']);
+
+        return redirect()->to($result->confirmationUrl)->with('success', 'Pesanan berhasil dibuat.');
     }
 }
