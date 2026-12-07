@@ -70,7 +70,8 @@ installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
 - Audit 14.4 (2026-12-07): path unik per export id, unduhan signed + pemohon,
   formula injection, isolasi PDF sudah terjaga. Tiga celah ditutup di
   `fix/14-4-export-audit`: expiry status/job + hapus berkas, HPP/profit
-  owner-only di CSV, dan prefill periode. 19 test Analytics PASS, PHPStan 0.
+  owner-only di CSV, dan prefill periode. 52 test terfokus PASS; full suite
+  491/492 PASS, satu error baseline workflow #36; PHPStan 0 error.
 - Audit 15.3: route owner-only, filter objek/pengguna/waktu, masking saat tulis
   dan baca data lama, log append-only. Tidak ada perubahan kode diperlukan.
 - Audit 16.1: #45 sudah merged; tidak ada panggilan jaringan, API disabled,
