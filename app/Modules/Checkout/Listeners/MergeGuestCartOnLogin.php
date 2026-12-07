@@ -20,7 +20,7 @@ final class MergeGuestCartOnLogin
     {
 
         // Identitas berganti: draft checkout tamu tidak dipakai ulang oleh akun (AC-5.1).
-        session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review']);
+        session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review', 'checkout.token']);
         $token = session(ResolveCurrentCart::SESSION_KEY);
 
         if (! is_string($token) || $token === '') {

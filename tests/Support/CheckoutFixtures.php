@@ -8,6 +8,7 @@ use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Checkout\Actions\AddItemToCart;
 use App\Modules\Checkout\Domain\Cart;
 use App\Modules\Inventory\Domain\StockBalance;
+use LogicException;
 use Tests\TestCase;
 
 final class CheckoutFixtures
@@ -31,11 +32,16 @@ final class CheckoutFixtures
     /** @return array<string, string> */
     public static function address(?string $area = null): array
     {
+        $settings = app(Settings::class);
+        $postalCode = array_search($area ?? $settings->get('shipping.origin_area'), $settings->get('shipping.postal_code_areas'), true);
+        if ($postalCode === false) {
+            throw new LogicException('Area fixture harus memiliki pemetaan kode pos dari Settings.');
+        }
+
         return [
             'customer_email' => 'fixture@example.test', 'recipient_name' => 'Fixture',
             'phone' => '081200000000', 'address_line' => 'Alamat fixture', 'city' => 'Fixture',
-            'province' => 'Fixture', 'postal_code' => '00000',
-            'area_code' => $area ?? app(Settings::class)->get('shipping.origin_area'),
+            'province' => 'Fixture', 'postal_code' => (string) $postalCode,
         ];
     }
 

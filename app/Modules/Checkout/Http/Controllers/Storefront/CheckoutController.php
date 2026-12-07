@@ -3,6 +3,7 @@
 namespace App\Modules\Checkout\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Checkout\Actions\BuildCheckoutPreview;
 use App\Modules\Checkout\Actions\PlaceCheckout;
 use App\Modules\Checkout\Actions\ResolveCurrentCart;
@@ -23,7 +24,7 @@ class CheckoutController extends Controller
         private readonly ResolveCurrentCart $carts,
         private readonly BuildCheckoutPreview $preview,
         private readonly ShippingAddresses $addresses,
-        private readonly \App\Modules\Administration\Contracts\Settings $settings,
+        private readonly Settings $settings,
     ) {}
 
     public function show(Request $request): Response|RedirectResponse
