@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 
 /**
- * Mengirim email peristiwa order utama (FR-021) sekali per event_id.
+ * Mengirim email peristiwa order dan shipment (FR-021) sekali per event_id.
  *
  * Membaca order hanya untuk isi email; tidak mengubah status order.
  */
@@ -28,11 +28,15 @@ final class OrderEmailNotifier
         'order.placed' => 'Order %s diterima',
         'order.paid' => 'Pembayaran order %s diterima',
         'order.cancelled' => 'Order %s dibatalkan',
+        'shipment.status_changed' => 'Status pengiriman order %s diperbarui',
     ];
 
     public function __construct(private readonly EmailPort $email) {}
 
-    public function notify(string $eventId, int $orderId, string $template): void
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    public function notify(string $eventId, int $orderId, string $template, array $context = []): void
     {
         // Lock tetap aktif sampai setelah timeout job dan habis sebelum retry_after default (90 detik).
         $lock = Cache::lock("notifications:order-email:{$eventId}", self::RETRY_BACKOFF_SECONDS);
@@ -42,13 +46,16 @@ final class OrderEmailNotifier
         }
 
         try {
-            $this->deliver($eventId, $orderId, $template);
+            $this->deliver($eventId, $orderId, $template, $context);
         } finally {
             $lock->release();
         }
     }
 
-    private function deliver(string $eventId, int $orderId, string $template): void
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function deliver(string $eventId, int $orderId, string $template, array $context): void
     {
         if (NotificationDelivery::query()->where('event_id', $eventId)->where('status', 'sent')->exists()) {
             return;
@@ -77,7 +84,7 @@ final class OrderEmailNotifier
             $messageId = $this->email->send(new EmailMessage(
                 to: $order->customer_email,
                 template: $template,
-                data: $this->data($order, $template),
+                data: $this->data($order, $template, $context),
                 idempotencyKey: $eventId,
             ));
         } catch (ProviderException $e) {
@@ -94,11 +101,12 @@ final class OrderEmailNotifier
     }
 
     /**
+     * @param  array<string, mixed>  $context
      * @return array<string, mixed>
      */
-    private function data(Order $order, string $template): array
+    private function data(Order $order, string $template, array $context): array
     {
-        return [
+        $data = [
             'subject' => sprintf(self::SUBJECTS[$template] ?? 'Order %s', $order->order_number),
             'customerName' => $order->customer_name,
             'orderNumber' => $order->order_number,
@@ -112,8 +120,10 @@ final class OrderEmailNotifier
                 'quantity' => $item->quantity,
             ])->all(),
             'url' => $order->customer_id !== null
-                ? route('orders.show', $order)
+                ? route($template === 'shipment.status_changed' ? 'orders.tracking.show' : 'orders.show', $order)
                 : URL::signedRoute('orders.confirmation', $order, now()->addDays(30)),
         ];
+
+        return array_replace($data, $context);
     }
 }

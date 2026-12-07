@@ -35,6 +35,12 @@ export interface FulfillmentOrderItem {
 
 export interface FulfillmentPageProps {
     orders: FulfillmentOrderItem[];
+    pagination: {
+        current_page: number;
+        last_page: number;
+        previous_url: string | null;
+        next_url: string | null;
+    };
     filters: {
         status: string;
     };

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Shipping\Contracts\Data;
+namespace App\Modules\Shipping\Contracts;
 
 use App\Modules\Shipping\Domain\ShipmentStatus;
 use Carbon\CarbonImmutable;

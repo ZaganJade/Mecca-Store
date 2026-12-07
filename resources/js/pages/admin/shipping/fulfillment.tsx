@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FulfillmentOrderItem, FulfillmentPageProps } from '@/types/shipping';
 
@@ -31,7 +31,7 @@ function formatRupiah(amount: number): string {
     }).format(amount);
 }
 
-export default function FulfillmentPage({ orders, filters, summary }: FulfillmentPageProps) {
+export default function FulfillmentPage({ orders, filters, summary, pagination }: FulfillmentPageProps) {
     const { props } = usePage<{
         flash?: { success?: string; status?: string; error?: string };
         errors?: Record<string, string>;
@@ -419,6 +419,14 @@ export default function FulfillmentPage({ orders, filters, summary }: Fulfillmen
                     </>
                 )}
             </div>
+
+                {pagination.last_page > 1 && (
+                    <nav aria-label="Halaman fulfillment" className="flex flex-wrap items-center justify-center gap-4 text-sm">
+                        {pagination.previous_url ? <Link href={pagination.previous_url} className="underline">Sebelumnya</Link> : <span aria-disabled="true" className="text-neutral-400">Sebelumnya</span>}
+                        <span>Halaman {pagination.current_page} dari {pagination.last_page}</span>
+                        {pagination.next_url ? <Link href={pagination.next_url} className="underline">Berikutnya</Link> : <span aria-disabled="true" className="text-neutral-400">Berikutnya</span>}
+                    </nav>
+                )}
 
             {activeModal && (
                 <div

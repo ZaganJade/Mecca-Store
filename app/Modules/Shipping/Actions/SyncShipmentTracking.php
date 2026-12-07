@@ -2,10 +2,6 @@
 
 namespace App\Modules\Shipping\Actions;
 
-use App\Modules\Order\Contracts\OrderTransitions;
-use App\Modules\Order\Domain\Actor;
-use App\Modules\Order\Domain\OrderStatus;
-use App\Modules\Order\Domain\OrderTransition;
 use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
 use App\Modules\Shipping\Domain\Shipment;
@@ -18,10 +14,7 @@ use Illuminate\Support\Str;
 
 final class SyncShipmentTracking
 {
-    public function __construct(
-        private readonly TrackingPort $trackingPort,
-        private readonly OrderTransitions $orderTransitions,
-    ) {}
+    public function __construct(private readonly TrackingPort $trackingPort) {}
 
     public function handle(Shipment $shipment): int
     {
@@ -38,7 +31,7 @@ final class SyncShipmentTracking
 
         return DB::transaction(function () use ($shipment, $events): int {
             /** @var Shipment $locked */
-            $locked = Shipment::query()->with('order')->lockForUpdate()->findOrFail($shipment->id);
+            $locked = Shipment::query()->lockForUpdate()->findOrFail($shipment->id);
             $recordedCount = 0;
 
             foreach ($events as $event) {
@@ -88,8 +81,6 @@ final class SyncShipmentTracking
 
                 $locked->save();
 
-                $this->syncOrderStatus($locked, $event->mappedStatus, $event->description);
-
                 ShipmentStatusChanged::dispatch(
                     eventId: (string) Str::ulid(),
                     shipmentId: $locked->id,
@@ -103,26 +94,5 @@ final class SyncShipmentTracking
 
             return $recordedCount;
         });
-    }
-
-    private function syncOrderStatus(Shipment $shipment, ShipmentStatus $target, string $reason): void
-    {
-        $orderStatus = $shipment->order->status;
-
-        if ($target === ShipmentStatus::Delivered && $orderStatus === OrderStatus::Shipped) {
-            $this->orderTransitions->apply(
-                orderId: $shipment->order_id,
-                transition: OrderTransition::Deliver,
-                actor: Actor::system(),
-                reason: $reason,
-            );
-        } elseif ($target === ShipmentStatus::Failed && $orderStatus === OrderStatus::Shipped) {
-            $this->orderTransitions->apply(
-                orderId: $shipment->order_id,
-                transition: OrderTransition::FailDelivery,
-                actor: Actor::system(),
-                reason: $reason,
-            );
-        }
     }
 }

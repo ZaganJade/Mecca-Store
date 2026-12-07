@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Shipping\Contracts\Data;
+namespace App\Modules\Shipping\Contracts;
 
 final readonly class ShippingQuoteRequest
 {

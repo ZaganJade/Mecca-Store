@@ -2,7 +2,7 @@
 
 namespace App\Modules\Shipping\Infrastructure;
 
-use App\Modules\Shipping\Contracts\Data\TrackingEvent;
+use App\Modules\Shipping\Contracts\TrackingEvent;
 use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\ShipmentStatus;
 use App\Support\ProviderException;

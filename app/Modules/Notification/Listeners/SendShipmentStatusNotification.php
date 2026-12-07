@@ -4,6 +4,7 @@ namespace App\Modules\Notification\Listeners;
 
 use App\Modules\Notification\Infrastructure\OrderEmailNotifier;
 use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
+use App\Modules\Shipping\Domain\ShipmentStatus;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 final class SendShipmentStatusNotification implements ShouldQueue
@@ -18,10 +19,16 @@ final class SendShipmentStatusNotification implements ShouldQueue
 
     public function handle(ShipmentStatusChanged $event): void
     {
-        $template = match ($event->toStatus) {
-            default => 'order.placed',
-        };
+        $status = ShipmentStatus::tryFrom($event->toStatus);
 
-        $this->notifier->notify($event->eventId, $event->orderId, $template);
+        $this->notifier->notify(
+            eventId: $event->eventId,
+            orderId: $event->orderId,
+            template: 'shipment.status_changed',
+            context: [
+                'shipmentStatusLabel' => $status?->label() ?? $event->toStatus,
+                'shipmentReason' => $event->reason,
+            ],
+        );
     }
 }

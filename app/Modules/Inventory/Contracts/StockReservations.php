@@ -29,4 +29,9 @@ interface StockReservations
     public function release(int $orderId, string $reason): void;
 
     public function commit(int $orderId): void;
+
+    /**
+     * True only after at least one reservation exists and all quantities were committed.
+     */
+    public function isCommitted(int $orderId): bool;
 }

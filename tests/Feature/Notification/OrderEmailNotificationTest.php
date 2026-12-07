@@ -6,6 +6,7 @@ use App\Modules\Notification\Domain\EmailMessage;
 use App\Modules\Notification\Domain\NotificationDelivery;
 use App\Modules\Notification\Infrastructure\OrderEmailNotifier;
 use App\Modules\Notification\Infrastructure\TemplatedEmail;
+use App\Modules\Notification\Listeners\SendShipmentStatusNotification;
 use App\Modules\Order\Actions\OpenOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Domain\Actor;
@@ -13,7 +14,10 @@ use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
+use App\Modules\Shipping\Domain\ShipmentStatus;
 use App\Support\ProviderException;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -180,4 +184,40 @@ it('AC-7.7 links guest emails to a signed confirmation page', function () {
     placeOrderForEmail();
 
     Mail::assertSent(TemplatedEmail::class, fn (TemplatedEmail $mail) => str_contains($mail->payload['url'], 'signature='));
+});
+
+it('emails shipment status changes with a shipment-specific template and tracking link', function () {
+    $customer = User::factory()->create();
+    $order = placeOrderForEmail($customer->email, $customer->id);
+    $event = new ShipmentStatusChanged(
+        eventId: 'shipment-email-event-1',
+        shipmentId: 1,
+        orderId: $order->id,
+        fromStatus: ShipmentStatus::InTransit->value,
+        toStatus: ShipmentStatus::Delivered->value,
+        reason: 'Paket diterima.',
+        occurredAt: CarbonImmutable::now(),
+    );
+
+    app(SendShipmentStatusNotification::class)->handle($event);
+
+    Mail::assertSent(TemplatedEmail::class, fn (TemplatedEmail $mail): bool => $mail->hasTo($customer->email)
+        && $mail->template === 'shipment.status_changed'
+        && $mail->subjectLine === "Status pengiriman order {$order->order_number} diperbarui"
+        && $mail->payload['shipmentStatusLabel'] === ShipmentStatus::Delivered->label()
+        && $mail->payload['url'] === route('orders.tracking.show', $order));
+});
+
+it('renders the shipment status email template', function () {
+    $html = (new TemplatedEmail('shipment.status_changed', 'Status shipment', [
+        'customerName' => 'Sari Wulandari',
+        'orderNumber' => 'ORD-SHIP-1',
+        'shipmentStatusLabel' => 'Dalam perjalanan',
+        'shipmentReason' => 'Paket sudah tiba di hub.',
+        'url' => 'https://example.test/tracking',
+    ]))->render();
+
+    expect($html)->toContain('ORD-SHIP-1')
+        ->and($html)->toContain('Dalam perjalanan')
+        ->and($html)->toContain('Paket sudah tiba di hub.');
 });

@@ -3,10 +3,12 @@
 namespace App\Modules\Shipping\Actions;
 
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Inventory\Contracts\StockReservations;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Actor;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderTransition;
+use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
 use App\Modules\Shipping\Domain\Exceptions\FulfillmentNotAllowed;
 use App\Modules\Shipping\Domain\Shipment;
@@ -20,6 +22,7 @@ final class HandoverShipment
     public function __construct(
         private readonly OrderTransitions $orderTransitions,
         private readonly AuditLog $auditLog,
+        private readonly StockReservations $stockReservations,
     ) {}
 
     public function handle(
@@ -37,6 +40,11 @@ final class HandoverShipment
 
             if ($shipment === null) {
                 throw FulfillmentNotAllowed::shipmentMissing($order->order_number);
+            }
+
+            if ($order->payment_method === PaymentMethod::Cod
+                && ! $this->stockReservations->isCommitted($order->id)) {
+                throw FulfillmentNotAllowed::codStockNotCommitted($order->order_number);
             }
 
             $before = [

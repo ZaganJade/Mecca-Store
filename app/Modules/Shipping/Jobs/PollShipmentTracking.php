@@ -50,6 +50,9 @@ final class PollShipmentTracking implements ShouldQueue
                     'error_code' => $e->errorCode,
                     'retryable' => $e->retryable,
                 ]);
+                if ($e->retryable) {
+                    throw $e;
+                }
             }
         }
     }

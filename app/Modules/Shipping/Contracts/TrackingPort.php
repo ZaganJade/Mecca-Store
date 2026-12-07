@@ -2,7 +2,6 @@
 
 namespace App\Modules\Shipping\Contracts;
 
-use App\Modules\Shipping\Contracts\Data\TrackingEvent;
 
 interface TrackingPort
 {

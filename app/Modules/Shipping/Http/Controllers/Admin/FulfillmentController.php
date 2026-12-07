@@ -76,6 +76,12 @@ final class FulfillmentController extends Controller
             'filters' => [
                 'status' => $statusFilter,
             ],
+            'pagination' => [
+                'current_page' => $orders->currentPage(),
+                'last_page' => $orders->lastPage(),
+                'previous_url' => $orders->previousPageUrl(),
+                'next_url' => $orders->nextPageUrl(),
+            ],
             'summary' => [
                 'confirmed' => Order::query()->where('status', OrderStatus::Confirmed)->count(),
                 'processing' => Order::query()->where('status', OrderStatus::Processing)->count(),

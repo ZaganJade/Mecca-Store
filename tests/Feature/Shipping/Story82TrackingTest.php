@@ -2,19 +2,27 @@
 
 use App\Models\User;
 use App\Modules\Identity\Domain\Enums\UserRole;
+use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Order\Domain\PaymentMethod;
+use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
 use App\Modules\Payment\Domain\CodSettlement;
 use App\Modules\Payment\Domain\CodSettlementStatus;
 use App\Modules\Payment\Domain\Payment;
 use App\Modules\Payment\Domain\PaymentStatus;
 use App\Modules\Payment\Domain\ReconciliationItem;
+use App\Modules\Shipping\Actions\SyncShipmentTracking;
+use App\Modules\Shipping\Contracts\TrackingEvent;
+use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
 use App\Modules\Shipping\Domain\Events\ShipmentStatusChanged;
 use App\Modules\Shipping\Domain\Shipment;
 use App\Modules\Shipping\Domain\ShipmentStatus;
 use App\Modules\Shipping\Jobs\PollShipmentTracking;
+use App\Support\ProviderException;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -72,7 +80,7 @@ it('AC-8.3 lets order owner view friendly tracking timeline with Inertia and blo
 });
 
 it('AC-8.4 & AC-8.5 allows manual AWB entry, polls TrackingPort idempotently, and dispatches ShipmentStatusChanged', function () {
-    Event::fake([ShipmentCreated::class, ShipmentStatusChanged::class]);
+    Event::fake([ShipmentCreated::class]);
 
     $admin = makeTrackingAdmin();
     $order = Order::factory()->create([
@@ -121,7 +129,6 @@ it('AC-8.4 & AC-8.5 allows manual AWB entry, polls TrackingPort idempotently, an
     expect($order->refresh()->status)->toBe(OrderStatus::Delivered);
     expect($shipment->trackingEvents()->count())->toBe(3);
 
-    Event::assertDispatched(ShipmentStatusChanged::class, fn (ShipmentStatusChanged $event): bool => $event->orderId === $order->id && $event->toStatus === ShipmentStatus::Delivered->value);
 });
 
 it('AC-8.6 opens COD reconciliation item automatically when COD delivery fails for RTS', function () {
@@ -172,4 +179,98 @@ it('AC-8.6 opens COD reconciliation item automatically when COD delivery fails f
         'expected_amount' => 320000,
         'received_amount' => 0,
     ]);
+});
+
+it('schedules recurring shipment tracking polls', function () {
+    $scheduled = collect(app(Schedule::class)->events())->first(
+        fn ($event): bool => str_contains((string) $event->command, PollShipmentTracking::class)
+            || ($event->description ?? '') === PollShipmentTracking::class,
+    );
+
+    expect($scheduled)->not->toBeNull()
+        ->and($scheduled->expression)->toBe('*/5 * * * *');
+});
+
+it('rethrows retryable tracking provider failures so the queue retries the poll', function () {
+    $order = Order::factory()->create([
+        'payment_method' => PaymentMethod::Online,
+        'status' => OrderStatus::Shipped,
+    ]);
+    $shipment = Shipment::query()->create([
+        'order_id' => $order->id,
+        'courier' => 'jne',
+        'service' => 'REG',
+        'awb' => 'JNE-RETRY-1',
+        'status' => ShipmentStatus::PickedUp,
+        'idempotency_key' => 'poll-retry-'.$order->id,
+    ]);
+    $trackingPort = Mockery::mock(TrackingPort::class);
+    $trackingPort->shouldReceive('track')
+        ->once()
+        ->with('jne', 'JNE-RETRY-1')
+        ->andThrow(new ProviderException('tracking_unavailable', retryable: true));
+    app()->instance(TrackingPort::class, $trackingPort);
+
+    expect(fn () => (new PollShipmentTracking($shipment->id))->handle(app(SyncShipmentTracking::class)))
+        ->toThrow(ProviderException::class);
+});
+
+it('keeps Order transitions in the Order module when tracking updates a shipment', function () {
+    Event::fake([ShipmentStatusChanged::class]);
+    $order = Order::factory()->create([
+        'payment_method' => PaymentMethod::Online,
+        'status' => OrderStatus::Shipped,
+    ]);
+    $shipment = Shipment::query()->create([
+        'order_id' => $order->id,
+        'courier' => 'jne',
+        'service' => 'REG',
+        'awb' => 'JNE-TRACK-1',
+        'status' => ShipmentStatus::PickedUp,
+        'idempotency_key' => 'track-order-owner-'.$order->id,
+    ]);
+    $trackingPort = Mockery::mock(TrackingPort::class);
+    $trackingPort->shouldReceive('track')->once()->andReturn([
+        new TrackingEvent(
+            rawStatus: 'DELIVERED',
+            mappedStatus: ShipmentStatus::Delivered,
+            description: 'Paket diterima.',
+            location: 'Surabaya',
+            occurredAt: CarbonImmutable::now(),
+            rawPayload: ['code' => 'DELIVERED'],
+        ),
+    ]);
+    app()->instance(TrackingPort::class, $trackingPort);
+    $orderTransitions = Mockery::mock(OrderTransitions::class);
+    $orderTransitions->shouldNotReceive('apply');
+    app()->instance(OrderTransitions::class, $orderTransitions);
+
+    app(SyncShipmentTracking::class)->handle($shipment);
+
+    expect($shipment->fresh()->status)->toBe(ShipmentStatus::Delivered)
+        ->and($order->fresh()->status)->toBe(OrderStatus::Shipped);
+    Event::assertDispatched(ShipmentStatusChanged::class, fn (ShipmentStatusChanged $event): bool => $event->orderId === $order->id);
+});
+
+it('applies shipment terminal transitions through an idempotent Order listener', function () {
+    $order = Order::factory()->create([
+        'payment_method' => PaymentMethod::Online,
+        'status' => OrderStatus::Shipped,
+    ]);
+    $event = new ShipmentStatusChanged(
+        eventId: 'shipment-status-delivered-1',
+        shipmentId: 1,
+        orderId: $order->id,
+        fromStatus: ShipmentStatus::PickedUp->value,
+        toStatus: ShipmentStatus::Delivered->value,
+        reason: 'Paket diterima.',
+        occurredAt: CarbonImmutable::now(),
+    );
+    $listener = app(UpdateOrderStatusOnShipmentStatusChanged::class);
+
+    $listener->handle($event);
+    $listener->handle($event);
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Delivered);
+    $this->assertDatabaseCount('order_status_histories', 1);
 });
