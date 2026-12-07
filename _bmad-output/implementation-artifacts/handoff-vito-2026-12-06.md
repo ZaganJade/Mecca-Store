@@ -15,7 +15,7 @@
 | Story | PIC asal → pelaksana | Progress aktual | PR / bukti |
 |---|---|---|---|
 | 13.3 | Alan → Vito | Session → HTTP checkout 5.4 → snapshot order/rekap Analytics; bukan hanya pemanggilan action manual | #44; test placement/rollback + 9 test atribusi PASS |
-| 16.1 | Vito | Port mock manual + UI campaign, permission/audit; tetap terpisah di branch story/16-1 | #45; 7 test tambahan dan browser 390px PASS; belum digabung ke branch checkout ini |
+| 16.1 | Vito | Port mock manual + UI campaign, permission/audit | #45 merged ke main 81c5e01; test ManualCampaign 7 PASS; status story dirapikan terpisah |
 | 5.2 | Alan → Vito | ShippingPort quote dari Settings dan integrasi preview/submit; backfill upgrade dari review tim dipertahankan | #46 merged; pengujian ikut suite integrasi di #50 |
 | 5.1 | Faza → Vito | Alamat scoped → kurir → ringkasan server; perbaikan area dari kode pos dan COD per tarif dari tim dipertahankan | #47 merged; browser 360px tanpa overflow/error |
 | 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | #50; full suite 464/465 PASS (1 error workflow baseline); PHPStan/tsc/build PASS; browser sampai order nyata |
@@ -67,10 +67,15 @@ installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
 - 16.1 tetap di PR #45; satukan pengujian manual campaign → HTTP checkout
   setelah dependency #50 tersedia. Jangan menganggap 7 test port/UI lama
   sudah membuktikan seluruh integrasi.
-- Audit 14.4 yang belum dituntaskan: path ekspor unik per job, pembatasan
-  download ke pemohon yang berwenang, field HPP/profit hanya untuk owner,
-  serta status export mengikuti FSD. Audit ulang story lama Vito sebelum
-  mencentang selesai.
+- Audit 14.4 (2026-12-07): path unik per export id, unduhan signed + pemohon,
+  formula injection, isolasi PDF sudah terjaga. Tiga celah ditutup di
+  `fix/14-4-export-audit`: expiry status/job + hapus berkas, HPP/profit
+  owner-only di CSV, dan prefill periode. 19 test Analytics PASS, PHPStan 0.
+- Audit 15.3: route owner-only, filter objek/pengguna/waktu, masking saat tulis
+  dan baca data lama, log append-only. Tidak ada perubahan kode diperlukan.
+- Audit 16.1: #45 sudah merged; tidak ada panggilan jaringan, API disabled,
+  permission server-side, UTM/audit teruji. Story/sprint status masih tertulis
+  ready-for-dev dan akan dirapikan tanpa mengubah AC.
 - Pertanyaan teknis URL evidence/scanner belum menghasilkan persetujuan
   kebijakan baru. Tetap ikuti SEC-08; jangan mengklaim scanner mock adalah
   antivirus produksi atau memasukkan secret produksi.
