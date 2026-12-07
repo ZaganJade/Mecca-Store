@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Analytics\Jobs\ExpireReportExports;
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
 use App\Modules\Shipping\Jobs\PollShipmentTracking;
 use Illuminate\Foundation\Inspiring;
@@ -13,6 +14,12 @@ Artisan::command('inspire', function () {
 // Reservasi yang lewat expires_at dilepas otomatis (T-O04, ARC-03).
 // Dijalankan tiap menit karena expiry dihitung dalam menit dari Settings.
 Schedule::job(new ReleaseExpiredReservations)
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Masa berlaku file ekspor ditutup otomatis (FSD 5.3.6).
+Schedule::job(new ExpireReportExports)
     ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();

@@ -4,9 +4,11 @@ namespace App\Modules\Analytics\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Analytics\Actions\ApplyReportExportTransition;
 use App\Modules\Analytics\Domain\KpiPeriod;
 use App\Modules\Analytics\Domain\ReportExport;
 use App\Modules\Analytics\Domain\ReportExportStatus;
+use App\Modules\Analytics\Domain\ReportExportTransition;
 use App\Modules\Analytics\Jobs\BuildReportExport;
 use App\Support\JakartaTime;
 use Illuminate\Http\RedirectResponse;
@@ -77,15 +79,27 @@ class ReportExportController extends Controller
 
         return redirect()
             ->route('admin.analytics.exports.index')
-            ->with('status', 'Ekspor sedang disiapkan. Muat ulang halaman untuk melihat hasilnya.');
+            ->with('status', 'Ekspor sedang disiapkan. Muat ulang halaman untuk melihat hasilnya.')
+            ->with('export_period', ['from' => $data['from'], 'to' => $data['to']]);
     }
 
-    public function download(Request $request, ReportExport $export): StreamedResponse
-    {
+    public function download(
+        Request $request,
+        ReportExport $export,
+        ApplyReportExportTransition $transitions,
+    ): StreamedResponse {
         // Signed URL membatasi siapa dan sampai kapan berkas bisa diambil.
         abort_unless($request->hasValidSignature(), 403);
         abort_unless($export->requested_by === $request->user()->id, 403);
-        abort_unless($export->isDownloadable(), 410);
+
+        if ($export->status === ReportExportStatus::Completed && ! $export->isDownloadable()) {
+            $expired = $transitions->handle($export->id, ReportExportTransition::Expire);
+            if ($expired?->status === ReportExportStatus::Expired && $expired->path !== null) {
+                Storage::disk('private')->delete($expired->path);
+            }
+        }
+
+        abort_unless($export->refresh()->isDownloadable(), 410);
         abort_unless($export->path !== null && Storage::disk('private')->exists($export->path), 404);
 
         return Storage::disk('private')->download(

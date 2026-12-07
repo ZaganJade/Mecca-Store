@@ -39,13 +39,22 @@ So that data dapat diolah di luar sistem.
 
 ## Tasks
 
-- [x] Export job async (status queued → completed/expired) ke disk `private`
+- [x] Export job async (queued → running → completed/failed; completed → expired) ke disk `private`
 - [x] Tombol ekspor di dashboard/tabel; unduh via signed URL
 - [x] Ekspor PII butuh konfirmasi (AKS-11)
 - [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Audit: expiry otomatis, cakupan pemohon, dan HPP/profit owner-only
 
 ## Dev Notes
 
+- Audit menemukan tiga celah: status tidak menjadi `expired` saat file lewat
+  masa berlaku, HPP/profit ikut di CSV untuk admin non-owner, dan periode tidak
+  terisi ulang setelah permintaan. Sekarang status mengikuti FSD 5.3.6
+  (`queued → running → completed/failed`, `completed → expired`); job expiry
+  tiap menit menghapus file privat, unduhan terlambat mencatat `expired`, dan
+  HPP/profit hanya disertakan untuk Owner. Ekspor selesai tanpa `expires_at`
+  (data lama) tidak bisa diunduh. Path unik per export ID, unduhan signed dan
+  dibatasi ke pemohon.
 - Format: CSV saja. FR-041 berbunyi "CSV atau XLSX"; XLSX ditunda (Could) dan cukup ditambah sebagai writer kedua pada job yang sama bila diminta PO.
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/14-1-analytics-and-report.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
@@ -57,8 +66,8 @@ So that data dapat diolah di luar sistem.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
-- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).
 - [x] Migration + seed bersih dari nol.

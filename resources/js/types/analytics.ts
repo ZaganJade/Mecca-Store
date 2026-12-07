@@ -24,7 +24,7 @@ export type CampaignSource = {
 /** Permintaan ekspor laporan CSV (FR-041, ReportExportController). */
 export type ReportExportStatus =
     | 'queued'
-    | 'processing'
+    | 'running'
     | 'completed'
     | 'failed'
     | 'expired';

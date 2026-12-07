@@ -9,7 +9,7 @@ const number = new Intl.NumberFormat('id-ID');
 
 const statusTones: Record<ReportExportStatus, string> = {
     queued: 'bg-muted text-muted-foreground',
-    processing: 'bg-sky-100 text-sky-900',
+    running: 'bg-sky-100 text-sky-900',
     completed: 'bg-emerald-100 text-emerald-900',
     failed: 'bg-destructive/10 text-destructive',
     expired: 'bg-muted text-muted-foreground',
