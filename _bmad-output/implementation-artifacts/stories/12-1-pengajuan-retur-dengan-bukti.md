@@ -1,7 +1,7 @@
 ---
 id: "12-1"
 title: "Pengajuan Retur dengan Bukti"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 3 SP |
