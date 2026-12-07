@@ -21,10 +21,19 @@ export default function ReviewReturn({
         deadline: '',
     });
     const receive = useForm({ confirmed: true, reason: '' });
+    const inspection = useForm({
+        confirmed: true,
+        items: item.items.map((line) => ({
+            return_item_id: line.id,
+            result: line.inspection?.result ?? '',
+            notes: line.inspection?.notes ?? '',
+        })),
+    });
     const [confirmation, setConfirmation] = useState<
-        'decision' | 'receive' | null
+        'decision' | 'receive' | 'inspect' | null
     >(null);
-    const processing = form.processing || receive.processing;
+    const processing =
+        form.processing || receive.processing || inspection.processing;
     const requiresDeadline =
         form.data.action === 'need_information' ||
         (form.data.action === 'approve' && form.data.requires_physical_return);
@@ -193,10 +202,118 @@ export default function ReviewReturn({
                             </Button>
                         </section>
                     )}
-                    {item.status === 'received' && (
-                        <p className="rounded-xl border p-4 text-sm">
-                            Barang diterima. Lanjutkan pencatatan inspeksi
-                            sebelum restock atau penyelesaian resolusi.
+                    {item.actions.inspect && (
+                        <form
+                            className="space-y-3 rounded-xl border bg-card p-4"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                setConfirmation('inspect');
+                            }}
+                        >
+                            <h2 className="font-semibold">
+                                Inspeksi barang retur
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Periksa seluruh item. Hanya barang layak yang
+                                menambah stok. Hasil yang dicatat tidak dapat
+                                ditimpa.
+                            </p>
+                            {item.items.map((line, index) => (
+                                <fieldset
+                                    key={line.id}
+                                    className="space-y-2 rounded-lg border p-3"
+                                >
+                                    <legend className="px-1 text-sm font-medium break-words">
+                                        {line.sku} · {line.quantity} pcs
+                                    </legend>
+                                    <Label htmlFor={`inspection-${line.id}`}>
+                                        Kondisi {line.sku}
+                                    </Label>
+                                    <select
+                                        id={`inspection-${line.id}`}
+                                        required
+                                        className="min-h-11 w-full rounded-md border bg-background px-3"
+                                        disabled={line.inspection !== null}
+                                        value={
+                                            inspection.data.items[index].result
+                                        }
+                                        onChange={(event) =>
+                                            inspection.setData(
+                                                'items',
+                                                inspection.data.items.map(
+                                                    (entry, position) =>
+                                                        index === position
+                                                            ? {
+                                                                  ...entry,
+                                                                  result: event
+                                                                      .target
+                                                                      .value,
+                                                              }
+                                                            : entry,
+                                                ),
+                                            )
+                                        }
+                                    >
+                                        <option value="">
+                                            Pilih hasil pemeriksaan
+                                        </option>
+                                        <option value="resellable">
+                                            Layak direstock
+                                        </option>
+                                        <option value="not_resellable">
+                                            Tidak layak
+                                        </option>
+                                    </select>
+                                    <Label
+                                        htmlFor={`inspection-notes-${line.id}`}
+                                    >
+                                        Catatan pemeriksaan {line.sku}
+                                    </Label>
+                                    <textarea
+                                        id={`inspection-notes-${line.id}`}
+                                        className="min-h-20 w-full rounded-md border bg-background p-3 text-sm"
+                                        disabled={line.inspection !== null}
+                                        maxLength={500}
+                                        value={
+                                            inspection.data.items[index].notes
+                                        }
+                                        onChange={(event) =>
+                                            inspection.setData(
+                                                'items',
+                                                inspection.data.items.map(
+                                                    (entry, position) =>
+                                                        index === position
+                                                            ? {
+                                                                  ...entry,
+                                                                  notes: event
+                                                                      .target
+                                                                      .value,
+                                                              }
+                                                            : entry,
+                                                ),
+                                            )
+                                        }
+                                    />
+                                </fieldset>
+                            ))}
+                            <Button
+                                className="min-h-11 w-full"
+                                disabled={processing}
+                            >
+                                {inspection.processing
+                                    ? 'Menyimpan…'
+                                    : 'Tinjau hasil inspeksi'}
+                            </Button>
+                        </form>
+                    )}
+                    {item.restock_pending && (
+                        <p
+                            role="status"
+                            className="rounded-xl border p-4 text-sm"
+                        >
+                            Restock sedang diproses. Muat ulang untuk melihat
+                            hasil movement; retur belum dapat diselesaikan
+                            sebelum restock tercatat.
                         </p>
                     )}
                 </ReturnDetails>
@@ -209,12 +326,21 @@ export default function ReviewReturn({
                     title={
                         confirmation === 'decision'
                             ? 'Konfirmasi keputusan retur?'
-                            : 'Konfirmasi barang diterima?'
+                            : confirmation === 'inspect'
+                              ? 'Konfirmasi hasil inspeksi?'
+                              : 'Konfirmasi barang diterima?'
                     }
                     summary={
                         confirmation === 'decision'
                             ? `${decision}${requiresDeadline ? ` · Batas ${form.data.deadline.replace('T', ' ')} WIB` : ''}. ${form.data.reason}`
-                            : 'Barang fisik sudah diterima toko. Belum ada restock.'
+                            : confirmation === 'inspect'
+                              ? item.items
+                                    .map(
+                                        (line, index) =>
+                                            `${line.sku}: ${inspection.data.items[index].result === 'resellable' ? 'Layak direstock' : 'Tidak layak'}`,
+                                    )
+                                    .join(' · ')
+                              : 'Barang fisik sudah diterima toko. Belum ada restock.'
                     }
                     onConfirm={() => {
                         const options = {
@@ -229,6 +355,11 @@ export default function ReviewReturn({
                         if (confirmation === 'receive')
                             receive.post(
                                 `/admin/returns/${item.return_number}/receive`,
+                                options,
+                            );
+                        if (confirmation === 'inspect')
+                            inspection.post(
+                                `/admin/returns/${item.return_number}/inspect`,
                                 options,
                             );
                     }}
