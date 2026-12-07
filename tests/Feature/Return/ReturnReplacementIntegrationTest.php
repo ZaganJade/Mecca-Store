@@ -5,16 +5,25 @@ use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Domain\KpiPeriod;
 use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Inventory\Actions\RecordStockMovement;
+use App\Modules\Inventory\Contracts\StockReservations;
 use App\Modules\Inventory\Domain\StockMovementType;
+use App\Modules\Inventory\Infrastructure\ReservationExpiryPolicy;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderKind;
+use App\Modules\Return\Actions\AttachReplacementReferences;
 use App\Modules\Return\Actions\SubmitReturn;
+use App\Modules\Return\Domain\ReplacementStatus;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Domain\ReturnStatus;
+use App\Modules\Return\Listeners\AttachReplacementOnShipment;
+use App\Modules\Shipping\Domain\Events\ShipmentCreated;
+use Carbon\CarbonImmutable;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\ReturnFixtures;
 
@@ -136,4 +145,68 @@ it('AC-12.6 shows replacement references to customer and admin without leaking c
             ->where('return_case.replacements.0.status', 'shipped')
             ->missing('return_case.replacements.0.unit_price')
             ->missing('return_case.replacements.0.hpp'));
+});
+
+it('uses configured COD expiry settings for replacement reservations', function () {
+    $hours = 36;
+    DB::table('settings')->where('key', ReservationExpiryPolicy::COD_CONFIRM_KEY)
+        ->update(['value' => json_encode($hours)]);
+
+    $this->actingAs($this->admin)->post(route('admin.returns.replacement', $this->case), ['confirmed' => true])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $replacementOrder = Order::query()->where('kind', OrderKind::Replacement->value)->sole();
+    $reservation = DB::table('stock_reservations')->where('order_id', $replacementOrder->id)->sole();
+
+    expect(CarbonImmutable::parse($reservation->expires_at)->diffInSeconds(now()->addHours($hours)))
+        ->toBeLessThan(2);
+});
+
+it('queues shipment replacement side effects', function () {
+    expect(is_subclass_of(AttachReplacementOnShipment::class, ShouldQueue::class))->toBeTrue();
+});
+
+it('does not complete replacement before its stock movement is committed', function () {
+    $this->actingAs($this->admin)->post(route('admin.returns.replacement', $this->case), ['confirmed' => true])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $replacementOrder = Order::query()->where('kind', OrderKind::Replacement->value)->sole();
+    $event = new ShipmentCreated(
+        eventId: (string) Str::ulid(), shipmentId: 9001, orderId: $replacementOrder->id,
+        orderNumber: $replacementOrder->order_number, paymentMethod: $replacementOrder->payment_method->value,
+        courier: 'MOCK-REG', awb: 'MOCK-RPL-9001', occurredAt: CarbonImmutable::now(),
+    );
+
+    expect(fn () => app(AttachReplacementOnShipment::class)->handle($event))->toThrow(RuntimeException::class);
+    expect($this->case->refresh()->status)->toBe(ReturnStatus::Inspected)
+        ->and($this->case->replacements()->sole()->status)->toBe(ReplacementStatus::Requested)
+        ->and(DB::table('stock_movements')->where('reference_id', $replacementOrder->id)->where('type', 'OUT')->count())->toBe(0);
+
+    app(StockReservations::class)->commit($replacementOrder->id);
+    app(AttachReplacementOnShipment::class)->handle($event);
+
+    expect($this->case->refresh()->status)->toBe(ReturnStatus::Completed)
+        ->and(DB::table('stock_movements')->where('reference_id', $replacementOrder->id)->where('type', 'OUT')->count())->toBe(1);
+});
+
+it('completes a replacement retry despite a cancelled predecessor', function () {
+    $this->actingAs($this->admin)->post(route('admin.returns.replacement', $this->case), ['confirmed' => true])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $firstOrder = Order::query()->where('kind', OrderKind::Replacement->value)->sole();
+    $firstReplacement = $this->case->replacements()->sole();
+    app(AttachReplacementReferences::class)->transition($this->admin, $firstReplacement, ReplacementStatus::Cancelled);
+    app(StockReservations::class)->release($firstOrder->id, 'cancelled');
+
+    $this->post(route('admin.returns.replacement', $this->case), ['confirmed' => true])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $replacementOrder = Order::query()->where('kind', OrderKind::Replacement->value)->orderByDesc('id')->firstOrFail();
+    app(StockReservations::class)->commit($replacementOrder->id);
+    $event = new ShipmentCreated(
+        eventId: (string) Str::ulid(), shipmentId: 9002, orderId: $replacementOrder->id,
+        orderNumber: $replacementOrder->order_number, paymentMethod: $replacementOrder->payment_method->value,
+        courier: 'MOCK-REG', awb: 'MOCK-RPL-9002', occurredAt: CarbonImmutable::now(),
+    );
+
+    app(AttachReplacementOnShipment::class)->handle($event);
+
+    expect($this->case->refresh()->status)->toBe(ReturnStatus::Completed)
+        ->and($this->case->replacements()->where('status', ReplacementStatus::Cancelled->value)->count())->toBe(1);
 });

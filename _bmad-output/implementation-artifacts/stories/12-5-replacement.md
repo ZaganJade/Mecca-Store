@@ -46,25 +46,23 @@ So that masalah selesai tanpa refund.
 
 ## Dev Notes
 
-+- Integrasi nyata (opsi 1, disetujui Vito): order pengganti **bernilai nol**
-+  dengan penanda `orders.kind = replacement`, bukan penjualan baru. Tidak
-+  memicu OrderPlaced/COD settlement/profit snapshot/email. Nomor order,
-+  invoice, dan reservasi stok tetap sendiri; order asal tidak berubah.
-+- Alur: setelah inspeksi `inspected` dengan resolusi replacement, admin membuat
-+  order pengganti. Stok direservasi; fulfillment memakai alur Shipping yang ada,
-+  sehingga muncul shipment dan movement `OUT` nyata. Saat shipment dibuat,
-+  referensi shipment/movement ditautkan dan retur menjadi `completed` (T-R10)
-+  dengan `resolution_reference` nomor order pengganti. Kegagalan stok membatalkan
-+  seluruh transaksi (tidak ada order/replacement menggantung).
-+- Dashboard/KPI hanya menghitung `kind = sale`; order pengganti tetap tampil
-+  di halaman order admin dengan label khusus. Referensi dapat dilihat pelanggan
-+  tanpa membocorkan HPP/harga.
-+- 6 test integrasi 12.5 (67 assertion) PASS, termasuk rollback stok, duplikat,
-+  RBAC, dan shipment/movement nyata. Suite Return/Checkout/Shipping/Inventory/
-+  Analytics 168 test / 1682 assertion PASS; full suite 506/507 PASS (satu error
-  baseline workflow #36); PHPStan 0 error; tsc/build PASS.
-+
- - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
+- Integrasi nyata (opsi 1, disetujui Vito): order pengganti **bernilai nol**
+  dengan penanda `orders.kind = replacement`, bukan penjualan baru. Tidak
+  memicu OrderPlaced/COD settlement/profit snapshot/email. Nomor order,
+  invoice, dan reservasi stok tetap sendiri; order asal tidak berubah.
+- Alur: setelah inspeksi `inspected` dengan resolusi replacement, admin membuat
+  order pengganti. Reservasi mengikuti expiry COD dari Settings; fulfillment
+  memakai alur Shipping yang ada. Listener menunggu movement `OUT` terkonfirmasi
+  sebelum menautkan referensi dan menyelesaikan retur (T-R10). Replacement
+  `cancelled` lama tidak menghalangi retry baru.
+- Dashboard/KPI hanya menghitung `kind = sale`; order pengganti tetap tampil
+  di halaman order admin dengan label khusus. Referensi dapat dilihat pelanggan
+  tanpa membocorkan HPP/harga.
+- Test integrasi replacement mencakup reservation expiry policy, antrean listener,
+  movement commit sebelum T-R10, dan retry setelah cancellation. Full suite tetap
+  memiliki baseline failure AC-S.3 karena `.github/workflows/ci.yml` tidak ada;
+  karena itu DoD CI belum dicentang dan story tetap `review`.
+- Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
 
@@ -74,7 +72,7 @@ So that masalah selesai tanpa refund.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
+- [ ] Semua AC lolos; test Pest hijau di CI.
 - [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
 - [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).

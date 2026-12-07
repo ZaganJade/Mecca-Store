@@ -9,11 +9,11 @@ use App\Modules\Inventory\Domain\InsufficientStock;
 use App\Modules\Order\Contracts\ReplacementOrderPlacement;
 use App\Modules\Order\Contracts\ReplacementOrderRequest;
 use App\Modules\Order\Contracts\ReturnableOrders;
+use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Return\Domain\ReplacementStatus;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Domain\ReturnReplacement;
 use App\Modules\Return\Domain\ReturnStatus;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -75,7 +75,7 @@ final class PrepareReturnReplacement
                 $reservations[$variant] = ($reservations[$variant] ?? 0) + $item->quantity;
             }
             try {
-                $this->stocks->reserve($placed->id, $reservations, CarbonImmutable::now()->addDay());
+                $this->stocks->reserveForPaymentMethod($placed->id, $reservations, PaymentMethod::Cod);
             } catch (InsufficientStock) {
                 throw ValidationException::withMessages(['replacement' => 'Stok pengganti tidak cukup. Tambah stok sebelum menyiapkan pengganti.']);
             }
