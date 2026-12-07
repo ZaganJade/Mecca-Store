@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $window_expires_at
  * @property CarbonImmutable|null $response_due_at
  * @property CarbonImmutable|null $ship_back_due_at
+ * @property int $info_request_evidence_count
+ * @property string|null $resolution_reference
+ * @property CarbonImmutable|null $resolution_completed_at
  */
 #[Fillable(['return_number', 'order_id', 'customer_id', 'status', 'reason_code', 'reason', 'requested_resolution', 'delivered_at', 'window_expires_at'])]
 class ReturnCase extends Model
@@ -54,6 +57,7 @@ class ReturnCase extends Model
             'status' => ReturnStatus::class, 'requires_physical_return' => 'boolean',
             'delivered_at' => 'immutable_datetime', 'window_expires_at' => 'immutable_datetime',
             'response_due_at' => 'immutable_datetime', 'ship_back_due_at' => 'immutable_datetime',
+            'info_request_evidence_count' => 'integer', 'resolution_completed_at' => 'immutable_datetime',
         ];
     }
 

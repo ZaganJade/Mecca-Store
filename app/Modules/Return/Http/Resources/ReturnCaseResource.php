@@ -2,6 +2,7 @@
 
 namespace App\Modules\Return\Http\Resources;
 
+use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Domain\ReturnEvidence;
 use App\Modules\Return\Domain\ReturnItem;
@@ -17,11 +18,27 @@ class ReturnCaseResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $owner = $request->user()?->id === $this->customer_id;
+        $staff = $request->user()?->can('access-admin') ?? false;
+
         return [
             'return_number' => $this->return_number, 'status' => $this->status->value, 'status_label' => $this->status->label(),
             'reason_code' => $this->reason_code, 'reason' => $this->reason,
             'requested_resolution' => $this->requested_resolution, 'resolution' => $this->resolution,
             'requires_physical_return' => $this->requires_physical_return, 'decision_reason' => $this->decision_reason,
+            'inspection_result' => $this->inspection_result, 'restock_decision' => $this->restock_decision,
+            'resolution_reference' => $this->resolution_reference,
+            'upload_limits' => [
+                'max_files' => (int) app(Settings::class)->get('upload.max_files'),
+                'max_mb' => (int) app(Settings::class)->get('upload.max_mb'),
+            ],
+            'actions' => [
+                'reply' => $owner && $this->status === ReturnStatus::NeedInformation && $this->response_due_at?->isFuture() === true,
+                'ship_back' => $owner && $this->status === ReturnStatus::Approved && $this->requires_physical_return === true && $this->ship_back_due_at?->isFuture() === true,
+                'cancel' => $owner && in_array($this->status, [ReturnStatus::Submitted, ReturnStatus::NeedInformation, ReturnStatus::Approved], true) && $this->return_awb === null,
+                'review' => $staff && $this->status === ReturnStatus::Submitted,
+                'receive' => $staff && $this->status === ReturnStatus::InTransit,
+            ],
             'return_awb' => $this->return_awb, 'window_expires_at' => $this->window_expires_at->toIso8601String(),
             'response_due_at' => $this->response_due_at?->toIso8601String(), 'ship_back_due_at' => $this->ship_back_due_at?->toIso8601String(),
             'items' => $this->items->map(fn (ReturnItem $item): array => [
