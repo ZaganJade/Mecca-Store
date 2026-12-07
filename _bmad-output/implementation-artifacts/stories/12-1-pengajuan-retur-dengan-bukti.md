@@ -1,12 +1,12 @@
 ---
 id: "12-1"
 title: "Pengajuan Retur dengan Bukti"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 3 SP
 sprint: "10"
-assignee: "Alan — Tech Lead & Platform"
+assignee: "Vito — Catalog & Inventory"
 depends_on: ["8.2"]
 inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
@@ -19,11 +19,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 3 SP |
-| PIC | Alan — Tech Lead & Platform |
+| PIC | Vito — mengambil alih dari Alan (2026-12-06) |
 | Desainer Figma (reviewer UI) | Faza (FR-035) |
 | Bergantung pada | 8.2 |
 
@@ -41,12 +41,30 @@ So that barang bermasalah dapat diselesaikan.
 
 ## Tasks
 
-- [ ] Form retur + evidence di disk `private`, signed URL (SEC-08)
-- [ ] Window `return.window_days`; job menutup window
-- [ ] Test di luar window ditolak
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Form retur + evidence di disk `private`, signed URL (SEC-08)
+- [x] Window `return.window_days`; job menutup window
+- [x] Test di luar window ditolak
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- PIC baseline Alan; Vito mengerjakan dependency ini untuk menuntaskan 12.3/12.5.
+  Order/delivery dibaca melalui Contracts pemilik, kuantitas kumulatif dikunci
+  pada order dan tidak boleh melebihi eligible. File gagal dibersihkan.
+- 10 Feature test / 119 assertion PASS, termasuk perjalanan HTTP checkout COD
+  → process → pack → handover → delivered → pengajuan retur. Listener tidak
+  dipanggil manual; afterCommit dijalankan pada database test in-memory.
+- Bukti JPEG/PNG/WebP di-reencode tanpa EXIF, nama acak, disk private, URL
+  bertanda tangan **dan** otorisasi akun. Driver scanner mock hanya local/test;
+  produksi wajib scanner nyata dan gagal tertutup bila belum tersedia.
+  Durasi URL produksi wajib ditetapkan owner di Settings
+  `security.evidence_url_minutes`; tidak di-seed sebagai kebijakan baru.
+  Default teknis lokal lima menit bukan persetujuan nilai produksi.
+- Job penutupan window ada pada Order sebagai pemilik status; tidak menyelesaikan
+  order yang masih memiliki retur non-final. Validasi pengajuan tetap menolak
+  window lewat walaupun job belum dijalankan.
+- Review/status 12.2, inspeksi 12.3, replacement 12.5 dan UI verification akhir
+  masih menyusul; status ini belum `done`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

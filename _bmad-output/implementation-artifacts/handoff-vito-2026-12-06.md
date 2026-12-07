@@ -21,7 +21,7 @@
 | 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | #50; full suite 464/465 PASS (1 error workflow baseline); PHPStan/tsc/build PASS; browser sampai order nyata |
 | 8.1 | Sukma/tim (tidak diambil alih) | Sudah tersedia dari pekerjaan tim; hasilnya dipakai, bukan ditulis ulang Vito | #48 merged, main 977821f |
 | 8.2 | Sukma/tim (tidak diambil alih) | Tracking sudah tersedia dari tim; tidak dibuat ulang Vito | #49 merged 2026-12-07, main 9fc92c2 |
-| 12.1 | Alan → Vito | Belum dimulai | — |
+| 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; UI akhir masih diuji | Branch story/12-1; 10 Feature test / 119 assertion PASS, termasuk HTTP checkout → delivered → retur tanpa listener manual |
 | 12.2 | Sukma → Vito | Belum dimulai | — |
 | 12.3 / 12.5 | Vito | Fondasi merged; integrasi Return/Shipping dan UI belum lengkap | #32 / #35 |
 
@@ -62,8 +62,9 @@ installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
   request gagal. PHPStan 0 error, tsc/build PASS. Full suite terakhir pada
   baseline sebelumnya tetap 464/465, satu error workflow #36.
 - Berikutnya: 12.1 (Alan → Vito), 12.2 (Sukma → Vito), lalu hardening dan
-  UI 12.3/12.5 dengan retur/order/shipment/movement nyata. Belum ada kode
-  pengajuan/review retur baru saat checkpoint ini.
+  UI 12.3/12.5 dengan retur/order/shipment/movement nyata. Pengajuan 12.1
+  kini terimplementasi di branch story/12-1 dengan 10 test PASS; review 12.2
+  belum dimulai pada checkpoint ini.
 - 16.1 tetap di PR #45; satukan pengujian manual campaign → HTTP checkout
   setelah dependency #50 tersedia. Jangan menganggap 7 test port/UI lama
   sudah membuktikan seluruh integrasi.
