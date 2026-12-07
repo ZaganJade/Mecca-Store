@@ -5,6 +5,7 @@ use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Return\Domain\ReturnCase;
+use App\Modules\Return\Domain\ReturnStatus;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
@@ -49,5 +50,22 @@ it('AC-12.1 connects actual HTTP checkout fulfillment delivery and return submis
     $this->assertDatabaseHas('return_items', ['return_id' => $case->id, 'order_item_id' => $order->items()->sole()->id, 'quantity' => 1]);
     $this->get(route('returns.show', $case))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('storefront/return/show')->where('return_case.status', 'submitted'));
+    $this->assertDatabaseHas('stock_balances', ['product_variant_id' => $variant->id, 'on_hand' => 49]);
+    $this->actingAs(User::factory()->admin()->create());
+    $this->post(route('admin.returns.decision', $case), [
+        'confirmed' => true, 'action' => 'need_information', 'reason' => 'Jelaskan masalah jahitan',
+        'deadline' => now()->addDay()->toIso8601String(),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $this->actingAs($customer)->post(route('returns.reply', $case), ['reason' => 'Jahitan samping terlepas'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.returns.decision', $case), [
+        'confirmed' => true, 'action' => 'approve', 'resolution' => 'replacement',
+        'requires_physical_return' => true, 'deadline' => now()->addDay()->toIso8601String(),
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $this->actingAs($customer)->post(route('returns.ship-back', $case), ['confirmed' => true, 'awb' => 'RET-HTTP-FIXTURE'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.returns.receive', $case), ['confirmed' => true])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect($case->refresh()->status)->toBe(ReturnStatus::Received);
     $this->assertDatabaseHas('stock_balances', ['product_variant_id' => $variant->id, 'on_hand' => 49]);
 });

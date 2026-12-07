@@ -1,14 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
+import type { ReturnList } from '@/types/returns';
 
-export default function Returns({
-    returns,
-}: {
-    returns: {
-        data: { return_number: string; status_label: string }[];
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
-}) {
+export default function Returns({ returns }: { returns: ReturnList }) {
     return (
         <>
             <Head title="Retur saya" />
