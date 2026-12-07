@@ -84,4 +84,10 @@ class ReturnCase extends Model
     {
         return $this->hasMany(ReturnInspection::class, 'return_id');
     }
+
+    /** @return HasMany<ReturnReplacement, $this> */
+    public function replacements(): HasMany
+    {
+        return $this->hasMany(ReturnReplacement::class, 'return_id')->orderBy('id');
+    }
 }
