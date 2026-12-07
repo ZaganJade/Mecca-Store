@@ -78,4 +78,10 @@ class ReturnCase extends Model
     {
         return $this->hasMany(ReturnStatusHistory::class, 'return_id')->orderBy('id');
     }
+
+    /** @return HasMany<ReturnInspection, $this> */
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(ReturnInspection::class, 'return_id');
+    }
 }

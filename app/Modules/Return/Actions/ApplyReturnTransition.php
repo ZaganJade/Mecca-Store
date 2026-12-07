@@ -5,9 +5,9 @@ namespace App\Modules\Return\Actions;
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Inventory\Contracts\ReturnRestocks;
 use App\Modules\Return\Domain\Events\ReturnApproved;
 use App\Modules\Return\Domain\ReturnCase;
-use App\Modules\Return\Domain\ReturnInspection;
 use App\Modules\Return\Domain\ReturnTransition;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 final class ApplyReturnTransition
 {
-    public function __construct(private readonly AuditLog $audit, private readonly Settings $settings) {}
+    public function __construct(private readonly AuditLog $audit, private readonly Settings $settings, private readonly ReturnRestocks $restocks) {}
 
     /** @param array<string, mixed> $data */
     public function handle(int $returnId, ReturnTransition $transition, ?User $actor, array $data = []): ReturnCase
@@ -92,7 +92,9 @@ final class ApplyReturnTransition
                     break;
                 case ReturnTransition::Inspect:
                     if (! in_array($case->inspection_result, ['resellable', 'not_resellable'], true)
-                        || ReturnInspection::query()->where('return_id', $case->id)->sum('quantity') !== $case->items()->sum('quantity')) {
+                        || ! in_array($case->resolution, ['refund', 'replacement'], true)
+                        || $case->inspections()->count() !== $case->items()->count()
+                        || (int) $case->inspections()->sum('quantity') !== (int) $case->items()->sum('quantity')) {
                         throw ValidationException::withMessages(['inspection' => 'Hasil inspeksi semua item harus dicatat melalui aksi inspeksi terlebih dahulu.']);
                     }
                     break;
@@ -102,6 +104,12 @@ final class ApplyReturnTransition
                     // setelah transaksi refund/replacement nyata berhasil (12.4/12.5).
                     if ($case->resolution_completed_at === null || $case->resolution_reference === null) {
                         throw ValidationException::withMessages(['resolution' => 'Refund atau replacement belum memiliki hasil transaksi yang terkonfirmasi.']);
+                    }
+                    foreach ($case->inspections()->where('result', 'resellable')->get() as $inspection) {
+                        $receipt = $this->restocks->forInspection($inspection->id);
+                        if ($receipt === null || $receipt->productVariantId !== $inspection->product_variant_id || $receipt->quantity !== $inspection->quantity) {
+                            throw ValidationException::withMessages(['resolution' => 'Movement RETURN hasil inspeksi masih menunggu pemrosesan.']);
+                        }
                     }
                     if ($transition === ReturnTransition::CompleteWithoutPhysicalReturn) {
                         if ($case->requires_physical_return !== false) {

@@ -4,6 +4,7 @@ namespace App\Modules\Return\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Return\Actions\ApplyReturnTransition;
+use App\Modules\Return\Actions\InspectReturnItems;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Domain\ReturnStatus;
 use App\Modules\Return\Domain\ReturnTransition;
@@ -38,7 +39,7 @@ class ReturnReviewController extends Controller
     public function show(Request $request, ReturnCase $returnCase): Response
     {
         return Inertia::render('admin/return/show', [
-            'return_case' => (new ReturnCaseResource($returnCase->load(['items', 'evidence', 'history'])))->resolve($request),
+            'return_case' => (new ReturnCaseResource($returnCase->load(['items.inspection', 'evidence', 'history'])))->resolve($request),
         ]);
     }
 
@@ -65,5 +66,17 @@ class ReturnReviewController extends Controller
         $transitions->handle($returnCase->id, ReturnTransition::Receive, $request->user(), $data);
 
         return to_route('admin.returns.show', $returnCase)->with('success', 'Barang diterima; belum ada restock sampai inspeksi.');
+    }
+
+    public function inspect(Request $request, ReturnCase $returnCase, InspectReturnItems $inspect): RedirectResponse
+    {
+        $data = $request->validate([
+            'confirmed' => ['accepted'], 'items' => ['required', 'array', 'min:1'],
+            'items.*.return_item_id' => ['required', 'integer', 'distinct'],
+            'items.*.result' => ['required', 'string'], 'items.*.notes' => ['nullable', 'string', 'max:500'],
+        ]);
+        $inspect->handle($request->user(), $returnCase->id, array_values($data['items']));
+
+        return to_route('admin.returns.show', $returnCase)->with('success', 'Hasil inspeksi dicatat. Restock diproses hanya untuk item layak.');
     }
 }

@@ -33,8 +33,10 @@ use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
 use App\Modules\Inventory\Contracts\ReservationDeadline;
+use App\Modules\Inventory\Contracts\ReturnRestocks;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
+use App\Modules\Inventory\Infrastructure\EloquentReturnRestocks;
 use App\Modules\Inventory\Infrastructure\PolicyReservationDeadline;
 use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Inventory\Infrastructure\StockReservationService;
@@ -86,10 +88,12 @@ use App\Modules\Promotion\Infrastructure\DefaultPromotionEvaluator;
 use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Return\Contracts\EvidenceScanner;
 use App\Modules\Return\Contracts\OpenReturns;
+use App\Modules\Return\Contracts\ReturnInspectionFacts;
 use App\Modules\Return\Domain\Events\ReturnInspected;
 use App\Modules\Return\Infrastructure\ClamAvEvidenceScanner;
 use App\Modules\Return\Infrastructure\DevelopmentEvidenceScanner;
 use App\Modules\Return\Infrastructure\EloquentOpenReturns;
+use App\Modules\Return\Infrastructure\EloquentReturnInspectionFacts;
 use App\Modules\Return\Infrastructure\UnavailableEvidenceScanner;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Contracts\TrackingPort;
@@ -150,6 +154,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CodDeliveryHistory::class, EloquentCodDeliveryHistory::class);
         $this->app->bind(ReturnableOrders::class, EloquentReturnableOrders::class);
         $this->app->bind(OpenReturns::class, EloquentOpenReturns::class);
+        $this->app->bind(ReturnInspectionFacts::class, EloquentReturnInspectionFacts::class);
+        $this->app->bind(ReturnRestocks::class, EloquentReturnRestocks::class);
         $this->app->bind(EvidenceScanner::class, function (): EvidenceScanner {
             if (config('services.evidence_scanner.driver') === 'clamav') {
                 return $this->app->make(ClamAvEvidenceScanner::class);
