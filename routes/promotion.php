@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Promotion\Http\Controllers\Admin\CampaignController;
 use App\Modules\Promotion\Http\Controllers\Admin\VoucherController;
 use Illuminate\Support\Facades\Route;
@@ -10,7 +10,7 @@ Route::middleware(['auth', 'verified', 'can:publish-campaign'])->prefix('admin')
     Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
 });
 
-Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
+Route::middleware(['auth', 'verified', 'can:'.IdentityAbilities::ACCESS_ADMIN])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {

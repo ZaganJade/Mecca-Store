@@ -80,6 +80,10 @@ final class DatabaseAuditLog implements AuditLog
             return implode('.', $parts);
         }
 
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            return '[masked IPv6]';
+        }
+
         return Str::mask($ip, '*', -6);
     }
 }
