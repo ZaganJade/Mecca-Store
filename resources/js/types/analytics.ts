@@ -21,6 +21,12 @@ export type CampaignSource = {
     revenue: number;
 };
 
+/** Baris laporan sumber campaign (Story 14.3, AC-14.4). */
+export type CampaignSourceRow = CampaignSource & {
+    revenue_share_bps: number;
+    direct_unknown: boolean;
+};
+
 /** Permintaan ekspor laporan CSV (FR-041, ReportExportController). */
 export type ReportExportStatus =
     | 'queued'
