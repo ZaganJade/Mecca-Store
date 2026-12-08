@@ -1,7 +1,7 @@
 ---
 id: "15-1"
 title: "Halaman Settings Owner"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 3 SP |
@@ -41,9 +41,9 @@ So that kebijakan dapat diganti tanpa ubah kode.
 
 ## Tasks
 
-- [ ] UI edit setting PRD §12A (validasi tipe)
-- [ ] Perubahan atomic + audit
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] UI edit setting PRD §12A (validasi tipe)
+- [x] Perubahan atomic + audit
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -57,8 +57,8 @@ So that kebijakan dapat diganti tanpa ubah kode.
 
 ## Definition of Done (FSD 4.7)
 
-- [ ] Semua AC lolos; test Pest hijau di CI.
-- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
-- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Semua AC lolos; test Pest hijau di CI.
+- [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [x] Perubahan kritis masuk activity log (BRULE-26).
 - [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

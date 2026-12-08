@@ -23,3 +23,31 @@ export type Paginated<T> = {
     to: number | null;
     total: number;
 };
+
+/** Satu field setting PRD §12A di halaman Settings owner (Story 15.1). */
+export type SettingFieldType =
+    | 'int'
+    | 'money'
+    | 'bps'
+    | 'text'
+    | 'list'
+    | 'keyed_int'
+    | 'json';
+
+export type SettingField = {
+    key: string;
+    label: string;
+    type: SettingFieldType;
+    unit: string | null;
+    help: string | null;
+    min: number | null;
+    max: number | null;
+    keys: { key: string; label: string }[];
+    value: unknown;
+};
+
+export type SettingGroup = {
+    key: string;
+    label: string;
+    fields: SettingField[];
+};
