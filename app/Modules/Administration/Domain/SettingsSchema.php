@@ -131,7 +131,7 @@ final class SettingsSchema
             ],
             SettingDefinition::TYPE_KEYED_INT => self::keyedIntRules($definition),
             SettingDefinition::TYPE_JSON => [
-                'value' => ['required', 'string', 'json', self::jsonArrayRule()],
+                'value' => ['bail', 'required', 'string', 'json', self::jsonArrayRule()],
             ],
             default => throw new \LogicException("Tipe setting tidak dikenal: {$definition->type}"),
         };

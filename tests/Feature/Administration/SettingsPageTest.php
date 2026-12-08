@@ -11,7 +11,10 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 15.1 — Halaman Settings Owner (AC-15.1, AC-15.7, AC-15.8)
 
-beforeEach(fn () => $this->seed(SettingsSeeder::class));
+beforeEach(function () {
+    $this->withoutVite();
+    $this->seed(SettingsSeeder::class);
+});
 
 /**
  * Payload lengkap seperti halaman Settings: daftar dipecah per baris,
@@ -162,6 +165,19 @@ it('AC-15.8 menolak tipe nilai yang salah tanpa menyimpan sebagian perubahan', f
         ->and(app(Settings::class)->get('cod.max_order_value'))->toBe(1_500_000);
 
     expect(ActivityLog::query()->where('action', 'setting.updated')->count())->toBe(0);
+});
+
+it('AC-15.8 menolak array pada input teks JSON tanpa menyimpan perubahan', function () {
+    $before = app(Settings::class)->get('shipping.mock_rates');
+    $payload = settingsPayload();
+    $payload['values']['shipping.mock_rates'] = ['same_area_per_kg' => 1];
+
+    $this->actingAs(User::factory()->owner()->create())
+        ->patch(route('admin.settings.update'), $payload)
+        ->assertSessionHasErrors('shipping.mock_rates');
+
+    expect(app(Settings::class)->get('shipping.mock_rates'))->toBe($before)
+        ->and(ActivityLog::query()->where('action', 'setting.updated')->count())->toBe(0);
 });
 
 it('AC-15.8 menolak key setting yang tidak dikenal', function () {
