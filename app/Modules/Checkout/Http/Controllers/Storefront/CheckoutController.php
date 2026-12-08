@@ -41,7 +41,13 @@ class CheckoutController extends Controller
             $selection = null;
         }
         try {
-            $preview = $this->preview->handle($cart, $request->user(), $draft['address'] ?? null, $selection);
+            $preview = $this->preview->handle(
+                $cart,
+                $request->user(),
+                $draft['address'] ?? null,
+                $selection,
+                customerEmail: $draft['customer_email'] ?? null,
+            );
         } catch (ValidationException $exception) {
             $request->session()->forget(['checkout.selection', 'checkout.review', 'checkout.token']);
 
@@ -54,6 +60,7 @@ class CheckoutController extends Controller
             'draft' => $draft, 'selection' => $selection,
             'preview' => (new CheckoutPreviewResource($preview))->resolve($request),
             'identity' => ['name' => $request->user()?->name, 'email' => $request->user()?->email],
+            'max_vouchers' => $this->maxVouchers(),
             'can_place_order' => true,
             'checkout_token' => $request->session()->get('checkout.token'),
         ]);
@@ -106,18 +113,26 @@ class CheckoutController extends Controller
 
     public function shipping(Request $request): RedirectResponse
     {
-        $selection = $request->validate([
+        $data = $request->validate([
             'courier' => ['required', 'string', 'max:100'],
             'service' => ['required', 'string', 'max:100'],
             'payment_method' => ['required', 'in:online,cod'],
-            'voucher_code' => ['nullable', 'string', 'max:100'],
+            'voucher_code' => ['nullable', 'string', 'max:40'],
+            'voucher_codes' => ['nullable', 'array', 'max:5'],
+            'voucher_codes.*' => ['string', 'max:40'],
         ]);
+        $selection = [
+            'courier' => $data['courier'],
+            'service' => $data['service'],
+            'payment_method' => $data['payment_method'],
+            'voucher_codes' => $this->normalizeVoucherCodes($data),
+        ];
         $draft = $request->session()->get('checkout.draft');
         $cart = $this->carts->handle($request);
         if (! is_array($draft) || ($draft['cart_id'] ?? null) !== $cart->id) {
             throw ValidationException::withMessages(['address' => 'Isi alamat terlebih dahulu.']);
         }
-        $preview = $this->preview->handle($cart, $request->user(), $draft['address'], $selection);
+        $preview = $this->preview->handle($cart, $request->user(), $draft['address'], $selection, customerEmail: $draft['customer_email'] ?? null);
         $attempt = CheckoutAttempt::query()->create([
             'token' => (string) Str::uuid(), 'cart_id' => $cart->id,
             'review_hash' => CheckoutReview::fingerprint($cart->id, $draft, $selection, $preview),
@@ -152,5 +167,45 @@ class CheckoutController extends Controller
         $request->session()->forget(['checkout.draft', 'checkout.selection', 'checkout.review', 'checkout.token']);
 
         return redirect()->to($result->confirmationUrl)->with('success', 'Pesanan berhasil dibuat.');
+    }
+
+    /**
+     * Kode voucher dinormalisasi sebelum hash review dibentuk agar urutan
+     * dan huruf besar/kecil tidak membuat hash berubah tanpa alasan.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<string>
+     */
+    private function normalizeVoucherCodes(array $data): array
+    {
+        $raw = array_merge(
+            isset($data['voucher_code']) ? [(string) $data['voucher_code']] : [],
+            is_array($data['voucher_codes'] ?? null) ? $data['voucher_codes'] : [],
+        );
+        $codes = [];
+
+        foreach ($raw as $candidate) {
+            $value = strtoupper(trim((string) $candidate));
+
+            if ($value !== '' && ! in_array($value, $codes, true)) {
+                $codes[] = $value;
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * @return array{item: int, free_shipping: int}
+     */
+    private function maxVouchers(): array
+    {
+        /** @var array<string, mixed> $raw */
+        $raw = (array) $this->settings->get('promo.max_vouchers', ['item' => 1, 'free_shipping' => 1]);
+
+        return [
+            'item' => max(0, (int) ($raw['item'] ?? 1)),
+            'free_shipping' => max(0, (int) ($raw['free_shipping'] ?? 1)),
+        ];
     }
 }

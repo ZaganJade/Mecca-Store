@@ -10,16 +10,21 @@ use App\Modules\Inventory\Domain\InsufficientStock;
 use App\Modules\Order\Contracts\CheckoutOrderRequest;
 use App\Modules\Order\Contracts\OrderPlacement;
 use App\Modules\Order\Contracts\PlacedOrder;
+use App\Modules\Promotion\Contracts\VoucherRedemptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class PlaceCheckout
 {
-    public function __construct(private readonly BuildCheckoutPreview $previews, private readonly OrderPlacement $orders) {}
+    public function __construct(
+        private readonly BuildCheckoutPreview $previews,
+        private readonly OrderPlacement $orders,
+        private readonly VoucherRedemptions $redemptions,
+    ) {}
 
     /**
      * @param  array<string, mixed>|null  $draft
-     * @param  array{courier: string, service: string, payment_method: string, voucher_code?: string|null}|null  $selection
+     * @param  array{courier: string, service: string, payment_method: string, voucher_code?: string|null, voucher_codes?: list<string>|null}|null  $selection
      */
     public function handle(Cart $cart, ?User $viewer, string $token, ?array $draft, ?array $selection): PlacedOrder
     {
@@ -31,7 +36,13 @@ final class PlaceCheckout
         if ($draft === null || $selection === null || ($draft['cart_id'] ?? null) !== $cart->id) {
             throw ValidationException::withMessages(['checkout' => 'Isi ulang alamat dan periksa ringkasan sebelum memesan.']);
         }
-        $preview = $this->previews->handle($cart, $viewer, $draft['address'], $selection);
+        $preview = $this->previews->handle(
+            $cart,
+            $viewer,
+            $draft['address'],
+            $selection,
+            customerEmail: $draft['customer_email'] ?? null,
+        );
         $hash = CheckoutReview::fingerprint($cart->id, $draft, $selection, $preview);
         if (! hash_equals($attempt->review_hash, $hash)) {
             throw ValidationException::withMessages(['checkout' => 'Harga, jumlah, promo, atau ongkir berubah. Periksa ulang ringkasan sebelum mengonfirmasi.']);
@@ -47,7 +58,14 @@ final class PlaceCheckout
                 $cart->items()->orderBy('product_variant_id')->lockForUpdate()->get();
                 // Tidak memanggil provider di sini: validasi ulang Catalog/Pricing/stok
                 // memakai quote tarif yang sudah didapat di luar transaksi.
-                $locked = $this->previews->handle($cart, $viewer, $draft['address'], $selection, $preview['rates']);
+                $locked = $this->previews->handle(
+                    $cart,
+                    $viewer,
+                    $draft['address'],
+                    $selection,
+                    $preview['rates'],
+                    customerEmail: $draft['customer_email'] ?? null,
+                );
                 if (! hash_equals($attempt->review_hash, CheckoutReview::fingerprint($cart->id, $draft, $selection, $locked))) {
                     throw ValidationException::withMessages(['checkout' => 'Data keranjang berubah. Periksa ulang ringkasan.']);
                 }
@@ -73,6 +91,16 @@ final class PlaceCheckout
                         'quoted_cost' => $locked['selected_rate']->cost, 'weight_gram' => $locked['weight_gram'],
                     ], 'actor_role' => $viewer?->role->value ?? 'guest',
                 ], $items, $reservations));
+                // Kuota voucher dikurangi di transaksi yang sama dengan order dan
+                // stok; kegagalan di sini membatalkan seluruh pesanan (BRULE-29).
+                $this->redemptions->reserve(
+                    orderId: $result->id,
+                    codes: $locked['voucher_codes'],
+                    itemDiscountTotal: $locked['discount_total'],
+                    shippingDiscount: max(0, $locked['selected_rate']->cost - $locked['shipping_fee']),
+                    customerId: $viewer?->id,
+                    customerEmail: $draft['customer_email'] ?? null,
+                );
                 $attempt->forceFill(['order_id' => $result->id])->save();
                 $cart->items()->delete();
 

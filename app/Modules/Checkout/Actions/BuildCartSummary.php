@@ -9,6 +9,7 @@ use App\Modules\Checkout\Domain\CartItem;
 use App\Modules\Checkout\Domain\CartLine;
 use App\Modules\Checkout\Domain\CartSummary;
 use App\Modules\Inventory\Contracts\StockAvailability;
+use App\Modules\Promotion\Contracts\VoucherAvailability;
 
 /**
  * Menyusun tampilan cart dari snapshot baris + data SKU/stok terbaru.
@@ -16,20 +17,25 @@ use App\Modules\Inventory\Contracts\StockAvailability;
  * Harga dan status diambil ulang saat cart dibuka (AC-3.5), tetapi snapshot
  * `unit_price` tidak diubah karena snapshot baru terbentuk saat checkout
  * (BRULE-02). Subtotal memakai harga aktif saat ini dan dihitung server
- * (AD-10). Slot promo masih kosong sampai Story 13.2 (AC-3.8).
+ * (AD-10). Indikasi promo diisi Promotion bila ada voucher relevan (AC-3.8).
  */
 final class BuildCartSummary
 {
     public function __construct(
         private readonly SkuCatalog $skus,
         private readonly StockAvailability $stock,
+        private readonly VoucherAvailability $vouchers,
     ) {}
 
     /**
      * @param  list<CartAdjustment>  $adjustments
      */
-    public function handle(Cart $cart, array $adjustments = []): CartSummary
-    {
+    public function handle(
+        Cart $cart,
+        array $adjustments = [],
+        ?int $customerId = null,
+        ?string $customerEmail = null,
+    ): CartSummary {
         $items = $cart->items()->get();
 
         $variantIds = [];
@@ -92,6 +98,19 @@ final class BuildCartSummary
             $subtotal += $lineSubtotal;
         }
 
+        $promotion = $this->vouchers->forCart(
+            array_map(
+                fn (CartLine $line): array => [
+                    'variant_id' => $line->variantId,
+                    'line_total' => $line->subtotal,
+                ],
+                $lines,
+            ),
+            $subtotal,
+            $customerId,
+            $customerEmail,
+        );
+
         return new CartSummary(
             lines: $lines,
             itemCount: $itemCount,
@@ -100,6 +119,7 @@ final class BuildCartSummary
             hasStockIssues: $hasStockIssues,
             hasPriceChanges: $hasPriceChanges,
             adjustments: $adjustments,
+            promotion: $promotion,
         );
     }
 }

@@ -41,7 +41,12 @@ class CartController extends Controller
     ): Response {
         $cart = $this->resolveCart->handle($request);
         $adjustments = $revalidate->handle($cart);
-        $summary = $buildSummary->handle($cart, $adjustments);
+        $summary = $buildSummary->handle(
+            $cart,
+            $adjustments,
+            $request->user()?->id,
+            $request->user()?->email,
+        );
 
         return Inertia::render('storefront/cart/index', [
             'cart' => (new CartSummaryResource($summary))->resolve($request),
