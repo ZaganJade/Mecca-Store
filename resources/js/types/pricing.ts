@@ -87,3 +87,82 @@ export type PricingSimulatorPageProps = {
     simulation_error: string | null;
     approvals: PriceApprovalRow[];
 };
+
+export type AgentLevelOption = {
+    code: string;
+    label: string;
+    discount_bps: number;
+};
+
+export type AgentPriceSummary = {
+    level_code: string;
+    level_label: string;
+    price: number;
+    is_override: boolean;
+    hpp_version_id: number | null;
+};
+
+export type PriceListSkuRow = {
+    id: number;
+    sku: string;
+    product_name: string;
+    variant_label: string;
+    hpp: number | null;
+    hpp_complete: boolean;
+    retail_price: number;
+    retail_from_price_list: boolean;
+    retail_margin_bps: number | null;
+    agent_prices: AgentPriceSummary[];
+};
+
+export type PriceListHistoryRow = {
+    id: number;
+    channel: 'retail' | 'agent';
+    channel_label: string;
+    agent_level_code: string | null;
+    price: number;
+    margin_bps: number | null;
+    margin_percent: string | null;
+    hpp_version_id: number | null;
+    hpp_version_no: number | null;
+    hpp_total: number | null;
+    effective_from: string;
+    is_effective: boolean;
+    is_future: boolean;
+    notes: string | null;
+    author_name: string;
+    price_approval_id: number | null;
+};
+
+export type PriceListShowProps = {
+    sku: {
+        id: number;
+        sku: string;
+        product_name: string;
+        catalog_price_retail: number;
+        effective_retail_price: number;
+        hpp: number | null;
+        hpp_version_id: number | null;
+        hpp_complete: boolean;
+    };
+    agent_levels: AgentLevelOption[];
+    agent_summary: AgentPriceSummary[];
+    floors: {
+        retail_bps: number;
+        agent_bps: number;
+    };
+    history: PriceListHistoryRow[];
+    pending_approvals: {
+        id: number;
+        channel: 'retail' | 'agent';
+        channel_label: string;
+        agent_level_code: string | null;
+        proposed_price: number;
+        margin_bps: number;
+        margin_percent: string;
+        floor_margin_bps: number;
+        floor_margin_percent: string;
+        effective_from: string | null;
+        reason: string;
+    }[];
+};

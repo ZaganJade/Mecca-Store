@@ -76,10 +76,10 @@ use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\PriceQuote;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
-use App\Modules\Pricing\Infrastructure\CurrentCartPriceQuote;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
-use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
+use App\Modules\Pricing\Infrastructure\PriceListAgentPriceQuote;
+use App\Modules\Pricing\Infrastructure\PriceListPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Promotion\Contracts\OrderAttribution;
 use App\Modules\Promotion\Contracts\PromotionEvaluator;
@@ -127,17 +127,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
-        $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
+        $this->app->bind(AgentPriceQuote::class, PriceListAgentPriceQuote::class);
         $this->app->bind(AgentOrderRules::class, AgentOrderRuleChecker::class);
         $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
         $this->app->bind(CatalogRetailPrices::class, EloquentCatalogRetailPrices::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
+        $this->app->bind(PriceQuote::class, PriceListPriceQuote::class);
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
         $this->app->bind(CheckoutCatalog::class, EloquentCheckoutCatalog::class);
         $this->app->bind(ShippingAddresses::class, EloquentShippingAddresses::class);
-        $this->app->bind(PriceQuote::class, CurrentCartPriceQuote::class);
         $this->app->bind(ShippingPort::class, function (): ShippingPort {
             if (config('services.shipping.driver') !== 'mock') {
                 throw new ProviderException('shipping_driver_unavailable', false);
