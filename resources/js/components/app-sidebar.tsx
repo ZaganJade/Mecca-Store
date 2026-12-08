@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     MapPin,
     Package,
+    Ticket,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -64,6 +65,11 @@ export function AppSidebar() {
                       title: 'Campaign manual',
                       href: '/admin/campaigns',
                       icon: FolderTree,
+                  },
+                  {
+                      title: 'Voucher',
+                      href: '/admin/vouchers',
+                      icon: Ticket,
                   },
               ]
             : []),

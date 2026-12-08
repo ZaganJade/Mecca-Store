@@ -13,10 +13,12 @@ use App\Modules\Catalog\Contracts\CatalogRetailPrices;
 use App\Modules\Catalog\Contracts\CheckoutCatalog;
 use App\Modules\Catalog\Contracts\CodProducts;
 use App\Modules\Catalog\Contracts\ProductCatalog;
+use App\Modules\Catalog\Contracts\PromotionTargetCatalog;
 use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentCatalogRetailPrices;
 use App\Modules\Catalog\Infrastructure\EloquentCheckoutCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentCodProducts;
+use App\Modules\Catalog\Infrastructure\EloquentPromotionTargetCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentSkuCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Checkout\Contracts\CodEligibilityCheck;
@@ -137,6 +139,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
         $this->app->bind(CheckoutCatalog::class, EloquentCheckoutCatalog::class);
+
+        $this->app->bind(PromotionTargetCatalog::class, EloquentPromotionTargetCatalog::class);
         $this->app->bind(ShippingAddresses::class, EloquentShippingAddresses::class);
         $this->app->bind(ShippingPort::class, function (): ShippingPort {
             if (config('services.shipping.driver') !== 'mock') {
