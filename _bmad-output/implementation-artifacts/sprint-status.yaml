@@ -133,7 +133,7 @@ development_status:
   epic-14-retrospective: optional
 
   epic-15: backlog
-  15-1-halaman-settings-owner: ready-for-dev
+  15-1-halaman-settings-owner: review
   15-2-permission-granular: ready-for-dev
   15-3-viewer-activity-log: review
   15-4-verifikasi-security-baseline-dan-backup: ready-for-dev
