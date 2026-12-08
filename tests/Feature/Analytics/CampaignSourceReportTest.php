@@ -12,7 +12,19 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 14.3 — Laporan Sumber Campaign (AC-14.4, BRULE-24)
 
-beforeEach(fn () => $this->seed(SettingsSeeder::class));
+beforeEach(function () {
+    $this->withoutVite();
+    $this->seed(SettingsSeeder::class);
+});
+
+it('AC-14.4 reports integer revenue shares without overflowing', function () {
+    campaignReportOrder(subtotal: 1_000_000_000_000_000);
+
+    $this->actingAs(User::factory()->owner()->create())
+        ->get(route('admin.analytics.campaign-sources'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('sources.0.revenue_share_bps', 10_000));
+});
 
 /**
  * Order diakui (paid) dengan snapshot harga default: 1 item Rp100.000.

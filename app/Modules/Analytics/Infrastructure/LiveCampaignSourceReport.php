@@ -7,6 +7,8 @@ use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Domain\CampaignSourceReport;
 use App\Modules\Analytics\Domain\CampaignSourceReportRow;
 use App\Modules\Analytics\Domain\KpiPeriod;
+use Brick\Math\BigInteger;
+use Brick\Math\RoundingMode;
 
 /**
  * Laporan sumber campaign dari read model metrik (baca-saja, AD-9).
@@ -52,6 +54,9 @@ final class LiveCampaignSourceReport implements CampaignSourceReportReadModel
             return 0;
         }
 
-        return intdiv($part * 10_000 + intdiv($total, 2), $total);
+        return BigInteger::of($part)
+            ->multipliedBy(10_000)
+            ->dividedBy($total, RoundingMode::HalfUp)
+            ->toInt();
     }
 }
