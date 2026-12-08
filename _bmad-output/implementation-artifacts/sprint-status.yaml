@@ -100,8 +100,8 @@ development_status:
 
   epic-10: in-progress
   10-1-komponen-dan-versi-hpp: review
-  10-2-pricing-simulator-dan-margin-guard: ready-for-dev
-  10-3-harga-retail-dan-price-list-agen: ready-for-dev
+  10-2-pricing-simulator-dan-margin-guard: review
+  10-3-harga-retail-dan-price-list-agen: review
   10-4-profit-snapshot-order: review
   epic-10-retrospective: optional
 
@@ -112,7 +112,7 @@ development_status:
   epic-11-retrospective: optional
 
   epic-12: backlog
-  12-1-pengajuan-retur-dengan-bukti: ready-for-dev
+  12-1-pengajuan-retur-dengan-bukti: review
   12-2-review-retur-dan-status: ready-for-dev
   12-3-inspeksi-dan-restock: review
   12-4-refund-terkendali: ready-for-dev

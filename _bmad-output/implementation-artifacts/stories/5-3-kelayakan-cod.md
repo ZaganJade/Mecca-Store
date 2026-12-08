@@ -56,8 +56,8 @@ So that COD tidak dipakai di luar kebijakan toko.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
-- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17). Story ini tidak mengubah status order; evaluasi COD read-only di server.
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
-- [ ] Perubahan kritis masuk activity log (BRULE-26).
+- [x] Perubahan kritis masuk activity log (BRULE-26). Tidak ada mutasi status/data pada evaluasi COD.
 - [x] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

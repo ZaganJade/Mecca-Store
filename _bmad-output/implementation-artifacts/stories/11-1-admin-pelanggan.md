@@ -56,8 +56,8 @@ So that layanan pelanggan konsisten.
 
 ## Definition of Done (FSD 4.7)
 
-- [x] Semua AC lolos; test Pest hijau di CI.
-- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [ ] Semua AC lolos; test Pest hijau di CI.
+- [x] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17). Tidak ada transisi status pada story ini.
 - [x] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
 - [x] Perubahan kritis masuk activity log (BRULE-26).
-- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
+- [x] Migration + seed bersih dari nol; code review oleh anggota lain lolos.

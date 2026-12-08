@@ -88,4 +88,5 @@ require __DIR__.'/promotion.php';
 require __DIR__.'/identity.php';
 require __DIR__.'/administration.php';
 require __DIR__.'/payment.php';
+require __DIR__.'/return.php';
 require __DIR__.'/shipping.php';

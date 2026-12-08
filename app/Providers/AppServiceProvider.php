@@ -60,11 +60,13 @@ use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Contracts\OrderPlacement;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Contracts\ReturnableOrders;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentCodDeliveryHistory;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
+use App\Modules\Order\Infrastructure\EloquentReturnableOrders;
 use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
 use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
@@ -78,10 +80,10 @@ use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\PriceQuote;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
-use App\Modules\Pricing\Infrastructure\CurrentCartPriceQuote;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
-use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
+use App\Modules\Pricing\Infrastructure\PriceListAgentPriceQuote;
+use App\Modules\Pricing\Infrastructure\PriceListPriceQuote;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use App\Modules\Promotion\Contracts\OrderAttribution;
 use App\Modules\Promotion\Contracts\PromotionEvaluator;
@@ -93,7 +95,13 @@ use App\Modules\Promotion\Infrastructure\EloquentVoucherRedemptions;
 use App\Modules\Promotion\Infrastructure\ManualSocialPublisher;
 use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
 use App\Modules\Promotion\Infrastructure\VoucherPromotionEvaluator;
+use App\Modules\Return\Contracts\EvidenceScanner;
+use App\Modules\Return\Contracts\OpenReturns;
 use App\Modules\Return\Domain\Events\ReturnInspected;
+use App\Modules\Return\Infrastructure\ClamAvEvidenceScanner;
+use App\Modules\Return\Infrastructure\DevelopmentEvidenceScanner;
+use App\Modules\Return\Infrastructure\EloquentOpenReturns;
+use App\Modules\Return\Infrastructure\UnavailableEvidenceScanner;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
@@ -127,11 +135,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
-        $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
+        $this->app->bind(AgentPriceQuote::class, PriceListAgentPriceQuote::class);
         $this->app->bind(AgentOrderRules::class, AgentOrderRuleChecker::class);
         $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
         $this->app->bind(CatalogRetailPrices::class, EloquentCatalogRetailPrices::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
+        $this->app->bind(PriceQuote::class, PriceListPriceQuote::class);
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(CodEligibilityCheck::class, SettingsCodEligibility::class);
@@ -139,7 +148,6 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(PromotionTargetCatalog::class, EloquentPromotionTargetCatalog::class);
         $this->app->bind(ShippingAddresses::class, EloquentShippingAddresses::class);
-        $this->app->bind(PriceQuote::class, CurrentCartPriceQuote::class);
         $this->app->bind(ShippingPort::class, function (): ShippingPort {
             if (config('services.shipping.driver') !== 'mock') {
                 throw new ProviderException('shipping_driver_unavailable', false);
@@ -157,6 +165,18 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderPlacement::class, PlaceCheckoutOrder::class);
         $this->app->bind(CodProducts::class, EloquentCodProducts::class);
         $this->app->bind(CodDeliveryHistory::class, EloquentCodDeliveryHistory::class);
+        $this->app->bind(ReturnableOrders::class, EloquentReturnableOrders::class);
+        $this->app->bind(OpenReturns::class, EloquentOpenReturns::class);
+        $this->app->bind(EvidenceScanner::class, function (): EvidenceScanner {
+            if (config('services.evidence_scanner.driver') === 'clamav') {
+                return $this->app->make(ClamAvEvidenceScanner::class);
+            }
+            if (config('services.evidence_scanner.driver') === 'mock' && $this->app->environment('local', 'testing')) {
+                return $this->app->make(DevelopmentEvidenceScanner::class);
+            }
+
+            return $this->app->make(UnavailableEvidenceScanner::class);
+        });
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);

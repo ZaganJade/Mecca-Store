@@ -35,11 +35,27 @@ export default function HppIndex({ skus }: { skus: HppSkuRow[] }) {
             <Head title="HPP per SKU" />
 
             <div className="space-y-4">
-                <div>
-                    <h1 className="text-xl font-semibold">HPP per SKU</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Komponen biaya dan versi HPP yang berlaku hari ini.
-                    </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h1 className="text-xl font-semibold">HPP per SKU</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Komponen biaya dan versi HPP yang berlaku hari ini.
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href="/admin/pricing/simulator"
+                            className="inline-flex items-center rounded-md border bg-background px-3 py-2 text-sm font-medium hover:bg-muted"
+                        >
+                            Pricing Simulator
+                        </Link>
+                        <Link
+                            href="/admin/pricing/prices"
+                            className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                        >
+                            Price List Retail & Agen
+                        </Link>
+                    </div>
                 </div>
 
                 {skus.length === 0 ? (
