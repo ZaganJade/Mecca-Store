@@ -36,6 +36,8 @@ class ReconciliationItem extends Model
 
     public const REASON_COD_DISCREPANCY = 'cod_discrepancy';
 
+    public const REASON_REFUND_FAILED = 'refund_failed';
+
     protected $table = 'reconciliation_items';
 
     protected $fillable = [
