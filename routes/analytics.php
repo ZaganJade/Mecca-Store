@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Analytics\Http\Controllers\Admin\ReportExportController;
+use App\Modules\Analytics\Http\Controllers\CampaignSourceController;
 use App\Modules\Analytics\Http\Controllers\DashboardController;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
     ->get('admin/analytics', DashboardController::class)
     ->name('admin.analytics');
+
+Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
+    ->get('admin/analytics/campaign-sources', CampaignSourceController::class)
+    ->name('admin.analytics.campaign-sources');
 
 Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
     ->prefix('admin')

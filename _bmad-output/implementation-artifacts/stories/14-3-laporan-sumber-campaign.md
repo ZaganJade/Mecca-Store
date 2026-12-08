@@ -1,7 +1,7 @@
 ---
 id: "14-3"
 title: "Laporan Sumber Campaign"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 2 SP |
@@ -39,9 +39,9 @@ So that saya tahu kanal mana yang efektif.
 
 ## Tasks
 
-- [ ] Tabel/ grafik sumber campaign dari read model
-- [ ] Test pengelompokan Direct/Unknown
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel/ grafik sumber campaign dari read model
+- [x] Test pengelompokan Direct/Unknown
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 

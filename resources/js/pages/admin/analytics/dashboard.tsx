@@ -232,7 +232,17 @@ export default function AnalyticsDashboard({
                 </div>
 
                 <section className="rounded-xl border bg-card p-4">
-                    <h2 className="text-sm font-semibold">Sumber campaign</h2>
+                    <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="text-sm font-semibold">
+                            Sumber campaign
+                        </h2>
+                        <Link
+                            href="/admin/analytics/campaign-sources"
+                            className="text-sm font-medium underline"
+                        >
+                            Laporan lengkap
+                        </Link>
+                    </div>
                     {campaign_sources.length === 0 ? (
                         <p className="mt-3 text-sm text-muted-foreground">
                             Belum ada data.
