@@ -32,6 +32,9 @@ export default function AdminOrderShow({
                     <ArrowLeft className="size-4" aria-hidden />
                     Semua pesanan
                 </Link>
+                <Link href="/admin/returns" className="block text-sm underline">
+                    Review retur
+                </Link>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>

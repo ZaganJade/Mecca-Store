@@ -19,6 +19,17 @@ export type ReturnCase = {
     resolution: string | null;
     requires_physical_return: boolean | null;
     decision_reason: string | null;
+    inspection_result: string | null;
+    restock_decision: string | null;
+    resolution_reference: string | null;
+    upload_limits: { max_files: number; max_mb: number };
+    actions: {
+        reply: boolean;
+        ship_back: boolean;
+        cancel: boolean;
+        review: boolean;
+        receive: boolean;
+    };
     return_awb: string | null;
     window_expires_at: string;
     response_due_at: string | null;
@@ -38,4 +49,10 @@ export type ReturnCase = {
         reason: string | null;
         occurred_at: string;
     }[];
+};
+
+export type ReturnList = {
+    data: { return_number: string; status: string; status_label: string }[];
+    prev_page_url: string | null;
+    next_page_url: string | null;
 };

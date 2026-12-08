@@ -21,8 +21,8 @@
 | 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | #50; full suite 464/465 PASS (1 error workflow baseline); PHPStan/tsc/build PASS; browser sampai order nyata |
 | 8.1 | Sukma/tim (tidak diambil alih) | Sudah tersedia dari pekerjaan tim; hasilnya dipakai, bukan ditulis ulang Vito | #48 merged, main 977821f |
 | 8.2 | Sukma/tim (tidak diambil alih) | Tracking sudah tersedia dari tim; tidak dibuat ulang Vito | #49 merged 2026-12-07, main 9fc92c2 |
-| 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; browser upload sampai status Diajukan dan foto terbaca | Branch story/12-1; 10 Feature test PASS; full suite 485/486 PASS (hanya error workflow baseline); PHPStan/tsc/build PASS |
-| 12.2 | Sukma → Vito | Belum dimulai | — |
+| 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; browser upload sampai status Diajukan dan foto terbaca | #51 draft bertumpuk di #50; 10 Feature test PASS; full suite 485/486 PASS (hanya error workflow baseline); PHPStan/tsc/build PASS |
+| 12.2 | Sukma → Vito | Review/info/approve/reject, balasan pelanggan, resi/receive, cancel, expiry; UI & konfirmasi; finalisasi masih menunggu 12.3/12.5 atau refund pemilik | Branch story/12-2; 20 test retur gabungan / 587 assertion PASS; PHPStan/tsc/build PASS; browser 360px sampai received, tanpa overflow/error |
 | 12.3 / 12.5 | Vito | Fondasi merged; integrasi Return/Shipping dan UI belum lengkap | #32 / #35 |
 
 ## Quality gate
@@ -64,8 +64,14 @@ installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
 - Berikutnya: 12.1 (Alan → Vito), 12.2 (Sukma → Vito), lalu hardening dan
   UI 12.3/12.5 dengan retur/order/shipment/movement nyata. Pengajuan 12.1
   kini terimplementasi di branch story/12-1 dengan 10 test PASS dan UI 360px
-  upload/status/foto privat terverifikasi; review 12.2 belum dimulai pada
-  checkpoint ini. Full suite baru: 486 test, 485 PASS, satu error workflow #36.
+  upload/status/foto privat terverifikasi (#51). Review 12.2 kini tersedia
+  di branch story/12-2; perlu lanjut integrasi positif inspeksi/resolusi,
+  bukan sekadar memaksa status completed. Full suite sebelum 12.2:
+  486 test, 485 PASS, satu error workflow #36.
+- Verifikasi 12.2: full suite **496 test, 495 PASS, satu error baseline #36**;
+  20 test retur/587 assertion PASS. Browser 360px berhasil request info →
+  balasan → approved → resi → received; foto privat dimuat dan tidak overflow.
+  PHPStan/tsc/build dan BMAD PASS. Berikutnya hardening 12.3, lalu 12.5.
 - 16.1 tetap di PR #45; satukan pengujian manual campaign → HTTP checkout
   setelah dependency #50 tersedia. Jangan menganggap 7 test port/UI lama
   sudah membuktikan seluruh integrasi.

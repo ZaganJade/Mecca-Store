@@ -61,6 +61,9 @@ export default function CustomerOrderShow({
                 </section>
 
                 <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button asChild variant="outline" className="min-h-11">
+                        <Link href="/returns">Retur saya</Link>
+                    </Button>
                     {order.status === 'delivered' && (
                         <Button asChild variant="outline" className="min-h-11">
                             <Link

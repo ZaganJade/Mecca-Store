@@ -1,12 +1,12 @@
 ---
 id: "12-2"
 title: "Review Retur dan Status"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 3 SP
 sprint: "10"
-assignee: "Sukma — Auth, Payment & Fulfillment"
+assignee: "Vito — Catalog & Inventory"
 depends_on: ["12.1"]
 inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
@@ -19,11 +19,11 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 3 SP |
-| PIC | Sukma — Auth, Payment & Fulfillment |
+| PIC | Vito — mengambil alih dari Sukma (2026-12-06) |
 | Desainer Figma (reviewer UI) | Fernandito (FR-036) |
 | Bergantung pada | 12.1 |
 
@@ -43,11 +43,32 @@ So that keputusan retur konsisten dan terjejak.
 ## Tasks
 
 - [ ] State machine retur FSD 5.3.5
-- [ ] Daftar retur admin + status retur pelanggan
-- [ ] Audit setiap keputusan; event `ReturnApproved`
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Daftar retur admin + status retur pelanggan
+- [x] Audit setiap keputusan; event `ReturnApproved`
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- PIC baseline Sukma; Vito mengambil dependency ini untuk 12.3/12.5.
+  Menggunakan pengajuan nyata dari 12.1 (#51), bukan tabel retur tandingan.
+- Review setujui/tolak/minta informasi, respons pelanggan (penjelasan/foto
+  privat), kirim balik/resi, penerimaan, pembatalan dan expiry tersedia.
+  Batas informasi/kirim balik **wajib ditentukan admin secara eksplisit (WIB)**;
+  tidak menanam durasi kebijakan baru. Transisi dikunci per retur,
+  history append-only, audit atomic, dan keputusan memakai konfirmasi.
+- Seluruh edge invalid matriks FSD 5.3.5 diuji. Event `ReturnApproved`
+  didispatch sesungguhnya sesudah commit; rollback tidak menerbitkan event.
+  Tidak ada stok bertambah saat approve/receive.
+- T-R09/10/11 memiliki guard; hasil inspeksi/resolusi tidak bisa dipalsukan
+  dari payload. Implementasi positif finalisasi masih membutuhkan hardening
+  inspeksi 12.3 serta transaksi replacement 12.5 / refund 12.4 dari pemilik.
+  Karena itu task state machine dan status story belum ditandai selesai.
+- 20 test retur gabungan / 587 assertion PASS. Journey HTTP diperluas dari
+  checkout sampai permintaan informasi → balasan → approved → resi → received.
+  Browser 360px menguji konfirmasi dan alur yang sama dari pengajuan tersimpan,
+  foto privat dimuat, tanpa overflow/error konsol/request. PHPStan/tsc/build PASS.
+- Full suite: 496 test, 495 PASS; satu error baseline AC-S.3 karena workflow
+  dihapus #36. Tidak ada assertion failure; test maupun workflow tidak diubah.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/12-1-return-refund-replacement.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
