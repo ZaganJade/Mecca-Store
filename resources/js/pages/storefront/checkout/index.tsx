@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,11 +27,16 @@ export default function Checkout({
     selection,
     preview,
     identity,
+    max_vouchers,
     can_place_order,
     checkout_token,
 }: CheckoutPageProps) {
     const page = usePage();
     const errors = Object.values(page.props.errors ?? {});
+    const [voucherCodes, setVoucherCodes] = useState<string[]>(
+        selection?.voucher_codes ?? [],
+    );
+    const maxVoucherInputs = max_vouchers.item + max_vouchers.free_shipping;
     const form = useForm({
         customer_email: draft?.customer_email ?? identity.email ?? '',
         address_id: '',
@@ -46,6 +51,7 @@ export default function Checkout({
         payment_method: selection?.payment_method ?? 'online',
         confirmed: false,
     });
+    const fieldErrors = form.errors as Record<string, string | undefined>;
 
     // Ringkasan yang berubah tidak boleh membawa centang konfirmasi lama (AC-5.6).
     useEffect(() => {
@@ -119,6 +125,9 @@ export default function Checkout({
                         form.transform((data) => ({
                             ...data,
                             idempotency_key: checkout_token,
+                            voucher_codes: voucherCodes
+                                .map((code) => code.trim().toUpperCase())
+                                .filter((code) => code !== ''),
                         }));
                         form.post(
                             step === 'address'
@@ -330,6 +339,76 @@ export default function Checkout({
                                     </p>
                                 )}
                             </fieldset>
+                            {maxVoucherInputs > 0 && (
+                                <fieldset className="space-y-2">
+                                    <legend className="mb-2 text-sm font-medium">
+                                        Kode voucher (opsional)
+                                    </legend>
+                                    {voucherCodes.map((code, index) => (
+                                        <div
+                                            key={index}
+                                            className="flex items-center gap-2"
+                                        >
+                                            <Input
+                                                value={code}
+                                                placeholder="KODE VOUCHER"
+                                                autoCapitalize="characters"
+                                                onChange={(event) => {
+                                                    const next = [
+                                                        ...voucherCodes,
+                                                    ];
+                                                    next[index] =
+                                                        event.target.value.toUpperCase();
+                                                    setVoucherCodes(next);
+                                                }}
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() =>
+                                                    setVoucherCodes(
+                                                        voucherCodes.filter(
+                                                            (_, position) =>
+                                                                position !==
+                                                                index,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                Hapus
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {voucherCodes.length < maxVoucherInputs && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="min-h-11 w-full"
+                                            onClick={() =>
+                                                setVoucherCodes([
+                                                    ...voucherCodes,
+                                                    '',
+                                                ])
+                                            }
+                                        >
+                                            Tambah kode voucher
+                                        </Button>
+                                    )}
+                                    <p className="text-xs text-muted-foreground">
+                                        Maksimal {max_vouchers.item} voucher
+                                        diskon item +{' '}
+                                        {max_vouchers.free_shipping} voucher
+                                        subsidi ongkir per pesanan. Voucher
+                                        divalidasi di server saat checkout.
+                                    </p>
+                                    <InputError
+                                        message={fieldErrors.voucher_code}
+                                    />
+                                    <InputError
+                                        message={fieldErrors.voucher_codes}
+                                    />
+                                </fieldset>
+                            )}
                         </section>
                     )}
                     {step === 'review' && draft && (
@@ -351,6 +430,12 @@ export default function Checkout({
                                     ? 'COD'
                                     : 'Pembayaran online'}
                             </p>
+                            {preview.voucher_codes.length > 0 && (
+                                <p className="text-sm">
+                                    Voucher terpakai:{' '}
+                                    {preview.voucher_codes.join(', ')}
+                                </p>
+                            )}
                             <label className="flex min-h-11 items-center gap-3 text-sm">
                                 <input
                                     type="checkbox"
@@ -386,8 +471,14 @@ export default function Checkout({
                                         pcs
                                     </span>
                                 </span>
-                                <span className="shrink-0">
+                                <span className="shrink-0 text-right">
                                     {money.format(line.line_total)}
+                                    {line.discount_amount > 0 && (
+                                        <span className="block text-xs text-muted-foreground">
+                                            Diskon{' '}
+                                            {money.format(line.discount_amount)}
+                                        </span>
+                                    )}
                                 </span>
                             </div>
                         ))}

@@ -12,8 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Props halaman cart (AD-6). Semua nominal berasal dari server dan berupa
  * integer rupiah; React hanya memformat (AD-10).
  *
- * `promotion` adalah slot indikasi voucher dari Story 13.2. Sampai modul
- * Promotion tersedia nilainya selalu null (AC-3.8).
+ * `promotion` adalah indikasi voucher relevan dari modul Promotion
+ * (AC-3.8); null bila tidak ada voucher yang cocok dengan isi cart.
  *
  * @mixin CartSummary
  */
@@ -49,7 +49,7 @@ class CartSummaryResource extends JsonResource
             'has_unavailable_items' => $this->hasUnavailableItems,
             'has_stock_issues' => $this->hasStockIssues,
             'has_price_changes' => $this->hasPriceChanges,
-            'promotion' => null,
+            'promotion' => $this->promotion,
             'adjustments' => array_map(
                 fn (CartAdjustment $adjustment): array => [
                     'line_id' => $adjustment->lineId,

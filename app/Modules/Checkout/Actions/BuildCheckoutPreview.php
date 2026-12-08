@@ -30,11 +30,11 @@ final class BuildCheckoutPreview
 
     /**
      * @param  array<string, mixed>|null  $address
-     * @param  array{courier: string, service: string, payment_method: string, voucher_code?: string|null}|null  $selection
+     * @param  array{courier: string, service: string, payment_method: string, voucher_code?: string|null, voucher_codes?: list<string>|null}|null  $selection
      * @param  list<ShippingRate>|null  $quotedRates  Hanya hasil quote server di luar transaksi.
      * @return array<string, mixed>
      */
-    public function handle(Cart $cart, ?User $viewer, ?array $address = null, ?array $selection = null, ?array $quotedRates = null): array
+    public function handle(Cart $cart, ?User $viewer, ?array $address = null, ?array $selection = null, ?array $quotedRates = null, ?string $customerEmail = null): array
     {
         $lines = array_values($cart->items()->orderBy('product_variant_id')->get()->map(fn ($item): array => [
             'sku_id' => $item->product_variant_id, 'quantity' => $item->qty,
@@ -77,10 +77,13 @@ final class BuildCheckoutPreview
             throw ValidationException::withMessages(['courier' => 'Pilihan kurir tidak tersedia. Pilih ulang pengiriman.']);
         }
         $shippingFee = $rate === null ? 0 : $rate->cost;
-        $promotion = $this->promotions->apply([
+        $promotionCart = [
             'lines' => $quote->lines, 'subtotal' => $quote->subtotal, 'shipping_fee' => $shippingFee,
             'agent_prices' => $quote->agentPrices,
-        ], $selection['voucher_code'] ?? null);
+            'voucher_codes' => $selection['voucher_codes'] ?? null,
+            'customer_id' => $viewer?->id, 'customer_email' => $customerEmail,
+        ];
+        $promotion = $this->promotions->apply($promotionCart, $selection['voucher_code'] ?? null);
         $discounted = [];
         $allocatedDiscount = 0;
         foreach ($quote->lines as $line) {
@@ -103,8 +106,8 @@ final class BuildCheckoutPreview
         $codAvailability = [];
         foreach ($rates as $candidate) {
             $candidatePromo = $candidate === $rate ? $promotion : $this->promotions->apply([
-                'lines' => $quote->lines, 'subtotal' => $quote->subtotal, 'shipping_fee' => $candidate->cost,
-                'agent_prices' => $quote->agentPrices,
+                ...$promotionCart,
+                'shipping_fee' => $candidate->cost,
             ], $selection['voucher_code'] ?? null);
             $codAvailability[$candidate->courier][$candidate->service] = isset($address['area_code']) && $this->cod->evaluate([
                 'area_code' => $address['area_code'],

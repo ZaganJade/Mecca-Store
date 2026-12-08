@@ -11,6 +11,7 @@ final readonly class CartSummary
     /**
      * @param  list<CartLine>  $lines
      * @param  list<CartAdjustment>  $adjustments
+     * @param  array{label: string, description: string|null}|null  $promotion
      */
     public function __construct(
         public array $lines,
@@ -20,5 +21,6 @@ final readonly class CartSummary
         public bool $hasStockIssues,
         public bool $hasPriceChanges,
         public array $adjustments = [],
+        public ?array $promotion = null,
     ) {}
 }

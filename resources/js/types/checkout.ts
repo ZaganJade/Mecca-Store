@@ -94,6 +94,7 @@ export type CheckoutPageProps = {
         courier: string;
         service: string;
         payment_method: 'online' | 'cod';
+        voucher_codes?: string[];
     } | null;
     preview: {
         lines: {
@@ -103,16 +104,22 @@ export type CheckoutPageProps = {
             variant_label: string | null;
             quantity: number;
             unit_price: number;
+            /** Diskon teralokasi dari server (AD-10). */
+            discount_amount: number;
             line_total: number;
         }[];
         subtotal: number;
         discount_total: number;
         shipping_fee: number;
         total: number;
+        /** Kode voucher yang benar-benar dipakai pada perhitungan server. */
+        voucher_codes: string[];
         rates: ShippingRate[];
         cod_eligible: boolean;
     };
     identity: { name: string | null; email: string | null };
+    /** Batas stacking dari setting `promo.max_vouchers`. */
+    max_vouchers: { item: number; free_shipping: number };
     can_place_order: boolean;
     checkout_token: string | null;
 };

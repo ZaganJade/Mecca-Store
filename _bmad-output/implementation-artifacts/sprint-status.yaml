@@ -121,7 +121,7 @@ development_status:
 
   epic-13: in-progress
   13-1-kelola-voucher: review
-  13-2-validasi-voucher-di-checkout: ready-for-dev
+  13-2-validasi-voucher-di-checkout: review
   13-3-atribusi-campaign: review
   epic-13-retrospective: optional
 

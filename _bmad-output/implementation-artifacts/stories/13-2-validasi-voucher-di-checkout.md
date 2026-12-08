@@ -1,7 +1,7 @@
 ---
 id: "13-2"
 title: "Validasi Voucher di Checkout"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 3 SP |
@@ -40,10 +40,10 @@ So that diskon saya benar dan kuota tidak jebol.
 
 ## Tasks
 
-- [ ] Ganti implementasi `PromotionEvaluator` (AD-14); alokasi diskon proporsional
-- [ ] Stacking `promo.max_vouchers`; kuota atomic (lockForUpdate)
-- [ ] Isi indikasi promo di cart (3.2); test konkuren kuota
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Ganti implementasi `PromotionEvaluator` (AD-14); alokasi diskon proporsional
+- [x] Stacking `promo.max_vouchers`; kuota atomic (lockForUpdate)
+- [x] Isi indikasi promo di cart (3.2); test konkuren kuota
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
