@@ -24,3 +24,66 @@ export type HppVersionRow = {
     notes: string | null;
     components: HppComponentRow[];
 };
+
+export type PricingSimulationResult = {
+    sku_id: number;
+    channel: 'retail' | 'agent';
+    channel_label: string;
+    hpp_version_id: number | null;
+    hpp: number | null;
+    hpp_complete: boolean;
+    simulated_price: number;
+    input_markup_bps: number | null;
+    profit_per_unit: number | null;
+    margin_bps: number | null;
+    margin_percent: string | null;
+    floor_margin_bps: number;
+    floor_margin_percent: string;
+    below_floor: boolean;
+    requires_approval: boolean;
+    minimum_floor_price: number | null;
+    warnings: string[];
+};
+
+export type PriceApprovalRow = {
+    id: number;
+    approval_type: string;
+    sku_id: number;
+    sku: string;
+    product_name: string;
+    channel: 'retail' | 'agent';
+    channel_label: string;
+    hpp_snapshot: number | null;
+    current_price: number | null;
+    proposed_price: number;
+    margin_bps: number;
+    margin_percent: string;
+    floor_margin_bps: number;
+    floor_margin_percent: string;
+    status: 'pending' | 'approved' | 'rejected';
+    status_label: string;
+    reason: string;
+    decision_reason: string | null;
+    requested_by_name: string;
+    decided_by_name: string | null;
+    created_at: string;
+    decided_at: string | null;
+};
+
+export type PricingSimulatorPageProps = {
+    skus: HppSkuRow[];
+    filters: {
+        variant_id: number | null;
+        channel: 'retail' | 'agent';
+        mode: 'price' | 'markup';
+        price: number | null;
+        markup_bps: number | null;
+    };
+    floors: {
+        retail_bps: number;
+        agent_bps: number;
+    };
+    simulation: PricingSimulationResult | null;
+    simulation_error: string | null;
+    approvals: PriceApprovalRow[];
+};

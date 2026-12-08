@@ -1,7 +1,7 @@
 ---
 id: "10-2"
 title: "Pricing Simulator dan Margin Guard"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 3 SP |
@@ -40,10 +40,10 @@ So that harga jual selalu menutup biaya.
 
 ## Tasks
 
-- [ ] Simulator margin bps dari versi HPP aktif
-- [ ] Floor `pricing.floor_margin_*`; di bawah floor → approval `price_below_floor`
-- [ ] Test pembulatan bps
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Simulator margin bps dari versi HPP aktif
+- [x] Floor `pricing.floor_margin_*`; di bawah floor → approval `price_below_floor`
+- [x] Test pembulatan bps
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
