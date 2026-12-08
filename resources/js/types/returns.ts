@@ -1,0 +1,41 @@
+export type ReturnFormOrder = {
+    order_number: string;
+    window_expires_at: string;
+    items: {
+        id: number;
+        sku: string;
+        name: string;
+        eligible_quantity: number;
+    }[];
+};
+
+export type ReturnCase = {
+    return_number: string;
+    status: string;
+    status_label: string;
+    reason_code: string;
+    reason: string;
+    requested_resolution: string;
+    resolution: string | null;
+    requires_physical_return: boolean | null;
+    decision_reason: string | null;
+    return_awb: string | null;
+    window_expires_at: string;
+    response_due_at: string | null;
+    ship_back_due_at: string | null;
+    items: {
+        id: number;
+        sku: string;
+        name: string;
+        quantity: number;
+        eligible_item_amount: number;
+    }[];
+    evidence: { id: number; url: string | null }[];
+    history: {
+        transition: string;
+        status: string;
+        status_label: string;
+        reason: string | null;
+        occurred_at: string;
+    }[];
+};

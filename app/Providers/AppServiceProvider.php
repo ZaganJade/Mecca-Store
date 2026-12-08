@@ -56,11 +56,13 @@ use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Contracts\OrderPlacement;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Contracts\ReturnableOrders;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Infrastructure\EloquentCodDeliveryHistory;
 use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
+use App\Modules\Order\Infrastructure\EloquentReturnableOrders;
 use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
 use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
@@ -85,7 +87,13 @@ use App\Modules\Promotion\Contracts\SocialPublisherPort;
 use App\Modules\Promotion\Infrastructure\DefaultPromotionEvaluator;
 use App\Modules\Promotion\Infrastructure\ManualSocialPublisher;
 use App\Modules\Promotion\Infrastructure\SessionOrderAttribution;
+use App\Modules\Return\Contracts\EvidenceScanner;
+use App\Modules\Return\Contracts\OpenReturns;
 use App\Modules\Return\Domain\Events\ReturnInspected;
+use App\Modules\Return\Infrastructure\ClamAvEvidenceScanner;
+use App\Modules\Return\Infrastructure\DevelopmentEvidenceScanner;
+use App\Modules\Return\Infrastructure\EloquentOpenReturns;
+use App\Modules\Return\Infrastructure\UnavailableEvidenceScanner;
 use App\Modules\Shipping\Contracts\ShippingPort;
 use App\Modules\Shipping\Contracts\TrackingPort;
 use App\Modules\Shipping\Domain\Events\ShipmentCreated;
@@ -144,6 +152,18 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderPlacement::class, PlaceCheckoutOrder::class);
         $this->app->bind(CodProducts::class, EloquentCodProducts::class);
         $this->app->bind(CodDeliveryHistory::class, EloquentCodDeliveryHistory::class);
+        $this->app->bind(ReturnableOrders::class, EloquentReturnableOrders::class);
+        $this->app->bind(OpenReturns::class, EloquentOpenReturns::class);
+        $this->app->bind(EvidenceScanner::class, function (): EvidenceScanner {
+            if (config('services.evidence_scanner.driver') === 'clamav') {
+                return $this->app->make(ClamAvEvidenceScanner::class);
+            }
+            if (config('services.evidence_scanner.driver') === 'mock' && $this->app->environment('local', 'testing')) {
+                return $this->app->make(DevelopmentEvidenceScanner::class);
+            }
+
+            return $this->app->make(UnavailableEvidenceScanner::class);
+        });
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
