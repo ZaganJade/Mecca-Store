@@ -22,6 +22,7 @@ export type ReturnCase = {
     inspection_result: string | null;
     restock_decision: string | null;
     resolution_reference: string | null;
+    restock_pending: boolean;
     upload_limits: { max_files: number; max_mb: number };
     actions: {
         reply: boolean;
@@ -29,6 +30,7 @@ export type ReturnCase = {
         cancel: boolean;
         review: boolean;
         receive: boolean;
+        inspect: boolean;
     };
     return_awb: string | null;
     window_expires_at: string;
@@ -40,6 +42,14 @@ export type ReturnCase = {
         name: string;
         quantity: number;
         eligible_item_amount: number;
+        inspection: {
+            result: string;
+            result_label: string;
+            notes: string | null;
+            restocked: boolean;
+            restock_pending: boolean;
+            movement_reference: string | null;
+        } | null;
     }[];
     evidence: { id: number; url: string | null }[];
     history: {

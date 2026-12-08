@@ -22,5 +22,6 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::get('{returnCase}', [ReturnReviewController::class, 'show'])->name('show');
         Route::post('{returnCase}/decision', [ReturnReviewController::class, 'decide'])->name('decision');
         Route::post('{returnCase}/receive', [ReturnReviewController::class, 'receive'])->name('receive');
+        Route::post('{returnCase}/inspect', [ReturnReviewController::class, 'inspect'])->name('inspect');
     });
 });

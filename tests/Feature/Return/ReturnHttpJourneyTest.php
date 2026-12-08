@@ -68,4 +68,13 @@ it('AC-12.1 connects actual HTTP checkout fulfillment delivery and return submis
         ->assertRedirect()->assertSessionHasNoErrors();
     expect($case->refresh()->status)->toBe(ReturnStatus::Received);
     $this->assertDatabaseHas('stock_balances', ['product_variant_id' => $variant->id, 'on_hand' => 49]);
+    $this->post(route('admin.returns.inspect', $case), ['confirmed' => true, 'items' => [[
+        'return_item_id' => $case->items()->sole()->id, 'result' => 'resellable', 'notes' => 'Layak dijual kembali',
+    ]]])->assertRedirect()->assertSessionHasNoErrors();
+    expect($case->refresh()->status)->toBe(ReturnStatus::Inspected);
+    $this->assertDatabaseHas('stock_balances', ['product_variant_id' => $variant->id, 'on_hand' => 50, 'reserved' => 0]);
+    $this->assertDatabaseHas('stock_movements', [
+        'product_variant_id' => $variant->id, 'type' => 'RETURN',
+        'reference_type' => 'return_inspection', 'reference_id' => $case->inspections()->sole()->id, 'quantity' => 1,
+    ]);
 });

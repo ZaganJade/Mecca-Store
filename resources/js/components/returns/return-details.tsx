@@ -71,9 +71,34 @@ export function ReturnDetails({
                     </p>
                 )}
                 {item.items.map((line) => (
-                    <p key={line.id} className="text-sm break-words">
-                        {line.name} · {line.sku} · {line.quantity} pcs
-                    </p>
+                    <div key={line.id} className="text-sm break-words">
+                        <p>
+                            {line.name} · {line.sku} · {line.quantity} pcs
+                        </p>
+                        {line.inspection && (
+                            <div className="mt-1 space-y-1 border-l-2 pl-3 text-muted-foreground">
+                                <p>Inspeksi: {line.inspection.result_label}</p>
+                                <p>
+                                    {line.inspection.restocked
+                                        ? 'Stok sudah ditambahkan'
+                                        : line.inspection.restock_pending
+                                          ? 'Restock menunggu pemrosesan'
+                                          : 'Tanpa restock'}
+                                </p>
+                                {line.inspection.notes && (
+                                    <p className="whitespace-pre-wrap">
+                                        {line.inspection.notes}
+                                    </p>
+                                )}
+                                {line.inspection.movement_reference && (
+                                    <p>
+                                        Referensi movement:{' '}
+                                        {line.inspection.movement_reference}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 ))}
                 {item.decision_reason && (
                     <p className="text-sm break-words whitespace-pre-wrap">
