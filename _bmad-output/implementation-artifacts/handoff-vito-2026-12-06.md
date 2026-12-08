@@ -24,7 +24,7 @@
 | 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; browser upload sampai status Diajukan dan foto terbaca | #51 draft bertumpuk di #50; 10 Feature test PASS; full suite 485/486 PASS (hanya error workflow baseline); PHPStan/tsc/build PASS |
 | 12.2 | Sukma → Vito | Review/info/approve/reject, balasan pelanggan, resi/receive, cancel, expiry; UI & konfirmasi; finalisasi masih menunggu 12.3/12.5 atau refund pemilik | #52 draft di #51; 20 test retur / 587 assertion PASS; full suite 495/496 PASS (error #36); browser 360px sampai received |
 | 12.3 | Vito | Inspeksi scoped baris/qty/status, event afterCommit nyata → movement RETURN idempotent lewat kontrak; UI baru sedang diverifikasi | Branch story/12-3; 107 test integrasi Return/Checkout/Shipping/atribusi PASS; #32 fondasi lama |
-| 12.5 | Vito | Fondasi merged; belum membuat order/shipment/movement pengganti nyata | #35 fondasi lama; hardening/integrasi belum dimulai |
+| 12.5 | Vito | Order pengganti nol bertanda `replacement`, reservasi stok, shipment/movement nyata, retur completed | Branch story/12-5-integration; 6 test / 67 assertion PASS; 168 test lintas modul PASS; PHPStan/tsc PASS |
 
 ## Quality gate
 

@@ -21,6 +21,7 @@ export default function ReviewReturn({
         deadline: '',
     });
     const receive = useForm({ confirmed: true, reason: '' });
+    const replacement = useForm({ confirmed: true });
     const inspection = useForm({
         confirmed: true,
         items: item.items.map((line) => ({
@@ -30,10 +31,13 @@ export default function ReviewReturn({
         })),
     });
     const [confirmation, setConfirmation] = useState<
-        'decision' | 'receive' | 'inspect' | null
+        'decision' | 'receive' | 'inspect' | 'replacement' | null
     >(null);
     const processing =
-        form.processing || receive.processing || inspection.processing;
+        form.processing ||
+        receive.processing ||
+        inspection.processing ||
+        replacement.processing;
     const requiresDeadline =
         form.data.action === 'need_information' ||
         (form.data.action === 'approve' && form.data.requires_physical_return);
@@ -306,6 +310,25 @@ export default function ReviewReturn({
                             </Button>
                         </form>
                     )}
+                    {item.actions.prepare_replacement && (
+                        <section className="space-y-3 rounded-xl border bg-card p-4">
+                            <h2 className="font-semibold">
+                                Siapkan barang pengganti
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Membuat order pengganti bernilai nol, nomor
+                                sendiri, dan reservasi stok. Order ini tidak
+                                dihitung sebagai penjualan.
+                            </p>
+                            <Button
+                                className="min-h-11 w-full"
+                                disabled={processing}
+                                onClick={() => setConfirmation('replacement')}
+                            >
+                                Buat order pengganti
+                            </Button>
+                        </section>
+                    )}
                     {item.restock_pending && (
                         <p
                             role="status"
@@ -328,7 +351,9 @@ export default function ReviewReturn({
                             ? 'Konfirmasi keputusan retur?'
                             : confirmation === 'inspect'
                               ? 'Konfirmasi hasil inspeksi?'
-                              : 'Konfirmasi barang diterima?'
+                              : confirmation === 'replacement'
+                                ? 'Buat order pengganti?'
+                                : 'Konfirmasi barang diterima?'
                     }
                     summary={
                         confirmation === 'decision'
@@ -340,7 +365,9 @@ export default function ReviewReturn({
                                             `${line.sku}: ${inspection.data.items[index].result === 'resellable' ? 'Layak direstock' : 'Tidak layak'}`,
                                     )
                                     .join(' · ')
-                              : 'Barang fisik sudah diterima toko. Belum ada restock.'
+                              : confirmation === 'replacement'
+                                ? 'Order pengganti bernilai nol akan dibuat dengan nomor sendiri dan stok direservasi. Tidak masuk omzet.'
+                                : 'Barang fisik sudah diterima toko. Belum ada restock.'
                     }
                     onConfirm={() => {
                         const options = {
@@ -360,6 +387,11 @@ export default function ReviewReturn({
                         if (confirmation === 'inspect')
                             inspection.post(
                                 `/admin/returns/${item.return_number}/inspect`,
+                                options,
+                            );
+                        if (confirmation === 'replacement')
+                            replacement.post(
+                                `/admin/returns/${item.return_number}/replacement`,
                                 options,
                             );
                     }}

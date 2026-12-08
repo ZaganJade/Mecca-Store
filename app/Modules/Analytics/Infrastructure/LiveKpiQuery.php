@@ -100,6 +100,7 @@ final class LiveKpiQuery implements KpiReadModel
     {
         return DB::table('orders')
             ->where('orders.payment_method', 'online')
+            ->where('orders.kind', 'sale')
             ->whereIn('orders.status', self::RECOGNIZED)
             ->whereBetween('orders.placed_at', [$period->from->utc(), $period->to->utc()]);
     }

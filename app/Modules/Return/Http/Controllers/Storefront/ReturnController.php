@@ -77,7 +77,7 @@ class ReturnController extends Controller
         abort_unless($returnCase->customer_id === $request->user()->id, 404);
 
         return Inertia::render('storefront/return/show', [
-            'return_case' => (new ReturnCaseResource($returnCase->load(['items.inspection', 'evidence', 'history'])))->resolve($request),
+            'return_case' => (new ReturnCaseResource($returnCase->load(['items.inspection', 'evidence', 'history', 'replacements'])))->resolve($request),
         ]);
     }
 }

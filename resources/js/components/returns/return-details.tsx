@@ -123,6 +123,38 @@ export function ReturnDetails({
                     </p>
                 )}
             </section>
+            {item.replacements.length > 0 && (
+                <section className="space-y-2 rounded-xl border bg-card p-4">
+                    <h2 className="font-semibold">Barang pengganti</h2>
+                    {item.replacements.map((replacement) => (
+                        <div
+                            key={replacement.replacement_number}
+                            className="space-y-1 border-b pb-2 text-sm last:border-0"
+                        >
+                            <p className="font-medium break-words">
+                                {replacement.replacement_number} ·{' '}
+                                {replacement.status_label}
+                            </p>
+                            {replacement.order_number && (
+                                <p>
+                                    Order pengganti: {replacement.order_number}
+                                </p>
+                            )}
+                            {replacement.shipment_reference && (
+                                <p className="break-words">
+                                    Shipment: {replacement.shipment_reference}
+                                </p>
+                            )}
+                            {replacement.movement_reference && (
+                                <p>
+                                    Movement stok:{' '}
+                                    {replacement.movement_reference}
+                                </p>
+                            )}
+                        </div>
+                    ))}
+                </section>
+            )}
             <section className="space-y-3 rounded-xl border bg-card p-4">
                 <h2 className="font-semibold">Bukti privat</h2>
                 <div className="grid grid-cols-2 gap-3">
