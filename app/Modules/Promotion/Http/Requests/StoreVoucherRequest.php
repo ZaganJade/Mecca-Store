@@ -2,7 +2,7 @@
 
 namespace App\Modules\Promotion\Http\Requests;
 
-use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Promotion\Domain\VoucherRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -12,7 +12,8 @@ class StoreVoucherRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() !== null
-            && Gate::forUser($this->user())->allows(IdentityGates::ACCESS_ADMIN);
+            && Gate::forUser($this->user())->allows(IdentityAbilities::ACCESS_ADMIN);
+
     }
 
     protected function prepareForValidation(): void

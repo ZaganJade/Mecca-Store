@@ -17,6 +17,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->seed(SettingsSeeder::class);
+    $this->withoutVite();
     $this->owner = User::factory()->owner()->create();
 });
 
@@ -300,4 +301,120 @@ it('AC-13.1 renders the edit page with voucher and target options', function () 
             ->has('categories')
             ->has('defaults.max_vouchers.item')
             ->has('defaults.max_vouchers.free_shipping'));
+});
+
+it('rejects a configured per-user quota above the total quota when creating a voucher', function () {
+    DB::table('settings')
+        ->where('key', 'promo.default_per_user_limit')
+        ->update(['value' => json_encode(3)]);
+
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData([
+            'code' => 'OVERQUOTA',
+            'total_quota' => 2,
+            'per_user_quota' => null,
+        ]))
+        ->assertSessionHasErrors('per_user_quota');
+
+    expect(Voucher::query()->exists())->toBeFalse();
+});
+
+it('rejects lowering total quota below the retained per-user quota', function () {
+    $voucher = Voucher::factory()->create([
+        'code' => 'RETAINED',
+        'total_quota' => 3,
+        'per_user_quota' => 3,
+    ]);
+
+    $category = Category::factory()->create();
+    $voucher->targets()->create([
+        'target_type' => 'category',
+        'target_id' => $category->id,
+    ]);
+    $this->actingAs($this->owner)
+        ->put(route('admin.vouchers.update', $voucher), voucherData([
+            'code' => 'RETAINED',
+            'total_quota' => 2,
+            'per_user_quota' => null,
+            'targets' => [],
+        ]))
+        ->assertSessionHasErrors('per_user_quota');
+
+    $voucher->refresh();
+    expect($voucher->total_quota)->toBe(3)
+        ->and($voucher->per_user_quota)->toBe(3)
+        ->and($voucher->targets()->sole()->target_id)->toBe($category->id);
+});
+
+it('records masked client IPs for voucher creation updates and activation changes', function () {
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.42'])
+        ->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'AUDITIP']))
+        ->assertRedirect(route('admin.vouchers.index'));
+
+    $voucher = Voucher::query()->sole();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.27'])
+        ->actingAs($this->owner)
+        ->put(route('admin.vouchers.update', $voucher), voucherData([
+            'code' => 'AUDITIP',
+            'name' => 'Updated voucher',
+        ]))
+        ->assertRedirect(route('admin.vouchers.index'));
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.15'])
+        ->actingAs($this->owner)
+        ->patch(route('admin.vouchers.active', $voucher), ['is_active' => false])
+        ->assertRedirect();
+
+    expect(ActivityLog::query()->where('action', 'voucher.created')->sole()->ip_address_masked)
+        ->toBe('203.0.113.xxx')
+        ->and(ActivityLog::query()->where('action', 'voucher.updated')->sole()->ip_address_masked)
+        ->toBe('198.51.100.xxx')
+        ->and(ActivityLog::query()->where('action', 'voucher.deactivated')->sole()->ip_address_masked)
+        ->toBe('192.0.2.xxx');
+});
+
+it('redacts IPv6 addresses entirely in voucher audit logs', function () {
+    $ipv6 = '2001:db8:abcd:1234:5678:9abc:def0:1234';
+
+    $this->withServerVariables(['REMOTE_ADDR' => $ipv6])
+        ->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'IPV6AUDIT']))
+        ->assertRedirect(route('admin.vouchers.index'));
+
+    $maskedIp = ActivityLog::query()->where('action', 'voucher.created')->sole()->ip_address_masked;
+
+    expect($maskedIp)->toBe('[masked IPv6]')
+        ->and($maskedIp)->not->toContain('2001:db8');
+});
+
+it('keeps inactive existing targets valid but excludes them from target options', function () {
+    $inactiveCategory = Category::factory()->inactive()->create();
+    $inactiveProduct = Product::factory()->inactive()->create(['category_id' => $inactiveCategory->id]);
+    $activeCategory = Category::factory()->create();
+    $activeProduct = Product::factory()->create(['category_id' => $activeCategory->id]);
+
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData([
+            'code' => 'INACTIVE-TARGET',
+            'targets' => [
+                ['target_type' => 'product', 'target_id' => $inactiveProduct->id],
+                ['target_type' => 'category', 'target_id' => $inactiveCategory->id],
+            ],
+        ]))
+        ->assertRedirect(route('admin.vouchers.index'));
+
+    $voucher = Voucher::query()->sole();
+    expect($voucher->targets)->toHaveCount(2);
+
+    $this->actingAs($this->owner)
+        ->get(route('admin.vouchers.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/promotion/vouchers/index')
+            ->has('products', 1)
+            ->where('products.0.id', $activeProduct->id)
+            ->has('categories', 1)
+            ->where('categories.0.id', $activeCategory->id));
 });

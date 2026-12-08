@@ -4,7 +4,7 @@ namespace App\Modules\Promotion\Actions;
 
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
-use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Promotion\Domain\Voucher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -17,11 +17,11 @@ final class SetVoucherActive
 {
     public function __construct(private readonly AuditLog $audit) {}
 
-    public function handle(User $actor, Voucher $voucher, bool $isActive): Voucher
+    public function handle(User $actor, Voucher $voucher, bool $isActive, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityGates::ACCESS_ADMIN);
+        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
 
-        return DB::transaction(function () use ($actor, $voucher, $isActive): Voucher {
+        return DB::transaction(function () use ($actor, $voucher, $isActive, $ipAddress): Voucher {
             if ($voucher->is_active === $isActive) {
                 return $voucher;
             }
@@ -38,6 +38,7 @@ final class SetVoucherActive
                 objectId: (string) $voucher->id,
                 before: $before,
                 after: VoucherSnapshot::of($voucher->refresh()),
+                ipAddress: $ipAddress,
             );
 
             return $voucher;

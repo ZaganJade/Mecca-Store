@@ -2,8 +2,7 @@
 
 namespace App\Modules\Promotion\Actions;
 
-use App\Modules\Catalog\Domain\Category;
-use App\Modules\Catalog\Domain\Product;
+use App\Modules\Catalog\Contracts\PromotionTargetCatalog;
 use App\Modules\Promotion\Domain\Voucher;
 use App\Modules\Promotion\Domain\VoucherTargetType;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class SyncVoucherTargets
 {
+    public function __construct(private readonly PromotionTargetCatalog $catalog) {}
+
     /**
      * @param  list<array{target_type: string, target_id: int|string}>  $targets
      */
@@ -28,8 +29,8 @@ final class SyncVoucherTargets
             $targetId = (int) $target['target_id'];
 
             $exists = match ($type) {
-                VoucherTargetType::Product => Product::query()->whereKey($targetId)->exists(),
-                VoucherTargetType::Category => Category::query()->whereKey($targetId)->exists(),
+                VoucherTargetType::Product => $this->catalog->productExists($targetId),
+                VoucherTargetType::Category => $this->catalog->categoryExists($targetId),
             };
 
             if (! $exists) {

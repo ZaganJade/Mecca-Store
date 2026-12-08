@@ -4,7 +4,7 @@ namespace App\Modules\Promotion\Actions;
 
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
-use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Promotion\Domain\Voucher;
 use App\Modules\Promotion\Domain\VoucherPeriod;
 use App\Modules\Promotion\Domain\VoucherRules;
@@ -27,13 +27,12 @@ final class UpdateVoucher
     /**
      * @param  array<string, mixed>  $data
      */
-    public function handle(User $actor, Voucher $voucher, array $data): Voucher
+    public function handle(User $actor, Voucher $voucher, array $data, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityGates::ACCESS_ADMIN);
-
-        $data = validator($data, VoucherRules::rules($voucher, includeCode: false))->validate();
+        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
 
         $data['per_user_quota'] ??= $voucher->per_user_quota;
+        $data = validator($data, VoucherRules::rules($voucher, includeCode: false))->validate();
         $data['is_active'] = (bool) ($data['is_active'] ?? $voucher->is_active);
 
         [$startsAt, $endsAt] = VoucherPeriod::fromInput(
@@ -41,7 +40,7 @@ final class UpdateVoucher
             (string) $data['ends_at'],
         );
 
-        return DB::transaction(function () use ($actor, $voucher, $data, $startsAt, $endsAt): Voucher {
+        return DB::transaction(function () use ($actor, $voucher, $data, $startsAt, $endsAt, $ipAddress): Voucher {
             $before = VoucherSnapshot::of($voucher);
 
             $voucher->fill([
@@ -68,6 +67,7 @@ final class UpdateVoucher
                 objectId: (string) $voucher->id,
                 before: $before,
                 after: VoucherSnapshot::of($voucher->refresh()),
+                ipAddress: $ipAddress,
             );
 
             return $voucher->load('targets');

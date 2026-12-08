@@ -4,8 +4,7 @@ namespace App\Modules\Promotion\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Catalog\Domain\Category;
-use App\Modules\Catalog\Domain\Product;
+use App\Modules\Catalog\Contracts\PromotionTargetCatalog;
 use App\Modules\Promotion\Actions\CreateVoucher;
 use App\Modules\Promotion\Actions\SetVoucherActive;
 use App\Modules\Promotion\Actions\UpdateVoucher;
@@ -26,7 +25,7 @@ use Inertia\Response;
  */
 class VoucherController extends Controller
 {
-    public function index(Settings $settings): Response
+    public function index(Settings $settings, PromotionTargetCatalog $targetCatalog): Response
     {
         $vouchers = Voucher::query()
             ->with('targets')
@@ -36,28 +35,28 @@ class VoucherController extends Controller
 
         return Inertia::render('admin/promotion/vouchers/index', [
             'vouchers' => $vouchers,
-            'products' => $this->productOptions(),
-            'categories' => $this->categoryOptions(),
+            'products' => $targetCatalog->activeProductOptions(),
+            'categories' => $targetCatalog->activeCategoryOptions(),
             'defaults' => $this->defaults($settings),
         ]);
     }
 
     public function store(StoreVoucherRequest $request, CreateVoucher $create): RedirectResponse
     {
-        $create->handle($request->user(), $request->validated());
+        $create->handle($request->user(), $request->validated(), $request->ip());
 
         return to_route('admin.vouchers.index')
             ->with('status', 'Voucher berhasil dibuat.');
     }
 
-    public function edit(Voucher $voucher, Settings $settings): Response
+    public function edit(Voucher $voucher, Settings $settings, PromotionTargetCatalog $targetCatalog): Response
     {
         $voucher->load('targets');
 
         return Inertia::render('admin/promotion/vouchers/edit', [
             'voucher' => (new VoucherResource($voucher))->resolve(),
-            'products' => $this->productOptions(),
-            'categories' => $this->categoryOptions(),
+            'products' => $targetCatalog->activeProductOptions(),
+            'categories' => $targetCatalog->activeCategoryOptions(),
             'defaults' => $this->defaults($settings),
         ]);
     }
@@ -67,7 +66,7 @@ class VoucherController extends Controller
         Voucher $voucher,
         UpdateVoucher $update,
     ): RedirectResponse {
-        $update->handle($request->user(), $voucher, $request->validated());
+        $update->handle($request->user(), $voucher, $request->validated(), $request->ip());
 
         return to_route('admin.vouchers.index')
             ->with('status', 'Perubahan voucher disimpan dan dicatat di activity log.');
@@ -83,44 +82,12 @@ class VoucherController extends Controller
         ]);
 
         $isActive = (bool) $data['is_active'];
-        $setActive->handle($request->user(), $voucher, $isActive);
+        $setActive->handle($request->user(), $voucher, $isActive, $request->ip());
 
         return back()->with(
             'status',
             $isActive ? 'Voucher diaktifkan.' : 'Voucher dinonaktifkan.',
         );
-    }
-
-    /**
-     * @return list<array{id: int, name: string}>
-     */
-    private function productOptions(): array
-    {
-        return array_values(Product::query()
-            ->active()
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn (Product $product): array => [
-                'id' => $product->id,
-                'name' => $product->name,
-            ])
-            ->all());
-    }
-
-    /**
-     * @return list<array{id: int, name: string}>
-     */
-    private function categoryOptions(): array
-    {
-        return array_values(Category::query()
-            ->active()
-            ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn (Category $category): array => [
-                'id' => $category->id,
-                'name' => $category->name,
-            ])
-            ->all());
     }
 
     /**

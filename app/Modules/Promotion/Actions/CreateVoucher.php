@@ -5,7 +5,7 @@ namespace App\Modules\Promotion\Actions;
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Promotion\Domain\Voucher;
 use App\Modules\Promotion\Domain\VoucherPeriod;
 use App\Modules\Promotion\Domain\VoucherRules;
@@ -30,14 +30,13 @@ final class CreateVoucher
     /**
      * @param  array<string, mixed>  $data
      */
-    public function handle(User $actor, array $data): Voucher
+    public function handle(User $actor, array $data, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityGates::ACCESS_ADMIN);
+        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
 
         $data['code'] = strtoupper(trim((string) ($data['code'] ?? '')));
-        $data = validator($data, VoucherRules::rules())->validate();
-
         $data['per_user_quota'] ??= max(1, (int) $this->settings->get('promo.default_per_user_limit', 1));
+        $data = validator($data, VoucherRules::rules())->validate();
         $data['is_active'] = (bool) ($data['is_active'] ?? true);
 
         [$startsAt, $endsAt] = VoucherPeriod::fromInput(
@@ -45,7 +44,7 @@ final class CreateVoucher
             (string) $data['ends_at'],
         );
 
-        return DB::transaction(function () use ($actor, $data, $startsAt, $endsAt): Voucher {
+        return DB::transaction(function () use ($actor, $data, $startsAt, $endsAt, $ipAddress): Voucher {
             $voucher = Voucher::query()->create([
                 'code' => (string) $data['code'],
                 'name' => (string) $data['name'],
@@ -71,6 +70,7 @@ final class CreateVoucher
                 objectType: 'voucher',
                 objectId: (string) $voucher->id,
                 after: VoucherSnapshot::of($voucher->refresh()),
+                ipAddress: $ipAddress,
             );
 
             return $voucher->load('targets');

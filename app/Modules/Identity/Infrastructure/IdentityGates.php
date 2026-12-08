@@ -3,6 +3,7 @@
 namespace App\Modules\Identity\Infrastructure;
 
 use App\Models\User;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use Illuminate\Support\Facades\Gate;
 
@@ -12,11 +13,11 @@ use Illuminate\Support\Facades\Gate;
  */
 final class IdentityGates
 {
-    public const ACCESS_ADMIN = 'access-admin';
+    public const ACCESS_ADMIN = IdentityAbilities::ACCESS_ADMIN;
 
-    public const OWNER_ONLY = 'owner-only';
+    public const OWNER_ONLY = IdentityAbilities::OWNER_ONLY;
 
-    public const SHOP = 'shop';
+    public const SHOP = IdentityAbilities::SHOP;
 
     public static function register(): void
     {
