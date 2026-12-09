@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Payment\Http\Controllers\Admin\CodSettlementController;
 use App\Modules\Payment\Http\Controllers\Storefront\PaymentInstructionController;
 use Illuminate\Support\Facades\Route;
@@ -11,7 +12,7 @@ Route::post('orders/{order}/payment/charge', [PaymentInstructionController::clas
 Route::get('orders/{order}/payment/return', [PaymentInstructionController::class, 'returnFromGateway'])
     ->name('orders.payment.return');
 
-Route::middleware(['auth', 'verified', 'can:access-admin'])
+Route::middleware(['auth', 'verified', 'can:access-admin', 'can:'.Permission::PaymentManage->value])
     ->prefix('admin/payments')
     ->name('admin.payments.')
     ->group(function (): void {

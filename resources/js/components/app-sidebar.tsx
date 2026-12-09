@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     MapPin,
     Package,
+    ShieldCheck,
     Ticket,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -50,10 +51,12 @@ const footerNavItems: NavItem[] = [
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
 
-    // Menu dibatasi per peran; server tetap memeriksa akses di route (AC-1.6).
+    // Menu dibatasi per peran dan permission; server tetap memeriksa akses di route (AC-1.6, AC-15.2).
+    const can = (permission: string) =>
+        auth.can.permissions.includes(permission);
     const navItems: NavItem[] = [
         ...mainNavItems,
-        ...(auth.can.access_admin
+        ...(can('catalog.manage')
             ? [
                   {
                       title: 'Kategori',
@@ -61,6 +64,10 @@ export function AppSidebar() {
                       icon: FolderTree,
                   },
                   { title: 'Produk', href: productIndex(), icon: Package },
+              ]
+            : []),
+        ...(can('promotion.manage')
+            ? [
                   {
                       title: 'Campaign manual',
                       href: '/admin/campaigns',
@@ -70,6 +77,15 @@ export function AppSidebar() {
                       title: 'Voucher',
                       href: '/admin/vouchers',
                       icon: Ticket,
+                  },
+              ]
+            : []),
+        ...(auth.can.owner
+            ? [
+                  {
+                      title: 'Permission admin',
+                      href: '/admin/permissions',
+                      icon: ShieldCheck,
                   },
               ]
             : []),

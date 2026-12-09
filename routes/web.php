@@ -7,6 +7,7 @@ use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
 use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
 use App\Modules\Checkout\Http\Controllers\Storefront\CodEligibilityController;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
@@ -24,8 +25,8 @@ Route::get('checkout/cod', [CodEligibilityController::class, 'show'])->name('che
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
-    // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
-    Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
+    // Katalog: staf dengan permission catalog.manage (AC-15.2).
+    Route::middleware(['can:access-admin', 'can:'.Permission::CatalogManage->value])->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
             ->name('categories.deactivate');
@@ -51,7 +52,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('media.destroy');
     });
 
-    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['can:access-admin', 'can:'.Permission::InventoryManage->value])->group(function () {
         Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
         Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
 

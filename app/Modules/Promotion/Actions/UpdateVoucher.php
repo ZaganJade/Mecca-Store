@@ -4,7 +4,7 @@ namespace App\Modules\Promotion\Actions;
 
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
-use App\Modules\Identity\Contracts\IdentityAbilities;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Promotion\Domain\Voucher;
 use App\Modules\Promotion\Domain\VoucherPeriod;
 use App\Modules\Promotion\Domain\VoucherRules;
@@ -29,7 +29,7 @@ final class UpdateVoucher
      */
     public function handle(User $actor, Voucher $voucher, array $data, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
+        Gate::forUser($actor)->authorize(Permission::PromotionManage->value);
 
         $data['per_user_quota'] ??= $voucher->per_user_quota;
         $data = validator($data, VoucherRules::rules($voucher, includeCode: false))->validate();

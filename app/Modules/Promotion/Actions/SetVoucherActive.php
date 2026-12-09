@@ -4,7 +4,7 @@ namespace App\Modules\Promotion\Actions;
 
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
-use App\Modules\Identity\Contracts\IdentityAbilities;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Promotion\Domain\Voucher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +19,7 @@ final class SetVoucherActive
 
     public function handle(User $actor, Voucher $voucher, bool $isActive, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
+        Gate::forUser($actor)->authorize(Permission::PromotionManage->value);
 
         return DB::transaction(function () use ($actor, $voucher, $isActive, $ipAddress): Voucher {
             if ($voucher->is_active === $isActive) {
