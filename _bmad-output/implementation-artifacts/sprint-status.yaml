@@ -75,7 +75,7 @@ development_status:
   epic-6: in-progress
   6-1-paymentgatewayport-dan-status-payment: ready-for-dev
   6-2-webhook-terverifikasi-dan-dedup: ready-for-dev
-  6-3-late-payment-dan-expiry-payment: ready-for-dev
+  6-3-late-payment-dan-expiry-payment: review
   6-4-settlement-dan-discrepancy-cod: ready-for-dev
   6-5-rekonsiliasi-periodik-dan-halaman-payment: review
   epic-6-retrospective: optional
@@ -145,6 +145,6 @@ development_status:
   epic-16-retrospective: optional
 
   epic-18: in-progress
-  18-1-queue-worker-dan-log-kegagalan-job: ready-for-dev
+  18-1-queue-worker-dan-log-kegagalan-job: review
   18-2-idempotensi-job-scheduler-dan-settings: review
   epic-18-retrospective: optional

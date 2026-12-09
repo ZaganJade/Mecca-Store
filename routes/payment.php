@@ -2,6 +2,7 @@
 
 use App\Modules\Payment\Http\Controllers\Admin\CodSettlementController;
 use App\Modules\Payment\Http\Controllers\Admin\PaymentController;
+use App\Modules\Payment\Http\Controllers\Admin\RefundController;
 use App\Modules\Payment\Http\Controllers\Storefront\PaymentInstructionController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +37,18 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::post('cod-settlements/{codSettlement}/reconcile', [CodSettlementController::class, 'reconcile'])
             ->middleware('can:owner-only')
             ->name('cod-settlements.reconcile');
+
+        Route::get('refunds', [RefundController::class, 'index'])
+            ->name('refunds.index');
+        Route::post('refunds', [RefundController::class, 'store'])
+            ->name('refunds.store');
+        Route::post('refunds/approvals/{refundApproval}/decide', [RefundController::class, 'decideApproval'])
+            ->middleware('can:owner-only')
+            ->name('refunds.approvals.decide');
+        Route::post('refunds/{refund}/retry', [RefundController::class, 'retry'])
+            ->name('refunds.retry');
+        Route::post('refunds/{refund}/complete-manual', [RefundController::class, 'completeManual'])
+            ->name('refunds.complete-manual');
+        Route::post('refunds/{refund}/fail-manual', [RefundController::class, 'failManual'])
+            ->name('refunds.fail-manual');
     });
