@@ -1,7 +1,7 @@
 ---
 id: "6-3"
 title: "Late Payment dan Expiry Payment"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-06 — Payment Webhook Reconciliation |
 | Sprint | 8 |
 | Estimasi | 2 SP |
@@ -40,12 +40,18 @@ So that order mati tidak hidup lagi dan stok kembali.
 
 ## Tasks
 
-- [ ] Payment untuk order expired/cancelled → under_review
-- [ ] Event `PaymentExpired` → release reservasi idempotent
-- [ ] Test late payment tidak memakai reservasi yang sudah dilepas
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Payment untuk order expired/cancelled → under_review
+- [x] Event `PaymentExpired` → release reservasi idempotent
+- [x] Test late payment tidak memakai reservasi yang sudah dilepas
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- `ExpireOverduePayments` (tiap menit): payment initiated/pending yang lewat `expires_at` → expired + audit `payment.expired` + `PaymentExpired`. Webhook `expired` juga mendispatch `PaymentExpired`. Payment COD (tanpa `expires_at`) tidak tersentuh.
+- `ExpireOrderOnPaymentExpired` (Order): T-O04 dan `StockReservations::release(order, 'expired')` dalam satu transaksi (AD-12). Event ulang atau order yang sudah ditutup tidak berdampak.
+- `ProcessPaymentEvent`: webhook paid untuk order cancelled/expired → under_review + reconciliation `late_payment`, tanpa `PaymentPaid`, sehingga order tidak hidup lagi dan reservasi yang dilepas tidak dipakai.
+- Batas yang diketahui: jika provider asli memberi expiry lebih pendek dari order, order ikut expired saat attempt kedaluwarsa (tidak ada retry attempt baru). Pembatalan order unpaid (7.3) belum melepas reservasi secara langsung; reservasi dilepas oleh job expiry reservasi.
+- Bukti: `tests/Feature/Payment/Story63LatePaymentTest.php`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/6-1-payment-webhook-reconciliation.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
