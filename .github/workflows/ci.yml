@@ -25,13 +25,6 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
-    env:
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
-      DB_DATABASE: mecca_app
-      DB_USERNAME: root
-      DB_PASSWORD: secret
-
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,7 +50,15 @@ jobs:
           composer install --no-interaction --prefer-dist
           npm ci
 
+      # Env DB hanya untuk langkah ini: env job-level mengalahkan <env> phpunit.xml
+      # sehingga Pest tidak lagi memakai SQLite :memory:.
       - name: Migrate and seed from scratch (MySQL 8.4)
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: mecca_app
+          DB_USERNAME: root
+          DB_PASSWORD: secret
         run: |
           cp .env.example .env
           php artisan key:generate
