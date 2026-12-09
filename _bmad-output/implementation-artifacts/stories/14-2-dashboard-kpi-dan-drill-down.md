@@ -1,7 +1,7 @@
 ---
 id: "14-2"
 title: "Dashboard KPI dan Drill Down"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 4 SP |

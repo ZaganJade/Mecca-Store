@@ -1,7 +1,7 @@
 ---
 id: "18-1"
 title: "Queue, Worker, dan Log Kegagalan Job"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-18 — Background Processing Infrastructure |
 | Sprint | 7 |
 | Estimasi | 3 SP |

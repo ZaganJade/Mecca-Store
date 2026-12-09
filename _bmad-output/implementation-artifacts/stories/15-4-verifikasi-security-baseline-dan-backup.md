@@ -1,7 +1,7 @@
 ---
 id: "15-4"
 title: "Verifikasi Security Baseline dan Backup"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 2 SP |

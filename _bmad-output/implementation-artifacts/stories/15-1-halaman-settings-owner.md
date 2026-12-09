@@ -1,7 +1,7 @@
 ---
 id: "15-1"
 title: "Halaman Settings Owner"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 3 SP |

@@ -1,7 +1,7 @@
 ---
 id: "16-1"
 title: "Campaign Link Manual dan SocialPublisherPort"
-status: review
+status: done
 readiness: ready
 priority: Could
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-16 — Social API Integration |
 | Sprint | Stabilisasi |
 | Estimasi | 3 SP |

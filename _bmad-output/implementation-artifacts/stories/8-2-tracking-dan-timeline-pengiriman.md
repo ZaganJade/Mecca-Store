@@ -1,7 +1,7 @@
 ---
 id: "8-2"
 title: "Tracking dan Timeline Pengiriman"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-08 — Fulfillment and Tracking |
 | Sprint | 9 |
 | Estimasi | 2 SP |

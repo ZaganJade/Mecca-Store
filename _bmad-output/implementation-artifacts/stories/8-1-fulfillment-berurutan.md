@@ -1,7 +1,7 @@
 ---
 id: "8-1"
 title: "Fulfillment Berurutan"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-08 — Fulfillment and Tracking |
 | Sprint | 9 |
 | Estimasi | 3 SP |

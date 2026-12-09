@@ -1,7 +1,7 @@
 ---
 id: "11-2"
 title: "Pengajuan dan Status Agen"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 3 SP |

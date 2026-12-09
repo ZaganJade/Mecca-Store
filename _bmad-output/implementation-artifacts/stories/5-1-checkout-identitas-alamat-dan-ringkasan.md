@@ -1,7 +1,7 @@
 ---
 id: "5-1"
 title: "Checkout: Identitas, Alamat, dan Ringkasan"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 3 SP |

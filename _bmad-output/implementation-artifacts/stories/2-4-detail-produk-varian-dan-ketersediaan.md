@@ -1,7 +1,7 @@
 ---
 id: "2-4"
 title: "Detail Produk, Varian, dan Ketersediaan"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 4 SP |

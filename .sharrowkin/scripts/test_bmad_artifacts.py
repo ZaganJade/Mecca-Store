@@ -2,6 +2,7 @@
 import contextlib
 import io
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -44,8 +45,12 @@ class ArtifactChecks(unittest.TestCase):
     def test_status_mismatch_fails_integrity(self):
         def mutate(plan, impl):
             f = impl / 'sprint-status.yaml'
-            f.write_text(f.read_text(encoding='utf-8').replace(
-                '1-1-registrasi-login-dan-logout: ready-for-dev', '1-1-registrasi-login-dan-logout: done'), encoding='utf-8')
+            updated, count = re.subn(
+                r'^(  1-1-registrasi-login-dan-logout: )(\S+)$',
+                lambda match: match[1] + ('review' if match[2] == 'done' else 'done'),
+                f.read_text(encoding='utf-8'), flags=re.M)
+            self.assertEqual(count, 1)
+            f.write_text(updated, encoding='utf-8')
         result, checks = self._run_on_copy(mutate)
         self.assertEqual(result, 1)
         self.assertTrue(any(not ok and name == 'Status sync 1.1' for name, ok, _ in checks))

@@ -1,7 +1,7 @@
 ---
 id: "11-1"
 title: "Admin Pelanggan"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 2 SP |

@@ -1,7 +1,7 @@
 ---
 id: "18-2"
 title: "Idempotensi Job, Scheduler, dan Settings"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-18 — Background Processing Infrastructure |
 | Sprint | 7 |
 | Estimasi | 3 SP |

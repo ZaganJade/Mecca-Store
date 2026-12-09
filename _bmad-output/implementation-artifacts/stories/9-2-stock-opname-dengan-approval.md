@@ -1,7 +1,7 @@
 ---
 id: "9-2"
 title: "Stock Opname dengan Approval"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-09 — Inventory Movement Opname Low Stock |
 | Sprint | 9 |
 | Estimasi | 4 SP |

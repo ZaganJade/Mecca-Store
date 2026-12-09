@@ -1,7 +1,7 @@
 ---
 id: "11-3"
 title: "Level Agen dan Checkout Agen"
-status: in-progress
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Done |
 | Epic | PBI-11 — Customer and Agent |
 | Sprint | 10 |
 | Estimasi | 3 SP |

@@ -1,7 +1,7 @@
 ---
 id: "3-1"
 title: "Cart Tamu dan Akun"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-03 — Cart |
 | Sprint | 7 |
 | Estimasi | 3 SP |

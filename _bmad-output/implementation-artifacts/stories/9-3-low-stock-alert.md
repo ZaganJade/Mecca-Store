@@ -1,7 +1,7 @@
 ---
 id: "9-3"
 title: "Low Stock Alert"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-09 — Inventory Movement Opname Low Stock |
 | Sprint | 9 |
 | Estimasi | 2 SP |
