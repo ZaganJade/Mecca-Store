@@ -33,11 +33,18 @@ export default function InventoryIndex({
                         available = on hand − reserved. Nilai tidak pernah
                         negatif.
                     </p>
-                    <Button asChild variant="outline" className="mt-2">
-                        <Link href="/admin/inventory/movements">
-                            Riwayat movement
-                        </Link>
-                    </Button>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <Button asChild variant="outline">
+                            <Link href="/admin/inventory/movements">
+                                Riwayat movement
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href="/admin/inventory/low-stock">
+                                Stok menipis
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <form
