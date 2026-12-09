@@ -1,7 +1,7 @@
 ---
 id: "15-2"
 title: "Permission Granular"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 2 SP |
@@ -39,11 +39,19 @@ So that admin hanya bisa yang ditugaskan.
 
 ## Tasks
 
-- [ ] Tabel permissions/role_permissions; Gate membaca permission
-- [ ] UI matriks permission; last-owner guard; audit
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel permissions/role_permissions; Gate membaca permission
+- [x] UI matriks permission; last-owner guard; audit
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- Katalog permission = enum `Identity\Contracts\Permission` (catalog, inventory, order, payment, fulfillment, promotion, customer, analytics). Nilai enum = nama Gate ability. Tabel `permissions` tidak dibuat: tiap permission harus terikat ke route/gate di kode, jadi baris DB tanpa kode tidak berefek. Grant disimpan di `role_permissions (role, permission)`.
+- Migration memberi admin semua permission sebagai default, jadi perilaku sebelum 15.2 tidak berubah sampai owner mencabutnya.
+- Enforcement: tiap grup route admin memakai `can:<permission>` di samping `can:access-admin`; aksi Catalog dan voucher memeriksa permission yang sama; gate `publish-campaign` mengikuti `promotion.manage`. Menu sidebar mengikuti `auth.can.permissions`.
+- Role, settings, pricing, activity log, keputusan opname/agen tetap `owner-only` dan tidak ada di katalog, jadi admin tidak bisa memperolehnya (FSD 2.4).
+- Last-owner guard: owner selalu memegang semua permission terlepas dari isi tabel, dan matriks hanya mengubah role admin. Aplikasi belum punya alur ubah role; bila ditambahkan, alur itu wajib menjaga minimal satu owner aktif.
+- Halaman `/admin/permissions` (owner): checkbox per fungsi + konfirmasi sebelum simpan (AKS-09); perubahan tercatat `identity.permissions_changed` dengan daftar sebelum/sesudah.
+- Bukti: `tests/Feature/Identity/PermissionMatrixTest.php`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/15-1-settings-permission-audit-security.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

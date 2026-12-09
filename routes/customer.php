@@ -5,6 +5,7 @@ use App\Modules\Customer\Http\Controllers\Admin\AgentLevelController;
 use App\Modules\Customer\Http\Controllers\Admin\CustomerController;
 use App\Modules\Customer\Http\Controllers\AgentApplicationController;
 use App\Modules\Customer\Http\Controllers\CustomerAddressController;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use Illuminate\Support\Facades\Route;
 
@@ -18,7 +19,7 @@ Route::middleware(['auth', 'verified', 'can:'.IdentityGates::SHOP])->group(funct
     Route::post('account/agent', [AgentApplicationController::class, 'store'])->name('agent-application.store');
 });
 
-Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN, 'can:'.Permission::CustomerManage->value])->prefix('admin')->name('admin.')->group(function () {
     // Admin melihat pelanggan, riwayat order, dan mencatat catatan layanan (FR-032, UC-017).
     Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');

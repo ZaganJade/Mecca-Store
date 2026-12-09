@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Concerns\GeneratesUniqueSlug;
 use App\Modules\Catalog\Domain\Product;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -20,7 +21,7 @@ final class CreateProduct
      */
     public function handle(User $actor, array $data): Product
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         return DB::transaction(function () use ($actor, $data): Product {
             $product = Product::query()->create([

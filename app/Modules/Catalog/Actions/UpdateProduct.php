@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Actions;
 
 use App\Models\User;
 use App\Modules\Catalog\Domain\Product;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -16,7 +17,7 @@ final class UpdateProduct
      */
     public function handle(User $actor, Product $product, array $data): Product
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         return DB::transaction(function () use ($actor, $product, $data): Product {
             $product = Product::query()->lockForUpdate()->findOrFail($product->id);

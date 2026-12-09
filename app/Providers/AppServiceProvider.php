@@ -37,6 +37,7 @@ use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
 use App\Modules\Customer\Infrastructure\EloquentShippingAddresses;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
@@ -219,7 +220,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureDefaults();
         IdentityGates::register();
-        Gate::define('publish-campaign', fn (User $user): bool => $user->role->isStaff());
+        Gate::define('publish-campaign', fn (User $user): bool => Gate::forUser($user)->allows(Permission::PromotionManage->value));
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
