@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Administration\Listeners\RecordQueueJobFailure;
 use App\Modules\Analytics\Contracts\CampaignSourceReportReadModel;
 use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Infrastructure\LiveCampaignSourceReport;
@@ -116,10 +117,12 @@ use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
@@ -207,6 +210,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Listener modul Checkout tidak berada di app/Listeners, jadi didaftarkan eksplisit.
         Event::listen(Login::class, MergeGuestCartOnLogin::class);
+        Queue::createPayloadUsing(RecordQueueJobFailure::attachReference(...));
+        Event::listen(JobFailed::class, RecordQueueJobFailure::class);
 
         $this->configureDefaults();
         IdentityGates::register();
