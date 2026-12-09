@@ -3,6 +3,7 @@
 namespace App\Modules\Payment\Jobs;
 
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Administration\Contracts\JobFailureReference;
 use App\Modules\Payment\Domain\Events\PaymentFailed;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Domain\Exceptions\InvalidPaymentTransition;
@@ -15,13 +16,18 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 
-final class ProcessPaymentEvent implements ShouldQueue
+final class ProcessPaymentEvent implements JobFailureReference, ShouldQueue
 {
     use Queueable;
 
     public function __construct(
         public readonly int $paymentEventId,
     ) {}
+
+    public function failureReference(): array
+    {
+        return ['type' => 'payment_event', 'id' => $this->paymentEventId];
+    }
 
     public function handle(AuditLog $auditLog): void
     {
