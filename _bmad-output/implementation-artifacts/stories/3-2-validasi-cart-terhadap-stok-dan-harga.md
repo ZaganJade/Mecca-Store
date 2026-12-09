@@ -1,7 +1,7 @@
 ---
 id: "3-2"
 title: "Validasi Cart terhadap Stok dan Harga"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-03 — Cart |
 | Sprint | 7 |
 | Estimasi | 2 SP |

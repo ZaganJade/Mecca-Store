@@ -1,7 +1,7 @@
 ---
 id: "10-3"
 title: "Harga Retail dan Price List Agen"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 3 SP |

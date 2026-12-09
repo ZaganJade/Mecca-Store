@@ -1,7 +1,7 @@
 ---
 id: "14-4"
 title: "Ekspor Laporan CSV"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 3 SP |

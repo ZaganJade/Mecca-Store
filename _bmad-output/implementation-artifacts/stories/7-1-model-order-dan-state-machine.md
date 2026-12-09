@@ -1,7 +1,7 @@
 ---
 id: "7-1"
 title: "Model Order dan State Machine"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 2 SP |

@@ -1,7 +1,7 @@
 ---
 id: "7-4"
 title: "Notifikasi Email Order"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 1 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 1 SP |

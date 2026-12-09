@@ -1,7 +1,7 @@
 ---
 id: "1-3"
 title: "Role Dasar, Profil, dan Alamat"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-01 — Authentication and Profile |
 | Sprint | 7 |
 | Estimasi | 2 SP |

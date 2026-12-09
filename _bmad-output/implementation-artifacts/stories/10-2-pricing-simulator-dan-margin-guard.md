@@ -1,7 +1,7 @@
 ---
 id: "10-2"
 title: "Pricing Simulator dan Margin Guard"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-10 — HPP and Pricing |
 | Sprint | 9 |
 | Estimasi | 3 SP |

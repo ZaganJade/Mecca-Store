@@ -1,7 +1,7 @@
 ---
 id: "6-3"
 title: "Late Payment dan Expiry Payment"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-06 — Payment Webhook Reconciliation |
 | Sprint | 8 |
 | Estimasi | 2 SP |

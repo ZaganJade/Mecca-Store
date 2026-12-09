@@ -1,7 +1,7 @@
 ---
 id: "16-2"
 title: "Publikasi Asinkron dan Riwayat"
-status: review
+status: done
 readiness: ready
 priority: Could
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-16 — Social API Integration |
 | Sprint | Stabilisasi |
 | Estimasi | 2 SP |

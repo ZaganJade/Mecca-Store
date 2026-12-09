@@ -1,7 +1,7 @@
 ---
 id: "14-3"
 title: "Laporan Sumber Campaign"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 2 SP |

@@ -1,7 +1,7 @@
 ---
 id: "2-3"
 title: "Katalog Publik: Daftar, Cari, Filter"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |

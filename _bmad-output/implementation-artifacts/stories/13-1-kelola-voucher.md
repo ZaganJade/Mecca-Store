@@ -1,7 +1,7 @@
 ---
 id: "13-1"
 title: "Kelola Voucher"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-13 — Promo and Attribution |
 | Sprint | 10 |
 | Estimasi | 3 SP |

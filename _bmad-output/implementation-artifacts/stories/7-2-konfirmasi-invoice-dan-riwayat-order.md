@@ -1,7 +1,7 @@
 ---
 id: "7-2"
 title: "Konfirmasi, Invoice, dan Riwayat Order"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-07 — Order Invoice Cancellation Notification |
 | Sprint | 8 |
 | Estimasi | 3 SP |

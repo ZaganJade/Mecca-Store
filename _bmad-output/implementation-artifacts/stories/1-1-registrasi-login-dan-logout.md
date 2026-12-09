@@ -1,7 +1,7 @@
 ---
 id: "1-1"
 title: "Registrasi, Login, dan Logout"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-01 — Authentication and Profile |
 | Sprint | 7 |
 | Estimasi | 3 SP |

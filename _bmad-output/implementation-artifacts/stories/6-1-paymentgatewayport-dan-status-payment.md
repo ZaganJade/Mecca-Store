@@ -1,7 +1,7 @@
 ---
 id: "6-1"
 title: "PaymentGatewayPort dan Status Payment"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-06 — Payment Webhook Reconciliation |
 | Sprint | 8 |
 | Estimasi | 3 SP |

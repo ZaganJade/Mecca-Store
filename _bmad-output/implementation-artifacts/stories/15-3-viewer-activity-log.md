@@ -1,7 +1,7 @@
 ---
 id: "15-3"
 title: "Viewer Activity Log"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 1 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 1 SP |

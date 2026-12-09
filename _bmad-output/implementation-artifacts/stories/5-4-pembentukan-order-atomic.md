@@ -1,7 +1,7 @@
 ---
 id: "5-4"
 title: "Pembentukan Order Atomic"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 5 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-05 — Checkout Shipping COD |
 | Sprint | 8 |
 | Estimasi | 5 SP |
