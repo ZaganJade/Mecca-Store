@@ -39,7 +39,9 @@ function formatRupiah(amount: number): string {
 
 export default function PaymentShow({ order, payment, create_url }: Props) {
     const [submitting, setSubmitting] = useState(false);
-    const { props } = usePage<{ flash?: { status?: string; error?: string } }>();
+    const { props } = usePage<{
+        flash?: { status?: string; error?: string };
+    }>();
 
     const handleCreateCharge = () => {
         if (!create_url) return;
@@ -59,10 +61,12 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
 
             <main className="mx-auto max-w-lg space-y-4">
                 <header className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+                    <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
                         Instruksi Pembayaran
                     </p>
-                    <h1 className="mt-1 text-lg font-semibold">{order.order_number}</h1>
+                    <h1 className="mt-1 text-lg font-semibold">
+                        {order.order_number}
+                    </h1>
                     <p className="mt-2 text-2xl font-bold text-[#7A1C2E]">
                         {formatRupiah(order.total)}
                     </p>
@@ -97,53 +101,72 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                             onClick={handleCreateCharge}
                             className="mt-4 w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
                         >
-                            {submitting ? 'Membuat instruksi...' : 'Buat Instruksi Pembayaran'}
+                            {submitting
+                                ? 'Membuat instruksi...'
+                                : 'Buat Instruksi Pembayaran'}
                         </button>
                     </section>
                 ) : (
                     <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-neutral-500">Status Pembayaran</span>
-                            <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold uppercase text-neutral-800">
+                            <span className="text-sm text-neutral-500">
+                                Status Pembayaran
+                            </span>
+                            <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-800 uppercase">
                                 {payment.status}
                             </span>
                         </div>
 
                         {payment.provider_ref && (
                             <div className="flex items-center justify-between text-sm">
-                                <span className="text-neutral-500">Referensi</span>
-                                <span className="font-mono font-medium">{payment.provider_ref}</span>
+                                <span className="text-neutral-500">
+                                    Referensi
+                                </span>
+                                <span className="font-mono font-medium">
+                                    {payment.provider_ref}
+                                </span>
                             </div>
                         )}
 
                         {payment.instructions?.virtual_account && (
                             <div className="rounded-lg bg-neutral-50 p-3">
-                                <p className="text-xs text-neutral-500">Nomor Virtual Account</p>
+                                <p className="text-xs text-neutral-500">
+                                    Nomor Virtual Account
+                                </p>
                                 <p className="mt-1 font-mono text-lg font-bold tracking-wider">
-                                    {String(payment.instructions.virtual_account)}
+                                    {String(
+                                        payment.instructions.virtual_account,
+                                    )}
                                 </p>
                             </div>
                         )}
 
                         {payment.failure_reason && (
-                            <p className="text-sm text-red-700">{payment.failure_reason}</p>
+                            <p className="text-sm text-red-700">
+                                {payment.failure_reason}
+                            </p>
                         )}
 
                         <p className="text-xs text-neutral-500">
-                            Status pembayaran hanya akan berubah menjadi lunas setelah verifikasi resmi dari
-                            payment gateway.
+                            Status pembayaran hanya akan berubah menjadi lunas
+                            setelah verifikasi resmi dari payment gateway.
                         </p>
 
-                        {create_url && ['initiated', 'failed', 'expired'].includes(payment.status) && (
-                            <button
-                                type="button"
-                                disabled={submitting}
-                                onClick={handleCreateCharge}
-                                className="w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
-                            >
-                                {submitting ? 'Memproses...' : 'Buat Ulang Instruksi Pembayaran'}
-                            </button>
-                        )}
+                        {create_url &&
+                            ['initiated', 'failed', 'expired'].includes(
+                                payment.status,
+                            ) && (
+                                <button
+                                    type="button"
+                                    disabled={submitting}
+                                    onClick={handleCreateCharge}
+                                    className="w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                                >
+                                    {submitting
+                                        ? 'Memproses...'
+                                        : 'Buat Ulang Instruksi Pembayaran'}
+                                </button>
+                            )}
                     </section>
                 )}
             </main>

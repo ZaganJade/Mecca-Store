@@ -4,6 +4,7 @@ namespace App\Modules\Payment\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Payment\Actions\MarkCodCollected;
 use App\Modules\Payment\Actions\MarkCodDeliveryFailed;
 use App\Modules\Payment\Actions\ReconcileCodDiscrepancy;
@@ -43,7 +44,7 @@ final class CodSettlementController extends Controller
                 'previous_url' => $settlements->previousPageUrl(),
                 'next_url' => $settlements->nextPageUrl(),
             ],
-            'canReconcile' => $request->user()?->can(\App\Modules\Identity\Infrastructure\IdentityGates::OWNER_ONLY) === true,
+            'canReconcile' => $request->user()?->can(IdentityGates::OWNER_ONLY) === true,
             'filters' => [
                 'status' => $statusFilter,
             ],

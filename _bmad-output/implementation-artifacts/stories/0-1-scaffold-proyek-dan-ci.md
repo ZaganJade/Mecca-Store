@@ -55,6 +55,8 @@ So that lima orang dapat bekerja paralel tanpa konflik struktur.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
 - Token maroon di `resources/css/app.css` (`--color-maroon`) adalah PLACEHOLDER setara #800000, bukan nilai Figma T-06. Ganti sebelum story pindah ke `review`. Gate ESLint diganti `vp check` (lint + format bawaan starter kit).
+- CI dipulihkan (2026-12-09) setelah dihapus di PR #36: `.github/workflows/ci.yml` sama dengan versi sebelum #36 (token `contents: read`, action di-pin ke SHA, `persist-credentials: false`, trigger `push` + `pull_request`, tanpa `pull_request_target`). Agar hijau: advisory `composer audit` ditutup dengan update patch `web-auth/webauthn-lib` 5.3.18, `spomky-labs/pki-framework` 1.6.4, `spomky-labs/cbor-php` 3.5.0; format `vp check` (8 file) dan Pint (5 file) dirapikan tanpa perubahan perilaku. `composer ci:check` lokal: 636/636 test lulus, termasuk AC-S.3. Migrasi MySQL 8.4 hanya teruji di CI (tidak ada MySQL lokal); nama index/FK sudah dicek ≤ 64 karakter.
+- Story tetap `in-progress`: token maroon masih placeholder, belum nilai Figma T-06.
 
 ## Definition of Ready
 

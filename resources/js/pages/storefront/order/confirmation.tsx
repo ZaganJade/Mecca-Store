@@ -75,7 +75,11 @@ export default function OrderConfirmation({
                             <a href={payment_url}>Bayar sekarang</a>
                         </Button>
                     )}
-                    <Button asChild variant={payment_url ? 'outline' : 'default'} className="flex-1">
+                    <Button
+                        asChild
+                        variant={payment_url ? 'outline' : 'default'}
+                        className="flex-1"
+                    >
                         <a href={invoice_url}>Lihat invoice</a>
                     </Button>
                     <Button asChild variant="outline" className="flex-1">

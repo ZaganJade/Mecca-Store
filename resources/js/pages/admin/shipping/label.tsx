@@ -23,7 +23,7 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
             <div className="mx-auto max-w-md space-y-4 rounded-xl border-2 border-neutral-900 p-5">
                 <div className="flex items-center justify-between border-b border-neutral-300 pb-3">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-[#7A1C2E]">
+                        <p className="text-xs font-semibold tracking-wide text-[#7A1C2E] uppercase">
                             Mecca Store
                         </p>
                         <p className="text-lg font-bold">
@@ -37,17 +37,27 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
 
                 <div className="rounded bg-neutral-100 p-3 text-center">
                     <p className="text-xs text-neutral-500">Nomor Resi / AWB</p>
-                    <p className="font-mono text-xl font-bold tracking-wider">{shipment.awb}</p>
-                    <p className="mt-1 text-xs text-neutral-600">Order: {shipment.order_number}</p>
+                    <p className="font-mono text-xl font-bold tracking-wider">
+                        {shipment.awb}
+                    </p>
+                    <p className="mt-1 text-xs text-neutral-600">
+                        Order: {shipment.order_number}
+                    </p>
                 </div>
 
                 <div className="space-y-1 text-sm">
-                    <p className="text-xs font-semibold uppercase text-neutral-500">Penerima</p>
+                    <p className="text-xs font-semibold text-neutral-500 uppercase">
+                        Penerima
+                    </p>
                     <p className="font-semibold">{shipment.customer_name}</p>
-                    {shipment.customer_phone && <p>{shipment.customer_phone}</p>}
+                    {shipment.customer_phone && (
+                        <p>{shipment.customer_phone}</p>
+                    )}
                     {shipment.shipping_address && (
                         <p className="text-xs text-neutral-700">
-                            {Object.values(shipment.shipping_address).filter(Boolean).join(', ')}
+                            {Object.values(shipment.shipping_address)
+                                .filter(Boolean)
+                                .join(', ')}
                         </p>
                     )}
                 </div>

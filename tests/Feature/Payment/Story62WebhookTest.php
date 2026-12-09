@@ -19,6 +19,7 @@ beforeEach(fn () => config(['payment.mock_webhook_secret' => 'test-only-key']));
 function mockWebhookHeaders(array $payload, ?int $timestamp = null, ?string $signature = null): array
 {
     $timestamp ??= CarbonImmutable::now()->getTimestamp();
+
     return [
         'X-Mock-Signature' => $signature ?? hash_hmac('sha256', $timestamp.'.'.json_encode($payload, JSON_THROW_ON_ERROR), 'test-only-key'),
         'X-Mock-Timestamp' => (string) $timestamp,
