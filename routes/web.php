@@ -9,6 +9,7 @@ use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
 use App\Modules\Checkout\Http\Controllers\Storefront\CodEligibilityController;
 use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Inventory\Http\Controllers\Admin\LowStockController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockOpnameController;
@@ -55,6 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(['can:access-admin', 'can:'.Permission::InventoryManage->value])->group(function () {
         Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
         Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
+        Route::get('inventory/low-stock', [LowStockController::class, 'index'])->name('stock.low');
+        Route::patch('inventory/{stockBalance}/low-stock-threshold', [LowStockController::class, 'updateThreshold'])->name('stock.low.threshold');
 
         Route::get('inventory/opnames', [StockOpnameController::class, 'index'])->name('stock.opnames.index');
         Route::get('inventory/opnames/create', [StockOpnameController::class, 'create'])->name('stock.opnames.create');

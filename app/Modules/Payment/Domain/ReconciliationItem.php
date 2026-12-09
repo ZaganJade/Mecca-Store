@@ -36,6 +36,11 @@ class ReconciliationItem extends Model
 
     public const REASON_COD_DISCREPANCY = 'cod_discrepancy';
 
+    public const REASON_REFUND_FAILED = 'refund_failed';
+
+    /** Rekonsiliasi periodik: provider melaporkan paid, status internal belum paid (AC-6.5). */
+    public const REASON_PROVIDER_PAID = 'provider_paid';
+
     protected $table = 'reconciliation_items';
 
     protected $fillable = [
