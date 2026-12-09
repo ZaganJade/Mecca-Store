@@ -71,8 +71,10 @@ use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
 use App\Modules\Order\Infrastructure\EloquentReturnableOrders;
 use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
 use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
+use App\Modules\Payment\Actions\RequestRefund;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
+use App\Modules\Payment\Contracts\Refunds;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Infrastructure\EloquentOrderPaymentLookup;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
@@ -194,6 +196,7 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
         $this->app->bind(OrderPaymentLookup::class, EloquentOrderPaymentLookup::class);
+        $this->app->bind(Refunds::class, RequestRefund::class);
         $this->app->singleton(TrackingPort::class, MockTrackingGateway::class);
     }
 
