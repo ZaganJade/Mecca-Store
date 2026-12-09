@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Payment\Http\Controllers\Admin\CodSettlementController;
+use App\Modules\Payment\Http\Controllers\Admin\PaymentController;
 use App\Modules\Payment\Http\Controllers\Storefront\PaymentInstructionController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,15 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
     ->prefix('admin/payments')
     ->name('admin.payments.')
     ->group(function (): void {
+        // Payment, event, dan rekonsiliasi (AC-6.5, AC-6.8): staf melihat, owner menyelesaikan.
+        Route::get('/', [PaymentController::class, 'index'])->name('index');
+        Route::post('reconciliation/{reconciliationItem}/mark-paid', [PaymentController::class, 'markPaid'])
+            ->middleware('can:owner-only')
+            ->name('reconciliation.mark-paid');
+        Route::post('reconciliation/{reconciliationItem}/resolve', [PaymentController::class, 'close'])
+            ->middleware('can:owner-only')
+            ->name('reconciliation.resolve');
+
         Route::get('cod-settlements', [CodSettlementController::class, 'index'])
             ->name('cod-settlements.index');
         Route::post('cod-settlements/{codSettlement}/collect', [CodSettlementController::class, 'collect'])
