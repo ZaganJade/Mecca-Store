@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Actions;
 
 use App\Models\User;
 use App\Modules\Catalog\Domain\Category;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -16,7 +17,7 @@ final class UpdateCategory
      */
     public function handle(User $actor, Category $category, array $data): Category
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         return DB::transaction(function () use ($actor, $category, $data): Category {
             $category = Category::query()->lockForUpdate()->findOrFail($category->id);

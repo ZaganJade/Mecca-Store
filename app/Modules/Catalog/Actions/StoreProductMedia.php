@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Catalog\Domain\Product;
 use App\Modules\Catalog\Domain\ProductMedia;
 use App\Modules\Catalog\Infrastructure\ProductImageStore;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,7 +21,7 @@ final class StoreProductMedia
 
     public function handle(User $actor, Product $product, UploadedFile $file, ?string $altText): ProductMedia
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         $path = $this->images->store($product->id, $file);
 

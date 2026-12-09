@@ -3,18 +3,19 @@
 use App\Modules\Analytics\Http\Controllers\Admin\ReportExportController;
 use App\Modules\Analytics\Http\Controllers\CampaignSourceController;
 use App\Modules\Analytics\Http\Controllers\DashboardController;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
+Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN, 'can:'.Permission::AnalyticsView->value])
     ->get('admin/analytics', DashboardController::class)
     ->name('admin.analytics');
 
-Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
+Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN, 'can:'.Permission::AnalyticsView->value])
     ->get('admin/analytics/campaign-sources', CampaignSourceController::class)
     ->name('admin.analytics.campaign-sources');
 
-Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])
+Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN, 'can:'.Permission::AnalyticsView->value])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
