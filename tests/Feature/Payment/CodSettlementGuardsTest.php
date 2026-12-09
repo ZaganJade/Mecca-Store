@@ -9,6 +9,7 @@ use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Payment\Actions\CreateCodSettlement;
 use App\Modules\Payment\Domain\CodSettlementStatus;
 use App\Modules\Payment\Domain\PaymentStatus;
+use Inertia\Testing\AssertableInertia;
 
 it('initializes COD settlement when a COD order is placed', function () {
     $order = app(OpenOrder::class)->handle([
@@ -69,7 +70,7 @@ it('paginates the COD queue and reuses the existing settlement for an order', fu
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.payments.cod-settlements.index', ['page' => 2]))
-        ->assertOk()->assertInertia(fn (\Inertia\Testing\AssertableInertia $page) => $page
-            ->where('pagination.page', 2)->where('pagination.last_page', 2)
-            ->has('settlements', 1)->where('settlements.0.id', $settlement->id));
+        ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('pagination.page', 2)->where('pagination.last_page', 2)
+        ->has('settlements', 1)->where('settlements.0.id', $settlement->id));
 });

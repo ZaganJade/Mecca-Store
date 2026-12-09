@@ -2,7 +2,6 @@
 
 namespace App\Modules\Shipping\Contracts;
 
-
 interface TrackingPort
 {
     /**

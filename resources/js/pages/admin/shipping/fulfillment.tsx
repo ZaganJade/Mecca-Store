@@ -1,6 +1,9 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import type { FulfillmentOrderItem, FulfillmentPageProps } from '@/types/shipping';
+import type {
+    FulfillmentOrderItem,
+    FulfillmentPageProps,
+} from '@/types/shipping';
 
 type ModalAction =
     | { type: 'pack'; order: FulfillmentOrderItem }
@@ -31,7 +34,12 @@ function formatRupiah(amount: number): string {
     }).format(amount);
 }
 
-export default function FulfillmentPage({ orders, filters, summary, pagination }: FulfillmentPageProps) {
+export default function FulfillmentPage({
+    orders,
+    filters,
+    summary,
+    pagination,
+}: FulfillmentPageProps) {
     const { props } = usePage<{
         flash?: { success?: string; status?: string; error?: string };
         errors?: Record<string, string>;
@@ -51,11 +59,10 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
     };
 
     const handleFilter = (status: string) => {
-        router.get(
-            '/admin/fulfillment',
-            status ? { status } : {},
-            { preserveState: true, replace: true },
-        );
+        router.get('/admin/fulfillment', status ? { status } : {}, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handleStartProcessing = (order: FulfillmentOrderItem) => {
@@ -87,12 +94,20 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
         };
 
         if (type === 'pack') {
-            router.post(`${base}/pack`, { courier, service, packing_notes: notes || null }, options);
+            router.post(
+                `${base}/pack`,
+                { courier, service, packing_notes: notes || null },
+                options,
+            );
             return;
         }
 
         if (type === 'ship') {
-            router.post(`${base}/ship`, { handover_notes: notes || null }, options);
+            router.post(
+                `${base}/ship`,
+                { handover_notes: notes || null },
+                options,
+            );
             return;
         }
 
@@ -102,7 +117,11 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
         }
 
         if (type === 'return-to-sender') {
-            router.post(`${base}/return-to-sender`, { reason: notes || null }, options);
+            router.post(
+                `${base}/return-to-sender`,
+                { reason: notes || null },
+                options,
+            );
             return;
         }
 
@@ -111,7 +130,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
 
     const flashSuccess = props.flash?.success ?? props.flash?.status;
     const errorMessage =
-        props.flash?.error ?? props.errors?.status ?? Object.values(props.errors ?? {})[0];
+        props.flash?.error ??
+        props.errors?.status ??
+        Object.values(props.errors ?? {})[0];
 
     const renderPrimaryActions = (order: FulfillmentOrderItem) => (
         <div className="flex flex-wrap gap-2">
@@ -157,7 +178,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                     </button>
                     <button
                         type="button"
-                        onClick={() => openModal({ type: 'fail-delivery', order })}
+                        onClick={() =>
+                            openModal({ type: 'fail-delivery', order })
+                        }
                         className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
                     >
                         Gagal Kirim
@@ -176,7 +199,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                     </button>
                     <button
                         type="button"
-                        onClick={() => openModal({ type: 'return-to-sender', order })}
+                        onClick={() =>
+                            openModal({ type: 'return-to-sender', order })
+                        }
                         className="rounded-lg border border-orange-300 px-3 py-1.5 text-xs font-medium text-orange-800 hover:bg-orange-50"
                     >
                         Proses RTS
@@ -217,8 +242,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                         Fulfillment Berurutan
                     </h1>
                     <p className="text-sm text-neutral-600">
-                        Alur: confirmed → processing → packed (label) → shipped (handover) → delivered.
-                        Order COD eligible dapat diproses meski status pembayaran masih pending.
+                        Alur: confirmed → processing → packed (label) → shipped
+                        (handover) → delivered. Order COD eligible dapat
+                        diproses meski status pembayaran masih pending.
                     </p>
                 </header>
 
@@ -243,19 +269,27 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                 <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
                         <p className="text-xs text-neutral-500">Confirmed</p>
-                        <p className="mt-1 text-2xl font-bold text-amber-700">{summary.confirmed}</p>
+                        <p className="mt-1 text-2xl font-bold text-amber-700">
+                            {summary.confirmed}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
                         <p className="text-xs text-neutral-500">Processing</p>
-                        <p className="mt-1 text-2xl font-bold text-sky-700">{summary.processing}</p>
+                        <p className="mt-1 text-2xl font-bold text-sky-700">
+                            {summary.processing}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
                         <p className="text-xs text-neutral-500">Packed</p>
-                        <p className="mt-1 text-2xl font-bold text-indigo-700">{summary.packed}</p>
+                        <p className="mt-1 text-2xl font-bold text-indigo-700">
+                            {summary.packed}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
                         <p className="text-xs text-neutral-500">Shipped</p>
-                        <p className="mt-1 text-2xl font-bold text-purple-700">{summary.shipped}</p>
+                        <p className="mt-1 text-2xl font-bold text-purple-700">
+                            {summary.shipped}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
                         <p className="text-xs text-neutral-500">Gagal Kirim</p>
@@ -265,7 +299,10 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                     </div>
                 </section>
 
-                <nav aria-label="Filter status fulfillment" className="flex flex-wrap gap-2">
+                <nav
+                    aria-label="Filter status fulfillment"
+                    className="flex flex-wrap gap-2"
+                >
                     {[
                         { key: '', label: 'Semua' },
                         { key: 'confirmed', label: 'Confirmed' },
@@ -315,7 +352,8 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                         </div>
                                         <span
                                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                                STATUS_BADGES[order.status] ?? 'bg-neutral-100 text-neutral-800'
+                                                STATUS_BADGES[order.status] ??
+                                                'bg-neutral-100 text-neutral-800'
                                             }`}
                                         >
                                             {order.status_label}
@@ -324,20 +362,32 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
 
                                     <dl className="grid grid-cols-2 gap-2 text-xs">
                                         <div>
-                                            <dt className="text-neutral-500">Pembayaran</dt>
+                                            <dt className="text-neutral-500">
+                                                Pembayaran
+                                            </dt>
                                             <dd className="font-medium uppercase">
-                                                {order.payment_method} ({order.payment_status ?? 'pending'})
+                                                {order.payment_method} (
+                                                {order.payment_status ??
+                                                    'pending'}
+                                                )
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">Total</dt>
-                                            <dd className="font-semibold">{formatRupiah(order.total)}</dd>
+                                            <dt className="text-neutral-500">
+                                                Total
+                                            </dt>
+                                            <dd className="font-semibold">
+                                                {formatRupiah(order.total)}
+                                            </dd>
                                         </div>
                                         {order.shipment?.awb && (
                                             <div className="col-span-2">
-                                                <dt className="text-neutral-500">Kurir / AWB</dt>
+                                                <dt className="text-neutral-500">
+                                                    Kurir / AWB
+                                                </dt>
                                                 <dd className="font-mono font-medium">
-                                                    {order.shipment.courier.toUpperCase()} — {order.shipment.awb}
+                                                    {order.shipment.courier.toUpperCase()}{' '}
+                                                    — {order.shipment.awb}
                                                 </dd>
                                             </div>
                                         )}
@@ -351,19 +401,32 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                         {/* Tabel Desktop (>=768px) */}
                         <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500">
+                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
                                     <tr>
                                         <th className="px-4 py-3">Order</th>
-                                        <th className="px-4 py-3">Pembayaran</th>
-                                        <th className="px-4 py-3">Status Order</th>
-                                        <th className="px-4 py-3">Pengiriman / AWB</th>
-                                        <th className="px-4 py-3 text-right">Total</th>
-                                        <th className="px-4 py-3 text-right">Aksi</th>
+                                        <th className="px-4 py-3">
+                                            Pembayaran
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Status Order
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Pengiriman / AWB
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Total
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-neutral-200">
                                     {orders.map((order) => (
-                                        <tr key={order.id} className="hover:bg-neutral-50">
+                                        <tr
+                                            key={order.id}
+                                            className="hover:bg-neutral-50"
+                                        >
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-neutral-900">
                                                     {order.order_number}
@@ -373,15 +436,22 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 text-xs uppercase">
-                                                <span className="font-semibold">{order.payment_method}</span>
+                                                <span className="font-semibold">
+                                                    {order.payment_method}
+                                                </span>
                                                 <span className="ml-1 text-neutral-500">
-                                                    ({order.payment_status ?? 'pending'})
+                                                    (
+                                                    {order.payment_status ??
+                                                        'pending'}
+                                                    )
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <span
                                                     className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                                        STATUS_BADGES[order.status] ??
+                                                        STATUS_BADGES[
+                                                            order.status
+                                                        ] ??
                                                         'bg-neutral-100 text-neutral-800'
                                                     }`}
                                                 >
@@ -392,15 +462,21 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                                 {order.shipment ? (
                                                     <div>
                                                         <div className="font-mono font-medium">
-                                                            {order.shipment.courier.toUpperCase()} —{' '}
+                                                            {order.shipment.courier.toUpperCase()}{' '}
+                                                            —{' '}
                                                             {order.shipment.awb}
                                                         </div>
                                                         <div className="text-neutral-500">
-                                                            {order.shipment.status_label}
+                                                            {
+                                                                order.shipment
+                                                                    .status_label
+                                                            }
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-neutral-400">Belum dikemas</span>
+                                                    <span className="text-neutral-400">
+                                                        Belum dikemas
+                                                    </span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3 text-right font-medium">
@@ -408,7 +484,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <div className="flex justify-end">
-                                                    {renderPrimaryActions(order)}
+                                                    {renderPrimaryActions(
+                                                        order,
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -420,13 +498,38 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                 )}
             </div>
 
-                {pagination.last_page > 1 && (
-                    <nav aria-label="Halaman fulfillment" className="flex flex-wrap items-center justify-center gap-4 text-sm">
-                        {pagination.previous_url ? <Link href={pagination.previous_url} className="underline">Sebelumnya</Link> : <span aria-disabled="true" className="text-neutral-400">Sebelumnya</span>}
-                        <span>Halaman {pagination.current_page} dari {pagination.last_page}</span>
-                        {pagination.next_url ? <Link href={pagination.next_url} className="underline">Berikutnya</Link> : <span aria-disabled="true" className="text-neutral-400">Berikutnya</span>}
-                    </nav>
-                )}
+            {pagination.last_page > 1 && (
+                <nav
+                    aria-label="Halaman fulfillment"
+                    className="flex flex-wrap items-center justify-center gap-4 text-sm"
+                >
+                    {pagination.previous_url ? (
+                        <Link
+                            href={pagination.previous_url}
+                            className="underline"
+                        >
+                            Sebelumnya
+                        </Link>
+                    ) : (
+                        <span aria-disabled="true" className="text-neutral-400">
+                            Sebelumnya
+                        </span>
+                    )}
+                    <span>
+                        Halaman {pagination.current_page} dari{' '}
+                        {pagination.last_page}
+                    </span>
+                    {pagination.next_url ? (
+                        <Link href={pagination.next_url} className="underline">
+                            Berikutnya
+                        </Link>
+                    ) : (
+                        <span aria-disabled="true" className="text-neutral-400">
+                            Berikutnya
+                        </span>
+                    )}
+                </nav>
+            )}
 
             {activeModal && (
                 <div
@@ -439,17 +542,27 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                         className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-lg"
                     >
                         <h2 className="text-base font-semibold text-neutral-900">
-                            {activeModal.type === 'pack' && 'Packing & Buat Label Pengiriman'}
-                            {activeModal.type === 'ship' && 'Handover Paket ke Kurir'}
-                            {activeModal.type === 'deliver' && 'Konfirmasi Paket Terkirim'}
-                            {activeModal.type === 'fail-delivery' && 'Catat Gagal Kirim'}
-                            {activeModal.type === 'return-to-sender' && 'Mulai Proses RTS'}
-                            {activeModal.type === 'receive-rts' && 'Terima Paket RTS di Toko'}
-                            {activeModal.type === 'reship' && 'Kirim Ulang Pesanan'}
+                            {activeModal.type === 'pack' &&
+                                'Packing & Buat Label Pengiriman'}
+                            {activeModal.type === 'ship' &&
+                                'Handover Paket ke Kurir'}
+                            {activeModal.type === 'deliver' &&
+                                'Konfirmasi Paket Terkirim'}
+                            {activeModal.type === 'fail-delivery' &&
+                                'Catat Gagal Kirim'}
+                            {activeModal.type === 'return-to-sender' &&
+                                'Mulai Proses RTS'}
+                            {activeModal.type === 'receive-rts' &&
+                                'Terima Paket RTS di Toko'}
+                            {activeModal.type === 'reship' &&
+                                'Kirim Ulang Pesanan'}
                         </h2>
 
                         <p className="text-xs text-neutral-600">
-                            Pesanan <span className="font-semibold">{activeModal.order.order_number}</span>
+                            Pesanan{' '}
+                            <span className="font-semibold">
+                                {activeModal.order.order_number}
+                            </span>
                         </p>
 
                         {activeModal.type === 'pack' && (
@@ -464,7 +577,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                     <select
                                         id="fulfillment-courier"
                                         value={courier}
-                                        onChange={(e) => setCourier(e.target.value)}
+                                        onChange={(e) =>
+                                            setCourier(e.target.value)
+                                        }
                                         className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
                                     >
                                         <option value="jne">JNE</option>
@@ -483,7 +598,9 @@ export default function FulfillmentPage({ orders, filters, summary, pagination }
                                         id="fulfillment-service"
                                         type="text"
                                         value={service}
-                                        onChange={(e) => setService(e.target.value)}
+                                        onChange={(e) =>
+                                            setService(e.target.value)
+                                        }
                                         className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
                                     />
                                 </div>

@@ -3,6 +3,9 @@
 use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\ProductVariant;
+use App\Modules\Checkout\Domain\Cart;
+use App\Modules\Checkout\Domain\CartItem;
+use Illuminate\Support\Facades\DB;
 
 it('reads current retail price and availability from the catalog database', function () {
     $variant = ProductVariant::factory()->create([
@@ -27,8 +30,8 @@ it('preserves SKU labels for carts created before the snapshot migration', funct
     $migration->down();
 
     $variant = ProductVariant::factory()->inactive()->create();
-    $cart = \App\Modules\Checkout\Domain\Cart::factory()->create();
-    $itemId = \Illuminate\Support\Facades\DB::table('cart_items')->insertGetId([
+    $cart = Cart::factory()->create();
+    $itemId = DB::table('cart_items')->insertGetId([
         'cart_id' => $cart->id,
         'product_variant_id' => $variant->id,
         'qty' => 1,
@@ -37,7 +40,7 @@ it('preserves SKU labels for carts created before the snapshot migration', funct
 
     $migration->up();
 
-    $item = \App\Modules\Checkout\Domain\CartItem::query()->findOrFail($itemId);
+    $item = CartItem::query()->findOrFail($itemId);
     expect($item->sku)->toBe($variant->sku)
         ->and($item->product_name)->toBe($variant->product->name)
         ->and($item->unit_price)->toBe(175_000);

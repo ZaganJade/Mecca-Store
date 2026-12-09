@@ -1,6 +1,10 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import type { CodSettlementItem, CodSettlementPageProps, CodSettlementStatus } from '@/types/payment';
+import type {
+    CodSettlementItem,
+    CodSettlementPageProps,
+    CodSettlementStatus,
+} from '@/types/payment';
 
 type ActiveModal =
     | { type: 'collect'; item: CodSettlementItem }
@@ -130,7 +134,10 @@ export default function CodSettlementsPage({
     };
 
     const flashSuccess = props.flash?.success ?? props.flash?.status;
-    const errorMessage = props.flash?.error ?? props.errors?.status ?? Object.values(props.errors ?? {})[0];
+    const errorMessage =
+        props.flash?.error ??
+        props.errors?.status ??
+        Object.values(props.errors ?? {})[0];
 
     return (
         <>
@@ -143,7 +150,8 @@ export default function CodSettlementsPage({
                             Settlement & Discrepancy COD
                         </h1>
                         <p className="text-sm text-neutral-600">
-                            COD baru dianggap paid setelah dana diterima toko dan cocok. Toleransi aktif:{' '}
+                            COD baru dianggap paid setelah dana diterima toko
+                            dan cocok. Toleransi aktif:{' '}
                             <span className="font-semibold text-[#7A1C2E]">
                                 {formatRupiah(settlementTolerance)}
                             </span>
@@ -171,29 +179,47 @@ export default function CodSettlementsPage({
 
                 <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
                     <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">Menunggu Penagihan</p>
+                        <p className="text-xs text-neutral-500">
+                            Menunggu Penagihan
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-neutral-900">
                             {summary.awaiting_collection}
                         </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">Tertagih Kurir</p>
-                        <p className="mt-1 text-2xl font-bold text-sky-700">{summary.collected}</p>
+                        <p className="text-xs text-neutral-500">
+                            Tertagih Kurir
+                        </p>
+                        <p className="mt-1 text-2xl font-bold text-sky-700">
+                            {summary.collected}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4">
                         <p className="text-xs text-neutral-500">Discrepancy</p>
-                        <p className="mt-1 text-2xl font-bold text-red-700">{summary.discrepancy}</p>
+                        <p className="mt-1 text-2xl font-bold text-red-700">
+                            {summary.discrepancy}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">Settled (Paid)</p>
-                        <p className="mt-1 text-2xl font-bold text-emerald-700">{summary.settled}</p>
+                        <p className="text-xs text-neutral-500">
+                            Settled (Paid)
+                        </p>
+                        <p className="mt-1 text-2xl font-bold text-emerald-700">
+                            {summary.settled}
+                        </p>
                     </div>
                 </section>
 
-                <nav aria-label="Filter status COD" className="flex flex-wrap gap-2">
+                <nav
+                    aria-label="Filter status COD"
+                    className="flex flex-wrap gap-2"
+                >
                     {[
                         { key: '', label: 'Semua' },
-                        { key: 'awaiting_collection', label: 'Awaiting Collection' },
+                        {
+                            key: 'awaiting_collection',
+                            label: 'Awaiting Collection',
+                        },
                         { key: 'collected', label: 'Collected' },
                         { key: 'discrepancy', label: 'Discrepancy' },
                         { key: 'settled', label: 'Settled' },
@@ -249,25 +275,41 @@ export default function CodSettlementsPage({
 
                                     <dl className="grid grid-cols-2 gap-2 text-xs">
                                         <div>
-                                            <dt className="text-neutral-500">Tagihan</dt>
+                                            <dt className="text-neutral-500">
+                                                Tagihan
+                                            </dt>
                                             <dd className="font-semibold text-neutral-900">
-                                                {formatRupiah(item.expected_amount)}
+                                                {formatRupiah(
+                                                    item.expected_amount,
+                                                )}
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">Diterima Toko</dt>
+                                            <dt className="text-neutral-500">
+                                                Diterima Toko
+                                            </dt>
                                             <dd className="font-semibold text-neutral-900">
-                                                {formatRupiah(item.settled_amount)}
+                                                {formatRupiah(
+                                                    item.settled_amount,
+                                                )}
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">Status Payment</dt>
-                                            <dd className="uppercase">{item.payment_status}</dd>
+                                            <dt className="text-neutral-500">
+                                                Status Payment
+                                            </dt>
+                                            <dd className="uppercase">
+                                                {item.payment_status}
+                                            </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">Selisih</dt>
+                                            <dt className="text-neutral-500">
+                                                Selisih
+                                            </dt>
                                             <dd className="font-semibold">
-                                                {formatRupiah(item.discrepancy_amount)}
+                                                {formatRupiah(
+                                                    item.discrepancy_amount,
+                                                )}
                                             </dd>
                                         </div>
                                     </dl>
@@ -279,18 +321,29 @@ export default function CodSettlementsPage({
                                     )}
 
                                     <div className="flex flex-wrap gap-2 pt-1">
-                                        {item.status === 'awaiting_collection' && (
+                                        {item.status ===
+                                            'awaiting_collection' && (
                                             <>
                                                 <button
                                                     type="button"
-                                                    onClick={() => openModal({ type: 'collect', item })}
+                                                    onClick={() =>
+                                                        openModal({
+                                                            type: 'collect',
+                                                            item,
+                                                        })
+                                                    }
                                                     className="flex-1 rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
                                                 >
                                                     Tandai Collected
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() => openModal({ type: 'fail', item })}
+                                                    onClick={() =>
+                                                        openModal({
+                                                            type: 'fail',
+                                                            item,
+                                                        })
+                                                    }
                                                     className="rounded-lg border border-red-300 px-3 py-2 text-xs font-medium text-red-700"
                                                 >
                                                     Gagal / RTS
@@ -301,22 +354,33 @@ export default function CodSettlementsPage({
                                         {item.status === 'collected' && (
                                             <button
                                                 type="button"
-                                                onClick={() => openModal({ type: 'settle', item })}
+                                                onClick={() =>
+                                                    openModal({
+                                                        type: 'settle',
+                                                        item,
+                                                    })
+                                                }
                                                 className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
                                             >
                                                 Catat Setoran COD
                                             </button>
                                         )}
 
-                                        {canReconcile && item.status === 'discrepancy' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => openModal({ type: 'reconcile', item })}
-                                                className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
-                                            >
-                                                Rekonsiliasi & Settle
-                                            </button>
-                                        )}
+                                        {canReconcile &&
+                                            item.status === 'discrepancy' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        openModal({
+                                                            type: 'reconcile',
+                                                            item,
+                                                        })
+                                                    }
+                                                    className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                >
+                                                    Rekonsiliasi & Settle
+                                                </button>
+                                            )}
                                     </div>
                                 </article>
                             ))}
@@ -325,20 +389,37 @@ export default function CodSettlementsPage({
                         {/* Tampilan tabel desktop (>=768px) */}
                         <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase text-neutral-500">
+                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
                                     <tr>
-                                        <th className="px-4 py-3">Order / Ref</th>
-                                        <th className="px-4 py-3">Status COD</th>
-                                        <th className="px-4 py-3">Status Payment</th>
-                                        <th className="px-4 py-3 text-right">Tagihan</th>
-                                        <th className="px-4 py-3 text-right">Setoran</th>
-                                        <th className="px-4 py-3 text-right">Selisih</th>
-                                        <th className="px-4 py-3 text-right">Aksi</th>
+                                        <th className="px-4 py-3">
+                                            Order / Ref
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Status COD
+                                        </th>
+                                        <th className="px-4 py-3">
+                                            Status Payment
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Tagihan
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Setoran
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Selisih
+                                        </th>
+                                        <th className="px-4 py-3 text-right">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-neutral-200">
                                     {settlements.map((item) => (
-                                        <tr key={item.id} className="hover:bg-neutral-50">
+                                        <tr
+                                            key={item.id}
+                                            className="hover:bg-neutral-50"
+                                        >
                                             <td className="px-4 py-3">
                                                 <div className="font-medium text-neutral-900">
                                                     {item.order_number}
@@ -354,26 +435,36 @@ export default function CodSettlementsPage({
                                                     {STATUS_LABELS[item.status]}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-xs uppercase text-neutral-700">
+                                            <td className="px-4 py-3 text-xs text-neutral-700 uppercase">
                                                 {item.payment_status}
                                             </td>
                                             <td className="px-4 py-3 text-right font-medium">
-                                                {formatRupiah(item.expected_amount)}
+                                                {formatRupiah(
+                                                    item.expected_amount,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                {formatRupiah(item.settled_amount)}
+                                                {formatRupiah(
+                                                    item.settled_amount,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                {formatRupiah(item.discrepancy_amount)}
+                                                {formatRupiah(
+                                                    item.discrepancy_amount,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <div className="inline-flex gap-2">
-                                                    {item.status === 'awaiting_collection' && (
+                                                    {item.status ===
+                                                        'awaiting_collection' && (
                                                         <>
                                                             <button
                                                                 type="button"
                                                                 onClick={() =>
-                                                                    openModal({ type: 'collect', item })
+                                                                    openModal({
+                                                                        type: 'collect',
+                                                                        item,
+                                                                    })
                                                                 }
                                                                 className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
                                                             >
@@ -382,7 +473,10 @@ export default function CodSettlementsPage({
                                                             <button
                                                                 type="button"
                                                                 onClick={() =>
-                                                                    openModal({ type: 'fail', item })
+                                                                    openModal({
+                                                                        type: 'fail',
+                                                                        item,
+                                                                    })
                                                                 }
                                                                 className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
                                                             >
@@ -390,28 +484,37 @@ export default function CodSettlementsPage({
                                                             </button>
                                                         </>
                                                     )}
-                                                    {item.status === 'collected' && (
+                                                    {item.status ===
+                                                        'collected' && (
                                                         <button
                                                             type="button"
                                                             onClick={() =>
-                                                                openModal({ type: 'settle', item })
+                                                                openModal({
+                                                                    type: 'settle',
+                                                                    item,
+                                                                })
                                                             }
                                                             className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
                                                         >
                                                             Catat Setoran
                                                         </button>
                                                     )}
-                                                    {canReconcile && item.status === 'discrepancy' && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                openModal({ type: 'reconcile', item })
-                                                            }
-                                                            className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
-                                                        >
-                                                            Rekonsiliasi
-                                                        </button>
-                                                    )}
+                                                    {canReconcile &&
+                                                        item.status ===
+                                                            'discrepancy' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openModal({
+                                                                        type: 'reconcile',
+                                                                        item,
+                                                                    })
+                                                                }
+                                                                className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                            >
+                                                                Rekonsiliasi
+                                                            </button>
+                                                        )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -422,10 +525,30 @@ export default function CodSettlementsPage({
                     </>
                 )}
                 {pagination.last_page > 1 && (
-                    <nav aria-label="Halaman settlement" className="flex flex-wrap justify-center items-center gap-4 text-sm">
-                        {pagination.previous_url && <Link href={pagination.previous_url} className="underline">Sebelumnya</Link>}
-                        <span>Halaman {pagination.page} dari {pagination.last_page}</span>
-                        {pagination.next_url && <Link href={pagination.next_url} className="underline">Berikutnya</Link>}
+                    <nav
+                        aria-label="Halaman settlement"
+                        className="flex flex-wrap items-center justify-center gap-4 text-sm"
+                    >
+                        {pagination.previous_url && (
+                            <Link
+                                href={pagination.previous_url}
+                                className="underline"
+                            >
+                                Sebelumnya
+                            </Link>
+                        )}
+                        <span>
+                            Halaman {pagination.page} dari{' '}
+                            {pagination.last_page}
+                        </span>
+                        {pagination.next_url && (
+                            <Link
+                                href={pagination.next_url}
+                                className="underline"
+                            >
+                                Berikutnya
+                            </Link>
+                        )}
                     </nav>
                 )}
             </div>
@@ -441,31 +564,43 @@ export default function CodSettlementsPage({
                         className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-lg"
                     >
                         <h2 className="text-base font-semibold text-neutral-900">
-                            {activeModal.type === 'collect' && 'Tandai COD Tertagih (Delivered)'}
-                            {activeModal.type === 'fail' && 'Tandai COD Gagal / RTS'}
-                            {activeModal.type === 'settle' && 'Catat Setoran COD'}
-                            {activeModal.type === 'reconcile' && 'Rekonsiliasi Discrepancy COD'}
+                            {activeModal.type === 'collect' &&
+                                'Tandai COD Tertagih (Delivered)'}
+                            {activeModal.type === 'fail' &&
+                                'Tandai COD Gagal / RTS'}
+                            {activeModal.type === 'settle' &&
+                                'Catat Setoran COD'}
+                            {activeModal.type === 'reconcile' &&
+                                'Rekonsiliasi Discrepancy COD'}
                         </h2>
 
                         <p className="text-xs text-neutral-600">
-                            Pesanan <span className="font-semibold">{activeModal.item.order_number}</span>{' '}
-                            — Tagihan {formatRupiah(activeModal.item.expected_amount)}
+                            Pesanan{' '}
+                            <span className="font-semibold">
+                                {activeModal.item.order_number}
+                            </span>{' '}
+                            — Tagihan{' '}
+                            {formatRupiah(activeModal.item.expected_amount)}
                         </p>
 
-                        {(activeModal.type === 'settle' || activeModal.type === 'reconcile') && (
+                        {(activeModal.type === 'settle' ||
+                            activeModal.type === 'reconcile') && (
                             <label className="flex items-center gap-2 text-sm text-neutral-700">
                                 <input
                                     type="checkbox"
                                     required={activeModal.type === 'reconcile'}
                                     checked={remittedInput}
-                                    onChange={(e) => setRemittedInput(e.target.checked)}
+                                    onChange={(e) =>
+                                        setRemittedInput(e.target.checked)
+                                    }
                                 />
                                 Dana sudah disetor kurir ke toko
                             </label>
                         )}
 
                         {activeModal.type !== 'fail' &&
-                            (activeModal.type !== 'settle' || remittedInput) && (
+                            (activeModal.type !== 'settle' ||
+                                remittedInput) && (
                                 <div>
                                     <label
                                         htmlFor="cod-amount"
@@ -476,16 +611,23 @@ export default function CodSettlementsPage({
                                     <input
                                         id="cod-amount"
                                         type="number"
-                                        min={activeModal.type === 'reconcile' ? 1 : 0}
+                                        min={
+                                            activeModal.type === 'reconcile'
+                                                ? 1
+                                                : 0
+                                        }
                                         required
                                         value={amountInput}
-                                        onChange={(e) => setAmountInput(e.target.value)}
+                                        onChange={(e) =>
+                                            setAmountInput(e.target.value)
+                                        }
                                         className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
                                     />
                                 </div>
                             )}
 
-                        {(activeModal.type === 'settle' || activeModal.type === 'reconcile') && (
+                        {(activeModal.type === 'settle' ||
+                            activeModal.type === 'reconcile') && (
                             <div>
                                 <label
                                     htmlFor="cod-ref"
@@ -497,7 +639,9 @@ export default function CodSettlementsPage({
                                     id="cod-ref"
                                     type="text"
                                     value={referenceInput}
-                                    onChange={(e) => setReferenceInput(e.target.value)}
+                                    onChange={(e) =>
+                                        setReferenceInput(e.target.value)
+                                    }
                                     className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
                                 />
                             </div>
@@ -509,9 +653,12 @@ export default function CodSettlementsPage({
                                     htmlFor="cod-notes"
                                     className="block text-xs font-medium text-neutral-700"
                                 >
-                                    {activeModal.type === 'fail' && 'Alasan Gagal / RTS (Wajib)'}
-                                    {activeModal.type === 'settle' && 'Catatan (Opsional)'}
-                                    {activeModal.type === 'reconcile' && 'Catatan Rekonsiliasi (Wajib)'}
+                                    {activeModal.type === 'fail' &&
+                                        'Alasan Gagal / RTS (Wajib)'}
+                                    {activeModal.type === 'settle' &&
+                                        'Catatan (Opsional)'}
+                                    {activeModal.type === 'reconcile' &&
+                                        'Catatan Rekonsiliasi (Wajib)'}
                                 </label>
                                 <textarea
                                     id="cod-notes"
@@ -521,7 +668,9 @@ export default function CodSettlementsPage({
                                         activeModal.type === 'reconcile'
                                     }
                                     value={notesInput}
-                                    onChange={(e) => setNotesInput(e.target.value)}
+                                    onChange={(e) =>
+                                        setNotesInput(e.target.value)
+                                    }
                                     className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
                                 />
                             </div>
