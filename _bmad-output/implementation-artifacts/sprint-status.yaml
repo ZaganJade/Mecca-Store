@@ -132,11 +132,11 @@ development_status:
   14-4-ekspor-laporan-csv: review
   epic-14-retrospective: optional
 
-  epic-15: backlog
+  epic-15: in-progress
   15-1-halaman-settings-owner: review
   15-2-permission-granular: ready-for-dev
   15-3-viewer-activity-log: review
-  15-4-verifikasi-security-baseline-dan-backup: ready-for-dev
+  15-4-verifikasi-security-baseline-dan-backup: review
   epic-15-retrospective: optional
 
   epic-16: in-progress
