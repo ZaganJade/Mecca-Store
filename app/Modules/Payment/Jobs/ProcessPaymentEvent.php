@@ -3,6 +3,9 @@
 namespace App\Modules\Payment\Jobs;
 
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Order\Contracts\PaymentOrderLookup;
+use App\Modules\Order\Domain\OrderStatus;
+use App\Modules\Payment\Domain\Events\PaymentExpired;
 use App\Modules\Payment\Domain\Events\PaymentFailed;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Domain\Exceptions\InvalidPaymentTransition;
@@ -23,9 +26,11 @@ final class ProcessPaymentEvent implements ShouldQueue
         public readonly int $paymentEventId,
     ) {}
 
-    public function handle(AuditLog $auditLog): void
+    public function handle(AuditLog $auditLog, ?PaymentOrderLookup $orders = null): void
     {
-        DB::transaction(function () use ($auditLog): void {
+        $orders ??= app(PaymentOrderLookup::class);
+
+        DB::transaction(function () use ($auditLog, $orders): void {
             /** @var PaymentEvent|null $event */
             $event = PaymentEvent::query()
                 ->lockForUpdate()
@@ -151,7 +156,10 @@ final class ProcessPaymentEvent implements ShouldQueue
             if ($targetStatus === PaymentStatus::Paid) {
                 $occurredAt = $event->occurred_at ?? CarbonImmutable::now();
                 $late = $payment->expires_at !== null && $occurredAt->greaterThanOrEqualTo($payment->expires_at);
-                if ($late || ! $payment->canTransitionTo(PaymentStatus::Paid)) {
+                // AC-6.4: order yang sudah ditutup tidak boleh hidup lagi walau payment-nya belum kedaluwarsa.
+                $orderStatus = $orders->find($payment->order_id, forUpdate: true)?->status;
+                $orderClosed = in_array($orderStatus, [OrderStatus::Cancelled, OrderStatus::Expired], true);
+                if ($late || $orderClosed || ! $payment->canTransitionTo(PaymentStatus::Paid)) {
                     if ($payment->canTransitionTo(PaymentStatus::UnderReview)) {
                         $payment->transitionTo(PaymentStatus::UnderReview, 'Konfirmasi pembayaran perlu direkonsiliasi.');
                         $payment->save();
@@ -166,7 +174,9 @@ final class ProcessPaymentEvent implements ShouldQueue
                         'expected_amount' => $payment->amount,
                         'received_amount' => $event->amount,
                         'status' => ReconciliationItem::STATUS_OPEN,
-                        'notes' => 'Pembayaran diterima setelah payment berstatus expired.',
+                        'notes' => $orderClosed
+                            ? sprintf('Pembayaran diterima setelah order berstatus %s.', $orderStatus->value)
+                            : 'Pembayaran diterima setelah payment berstatus expired.',
                     ]);
 
                     $auditLog->record(
@@ -256,6 +266,15 @@ final class ProcessPaymentEvent implements ShouldQueue
                     amount: $payment->amount,
                     occurredAt: $event->occurred_at ?? CarbonImmutable::now(),
                     reason: $payment->failure_reason,
+                );
+            }
+
+            if ($targetStatus === PaymentStatus::Expired) {
+                PaymentExpired::dispatch(
+                    eventId: $event->provider_event_id,
+                    orderId: $payment->order_id,
+                    amount: $payment->amount,
+                    occurredAt: $event->occurred_at ?? CarbonImmutable::now(),
                 );
             }
 

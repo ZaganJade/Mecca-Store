@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-25-2026 00:00
-last_updated: 12-07-2026
+last_updated: 12-09-2026
 project: Mecca Store Marketplace
 project_key: NOKEY
 tracking_system: file-system
@@ -72,10 +72,10 @@ development_status:
   5-4-pembentukan-order-atomic: review
   epic-5-retrospective: optional
 
-  epic-6: backlog
+  epic-6: in-progress
   6-1-paymentgatewayport-dan-status-payment: ready-for-dev
   6-2-webhook-terverifikasi-dan-dedup: ready-for-dev
-  6-3-late-payment-dan-expiry-payment: ready-for-dev
+  6-3-late-payment-dan-expiry-payment: review
   6-4-settlement-dan-discrepancy-cod: ready-for-dev
   6-5-rekonsiliasi-periodik-dan-halaman-payment: ready-for-dev
   epic-6-retrospective: optional

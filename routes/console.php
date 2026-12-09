@@ -3,6 +3,7 @@
 use App\Modules\Analytics\Jobs\ExpireReportExports;
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
 use App\Modules\Order\Jobs\CloseDeliveredOrderWindowsJob;
+use App\Modules\Payment\Jobs\ExpireOverduePayments;
 use App\Modules\Shipping\Jobs\PollShipmentTracking;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -17,6 +18,12 @@ Schedule::job(new CloseDeliveredOrderWindowsJob)->everyMinute()->withoutOverlapp
 // Reservasi yang lewat expires_at dilepas otomatis (T-O04, ARC-03).
 // Dijalankan tiap menit karena expiry dihitung dalam menit dari Settings.
 Schedule::job(new ReleaseExpiredReservations)
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Payment online lewat batas waktu → expired → order T-O04 + release reservasi (AC-6.6).
+Schedule::job(new ExpireOverduePayments)
     ->everyMinute()
     ->withoutOverlapping()
     ->onOneServer();
