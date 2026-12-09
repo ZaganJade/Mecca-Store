@@ -128,6 +128,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
@@ -252,6 +253,11 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+
+        // SEC-04: URL yang dibangkitkan selalu HTTPS di production.
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
 
         Password::defaults(
             fn (): ?Password => app()->isProduction()

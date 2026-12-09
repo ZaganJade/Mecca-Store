@@ -53,3 +53,10 @@ Schedule::job(new ReconcilePayments)
     ->hourly()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Backup database harian terenkripsi (SEC-12, NFR-06: RPO <= 24 jam).
+Schedule::command('backup:run')
+    ->dailyAt('01:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping()
+    ->onOneServer();

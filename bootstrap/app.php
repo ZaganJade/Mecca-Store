@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityBaseline;
 use App\Modules\Identity\Http\Middleware\EnsureTotpEnabled;
 use App\Modules\Promotion\Http\Middleware\CaptureCampaignAttribution;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        // Header keamanan + correlation id untuk semua respons, termasuk webhook (SEC-04/05/13).
+        $middleware->append(SecurityBaseline::class);
 
         $middleware->web(append: [
             CaptureCampaignAttribution::class,
