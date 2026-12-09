@@ -145,6 +145,6 @@ development_status:
   epic-16-retrospective: optional
 
   epic-18: in-progress
-  18-1-queue-worker-dan-log-kegagalan-job: ready-for-dev
+  18-1-queue-worker-dan-log-kegagalan-job: review
   18-2-idempotensi-job-scheduler-dan-settings: review
   epic-18-retrospective: optional

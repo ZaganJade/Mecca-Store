@@ -6,6 +6,7 @@ use App\Modules\Order\Domain\Order;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -95,5 +96,54 @@ class Payment extends Model
         }
 
         return max(0, $this->amount - $this->refunded_amount);
+    }
+
+    /**
+     * @return HasMany<Refund, $this>
+     */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
+    /**
+     * @return HasMany<RefundApproval, $this>
+     */
+    public function refundApprovals(): HasMany
+    {
+        return $this->hasMany(RefundApproval::class);
+    }
+
+    public function isCod(): bool
+    {
+        return strtolower($this->method) === 'cod' || strtolower($this->provider) === 'cod';
+    }
+
+    /**
+     * Total nominal refund yang sedang processing atau sudah succeeded (BRULE-07, AC-05).
+     */
+    public function reservedRefundAmount(): int
+    {
+        $succeededSum = (int) $this->refunds()
+            ->where('status', RefundStatus::Succeeded->value)
+            ->sum('amount');
+
+        $processingSum = (int) $this->refunds()
+            ->where('status', RefundStatus::Processing->value)
+            ->sum('amount');
+
+        return max($this->refunded_amount, $succeededSum) + $processingSum;
+    }
+
+    /**
+     * Sisa nominal paid yang masih eligible untuk refund baru (memperhitungkan processing + succeeded).
+     */
+    public function remainingEligibleRefundAmount(): int
+    {
+        if (! $this->status->isPaidLike()) {
+            return 0;
+        }
+
+        return max(0, $this->amount - $this->reservedRefundAmount());
     }
 }

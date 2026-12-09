@@ -2,28 +2,24 @@
 
 namespace App\Modules\Shipping\Jobs;
 
+use App\Modules\Administration\Contracts\JobFailureReference;
 use App\Modules\Shipping\Actions\SyncShipmentTracking;
 use App\Modules\Shipping\Domain\Shipment;
 use App\Modules\Shipping\Domain\ShipmentStatus;
 use App\Support\ProviderException;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use App\Support\Queue\BackgroundJob;
 use Illuminate\Support\Facades\Log;
 
-final class PollShipmentTracking implements ShouldQueue
+final class PollShipmentTracking extends BackgroundJob implements JobFailureReference
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
-
-    public int $tries = 3;
-
-    public int $backoff = 60;
-
     public function __construct(
         public readonly ?int $shipmentId = null,
     ) {}
+
+    public function failureReference(): ?array
+    {
+        return $this->shipmentId === null ? null : ['type' => 'shipment', 'id' => $this->shipmentId];
+    }
 
     public function handle(SyncShipmentTracking $syncTracking): void
     {
@@ -46,7 +42,7 @@ final class PollShipmentTracking implements ShouldQueue
                 // ARC-P04: kegagalan tracking tidak boleh merusak status transaksi.
                 Log::warning('Polling tracking shipment gagal sementara.', [
                     'shipment_id' => $shipment->id,
-                    'awb' => $shipment->awb,
+                    'correlation_id' => $this->correlationId(),
                     'error_code' => $e->errorCode,
                     'retryable' => $e->retryable,
                 ]);
