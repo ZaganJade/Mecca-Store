@@ -7,6 +7,8 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Promotion\Contracts\SocialPublicationRequest;
 use App\Modules\Promotion\Contracts\SocialPublisherPort;
 use App\Modules\Promotion\Domain\Campaign;
+use App\Modules\Promotion\Domain\CampaignPublication;
+use App\Modules\Promotion\Jobs\PublishCampaign;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -44,15 +46,23 @@ final class CreateManualCampaign
             ...$data, 'code' => (string) Str::ulid(), 'created_by' => $actor->id,
         ]);
 
-        // Panggilan port di luar transaksi DB. Driver manual tidak mengirim jaringan.
-        $result = $this->publisher->publish(new SocialPublicationRequest(
+        // Tanpa kredensial owner: port manual dipanggil di luar transaksi DB dan tidak
+        // mengirim jaringan. Dengan kredensial: publikasi diantrekan (Story 16.2).
+        $queued = CampaignPublication::apiEnabled();
+        $result = $queued ? null : $this->publisher->publish(new SocialPublicationRequest(
             channel: $data['source'], caption: $data['caption'] ?? '',
             mediaPaths: [], campaignUrl: $campaign->link(), idempotencyKey: $data['idempotency_key'],
         ));
 
         try {
             return DB::transaction(function () use ($campaign, $result, $actor): Campaign {
-                $campaign->forceFill(['mode' => $result->mode, 'post_ref' => $result->postRef])->save();
+                $campaign->forceFill(['mode' => $result->mode ?? 'manual', 'post_ref' => $result?->postRef])->save();
+                if ($result === null) {
+                    $publication = $campaign->publications()->create([
+                        'channel' => $campaign->source, 'status' => CampaignPublication::STATUS_QUEUED,
+                    ]);
+                    PublishCampaign::dispatch($publication->id)->afterCommit();
+                }
                 $this->audit->record(
                     actorId: $actor->id, actorRole: $actor->role->value,
                     action: 'campaign.manual_link_created', objectType: 'campaign', objectId: (string) $campaign->id,
