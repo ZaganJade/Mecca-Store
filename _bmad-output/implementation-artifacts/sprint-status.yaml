@@ -77,7 +77,7 @@ development_status:
   6-2-webhook-terverifikasi-dan-dedup: ready-for-dev
   6-3-late-payment-dan-expiry-payment: review
   6-4-settlement-dan-discrepancy-cod: ready-for-dev
-  6-5-rekonsiliasi-periodik-dan-halaman-payment: ready-for-dev
+  6-5-rekonsiliasi-periodik-dan-halaman-payment: review
   epic-6-retrospective: optional
 
   epic-7: in-progress
