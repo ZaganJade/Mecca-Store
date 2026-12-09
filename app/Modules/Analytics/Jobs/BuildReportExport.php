@@ -2,6 +2,7 @@
 
 namespace App\Modules\Analytics\Jobs;
 
+use App\Modules\Administration\Contracts\JobFailureReference;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Analytics\Actions\ApplyReportExportTransition;
 use App\Modules\Analytics\Contracts\KpiReadModel;
@@ -23,13 +24,18 @@ use Throwable;
  * Masa berlaku berkas dibaca dari Settings (`report.export_expiry_hours`).
  * HPP/profit hanya untuk owner (FSD 2.4), sama seperti dashboard.
  */
-final class BuildReportExport implements ShouldQueue
+final class BuildReportExport implements JobFailureReference, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 3;
 
     public function __construct(public readonly int $exportId) {}
+
+    public function failureReference(): array
+    {
+        return ['type' => 'report_export', 'id' => $this->exportId];
+    }
 
     public function handle(
         KpiReadModel $kpis,

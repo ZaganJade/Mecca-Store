@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Category;
 use App\Modules\Catalog\Domain\Concerns\GeneratesUniqueSlug;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -20,7 +21,7 @@ final class CreateCategory
      */
     public function handle(User $actor, array $data): Category
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         return DB::transaction(function () use ($actor, $data): Category {
             $category = Category::query()->create([

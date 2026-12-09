@@ -1,10 +1,11 @@
 <?php
 
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Shipping\Http\Controllers\Admin\FulfillmentController;
 use App\Modules\Shipping\Http\Controllers\Storefront\CustomerTrackingController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'can:access-admin'])
+Route::middleware(['auth', 'verified', 'can:access-admin', 'can:'.Permission::FulfillmentManage->value])
     ->prefix('admin/fulfillment')
     ->name('admin.fulfillment.')
     ->group(function (): void {
@@ -22,7 +23,7 @@ Route::middleware(['auth', 'verified', 'can:access-admin'])
         Route::post('orders/{order}/sync-tracking', [FulfillmentController::class, 'syncTracking'])->name('sync-tracking');
     });
 
-Route::middleware(['auth', 'verified', 'can:access-admin'])
+Route::middleware(['auth', 'verified', 'can:access-admin', 'can:'.Permission::FulfillmentManage->value])
     ->get('admin/shipping/labels/{awb}', [FulfillmentController::class, 'label'])
     ->name('admin.shipping.labels.show');
 Route::get('orders/{order}/tracking', [CustomerTrackingController::class, 'show'])

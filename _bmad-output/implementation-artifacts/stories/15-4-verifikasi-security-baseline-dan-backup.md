@@ -1,7 +1,7 @@
 ---
 id: "15-4"
 title: "Verifikasi Security Baseline dan Backup"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-15 — Settings Permission Audit Security |
 | Sprint | 11 |
 | Estimasi | 2 SP |
@@ -41,11 +41,18 @@ So that risiko kebocoran dan kehilangan data rendah.
 
 ## Tasks
 
-- [ ] Checklist SEC-01..14 + OWASP; header keamanan, HSTS
-- [ ] Backup terjadwal terenkripsi + uji restore (RPO 24 j/RTO 4 j)
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Checklist SEC-01..14 + OWASP; header keamanan, HSTS
+- [x] Backup terjadwal terenkripsi + uji restore (RPO 24 j/RTO 4 j)
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- Checklist SEC-01..14 + OWASP Top 10 dan prosedur restore: `docs/security-baseline.md`. Status jujur per item (Ada/Sebagian/Belum); item yang menunggu hosting/deploy ditandai **Deploy**.
+- `SecurityBaseline` (middleware global): `nosniff`, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy, correlation id `X-Request-Id` di respons dan konteks log; HSTS hanya production lewat HTTPS. Production juga memaksa URL `https` dan cookie sesi `secure` (default config).
+- `backup:run` (harian 01:00 WIB): dump MySQL via `mysqldump` (password lewat `MYSQL_PWD`) atau dump SQL SQLite lewat koneksi aktif, dienkripsi AES-256-GCM dengan `BACKUP_ENCRYPTION_KEY` (terpisah dari APP_KEY), disimpan di disk `backups`, retensi `BACKUP_RETENTION_DAYS` (14). Gagal keras bila kunci kosong.
+- `backup:restore {file}`: SQLite ke `--to`, MySQL ke `--database` (menimpa database aplikasi butuh `--force`).
+- Batas yang diketahui: belum ada Content-Security-Policy; workflow CI (SEC-14) masih hilang sejak PR #36; alert monitoring, scan malware, dan absolute session timeout belum ada; latihan restore MySQL di staging tetap manual.
+- Bukti: `tests/Feature/Security/SecurityBaselineTest.php`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/15-1-settings-permission-audit-security.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

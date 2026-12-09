@@ -16,6 +16,8 @@ export type Abilities = {
     access_admin: boolean;
     owner: boolean;
     shop: boolean;
+    /** Permission granular yang dipegang (AC-15.2); owner selalu semua. */
+    permissions: string[];
 };
 
 export type Auth = {

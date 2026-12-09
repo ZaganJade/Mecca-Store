@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Arsip backup database terenkripsi (SEC-12). Production: arahkan ke lokasi
+        // terpisah dari server aplikasi lewat BACKUP_PATH atau BACKUP_DISK.
+        'backups' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_PATH', storage_path('app/backups')),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         // Berkas internal (ekspor laporan, bukti retur) tidak pernah disajikan publik.
         'private' => [
             'driver' => 'local',

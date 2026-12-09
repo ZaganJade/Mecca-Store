@@ -5,7 +5,7 @@ namespace App\Modules\Promotion\Actions;
 use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Identity\Contracts\IdentityAbilities;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Promotion\Domain\Voucher;
 use App\Modules\Promotion\Domain\VoucherPeriod;
 use App\Modules\Promotion\Domain\VoucherRules;
@@ -32,7 +32,7 @@ final class CreateVoucher
      */
     public function handle(User $actor, array $data, ?string $ipAddress = null): Voucher
     {
-        Gate::forUser($actor)->authorize(IdentityAbilities::ACCESS_ADMIN);
+        Gate::forUser($actor)->authorize(Permission::PromotionManage->value);
 
         $data['code'] = strtoupper(trim((string) ($data['code'] ?? '')));
         $data['per_user_quota'] ??= max(1, (int) $this->settings->get('promo.default_per_user_limit', 1));

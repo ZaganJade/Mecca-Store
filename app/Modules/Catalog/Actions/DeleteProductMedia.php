@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Actions;
 use App\Models\User;
 use App\Modules\Catalog\Domain\ProductMedia;
 use App\Modules\Catalog\Infrastructure\ProductImageStore;
+use App\Modules\Identity\Contracts\Permission;
 use Illuminate\Support\Facades\Gate;
 
 final class DeleteProductMedia
@@ -16,7 +17,7 @@ final class DeleteProductMedia
 
     public function handle(User $actor, ProductMedia $media): void
     {
-        Gate::forUser($actor)->authorize('access-admin');
+        Gate::forUser($actor)->authorize(Permission::CatalogManage->value);
 
         $product = $media->product;
         $before = [

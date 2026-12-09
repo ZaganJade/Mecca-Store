@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Administration\Listeners\RecordQueueJobFailure;
 use App\Modules\Analytics\Contracts\CampaignSourceReportReadModel;
 use App\Modules\Analytics\Contracts\KpiReadModel;
 use App\Modules\Analytics\Infrastructure\LiveCampaignSourceReport;
@@ -36,12 +37,14 @@ use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
 use App\Modules\Customer\Infrastructure\EloquentShippingAddresses;
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
 use App\Modules\Inventory\Contracts\ReservationDeadline;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
+use App\Modules\Inventory\Domain\Events\StockLow;
 use App\Modules\Inventory\Infrastructure\PolicyReservationDeadline;
 use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Inventory\Infrastructure\StockReservationService;
@@ -53,6 +56,7 @@ use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
 use App\Modules\Notification\Listeners\SendOrderPaidEmail;
 use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
 use App\Modules\Notification\Listeners\SendShipmentStatusNotification;
+use App\Modules\Notification\Listeners\SendStockLowAlert;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Actions\PlaceCheckoutOrder;
@@ -70,9 +74,13 @@ use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Order\Infrastructure\EloquentPaymentOrderLookup;
 use App\Modules\Order\Infrastructure\EloquentReturnableOrders;
 use App\Modules\Order\Listeners\ConfirmOrderOnPaymentPaid;
+use App\Modules\Order\Listeners\ExpireOrderOnPaymentExpired;
 use App\Modules\Order\Listeners\UpdateOrderStatusOnShipmentStatusChanged;
+use App\Modules\Payment\Actions\RequestRefund;
 use App\Modules\Payment\Contracts\OrderPaymentLookup;
 use App\Modules\Payment\Contracts\PaymentGatewayPort;
+use App\Modules\Payment\Contracts\Refunds;
+use App\Modules\Payment\Domain\Events\PaymentExpired;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Payment\Infrastructure\EloquentOrderPaymentLookup;
 use App\Modules\Payment\Infrastructure\MockPaymentGateway;
@@ -114,10 +122,13 @@ use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
@@ -194,6 +205,7 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(PaymentOrderLookup::class, EloquentPaymentOrderLookup::class);
         $this->app->bind(OrderPaymentLookup::class, EloquentOrderPaymentLookup::class);
+        $this->app->bind(Refunds::class, RequestRefund::class);
         $this->app->singleton(TrackingPort::class, MockTrackingGateway::class);
     }
 
@@ -204,17 +216,21 @@ class AppServiceProvider extends ServiceProvider
     {
         // Listener modul Checkout tidak berada di app/Listeners, jadi didaftarkan eksplisit.
         Event::listen(Login::class, MergeGuestCartOnLogin::class);
+        Queue::createPayloadUsing(RecordQueueJobFailure::attachReference(...));
+        Event::listen(JobFailed::class, RecordQueueJobFailure::class);
 
         $this->configureDefaults();
         IdentityGates::register();
-        Gate::define('publish-campaign', fn (User $user): bool => $user->role->isStaff());
+        Gate::define('publish-campaign', fn (User $user): bool => Gate::forUser($user)->allows(Permission::PromotionManage->value));
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
         Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
         Event::listen(OrderPlaced::class, CreateCodSettlementOnOrderPlaced::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
+        Event::listen(StockLow::class, SendStockLowAlert::class);
         Event::listen(PaymentPaid::class, ConfirmOrderOnPaymentPaid::class);
+        Event::listen(PaymentExpired::class, ExpireOrderOnPaymentExpired::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
         Event::listen(TwoFactorAuthenticationConfirmed::class, RecordTwoFactorAuditLog::class);
@@ -237,6 +253,11 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+
+        // SEC-04: URL yang dibangkitkan selalu HTTPS di production.
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
 
         Password::defaults(
             fn (): ?Password => app()->isProduction()
