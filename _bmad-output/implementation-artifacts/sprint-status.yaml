@@ -95,7 +95,7 @@ development_status:
   epic-9: in-progress
   9-1-riwayat-movement-stok: done
   9-2-stock-opname-dengan-approval: review
-  9-3-low-stock-alert: ready-for-dev
+  9-3-low-stock-alert: review
   epic-9-retrospective: optional
 
   epic-10: in-progress

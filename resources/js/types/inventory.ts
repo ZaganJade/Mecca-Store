@@ -89,3 +89,15 @@ export type OpnameBalanceOption = {
     product_name: string | null;
     on_hand: number;
 };
+
+/** Baris daftar stok menipis (Story 9.3, FR-025). */
+export type LowStockBalance = {
+    id: number;
+    sku: string | null;
+    product_name: string | null;
+    available: number;
+    /** Null = memakai ambang default Settings. */
+    custom_threshold: number | null;
+    threshold: number;
+    is_low: boolean;
+};
