@@ -1,7 +1,7 @@
 ---
 id: "18-2"
 title: "Idempotensi Job, Scheduler, dan Settings"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -12,14 +12,14 @@ inputDocuments:
   - _bmad-output/planning-artifacts/epics.md
   - _bmad-output/planning-artifacts/prds/prd-Mecca-Store-Marketplace-2026-11-25/prd.md
   - _bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/ARCHITECTURE-SPINE.md
-  - _bmad-output/implementation-artifacts/pbi-source/0-1-background-processing-infrastructure.md
+  - _bmad-output/implementation-artifacts/pbi-source/18-1-background-processing-infrastructure.md
 ---
 
 # Story 18.2 — Idempotensi Job, Scheduler, dan Settings
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-18 — Background Processing Infrastructure |
 | Sprint | 7 |
 | Estimasi | 3 SP |
@@ -41,15 +41,19 @@ So that job tidak menggandakan efek dan semua story membaca kebijakan dari satu 
 
 ## Tasks
 
-- [ ] Tabel `job_executions` unik per idempotency key
-- [ ] Registry scheduler: expiry reservation, low stock scan, return window, rekonsiliasi, export (handler kosong untuk diisi story pemilik)
-- [ ] `Settings::get()` + tabel `settings` + seeder nilai PRD §12A (AD-14)
-- [ ] Helper transaksi + `lockForUpdate` untuk job order/stock/payment/refund
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Tabel `job_executions` unik per idempotency key
+- [x] Registry scheduler: expiry reservation, low stock scan, return window, rekonsiliasi, export (handler kosong untuk diisi story pemilik)
+- [x] `Settings::get()` + tabel `settings` + seeder nilai PRD §12A (AD-14)
+- [x] Helper transaksi + `lockForUpdate` untuk job order/stock/payment/refund
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
-- Detail FSD, rule, dan tasks asli PBI: `../pbi-source/0-1-background-processing-infrastructure.md`. Ambil hanya bagian yang menyangkut AC story ini.
+- `job_executions` + `App\Support\Queue\JobExecution::once($key, fn)`: kunci dan efek commit/rollback dalam satu transaksi; kunci >191 karakter ditolak. Job yang sudah dijaga status dan `lockForUpdate` (expiry reservasi, window retur, ekspor, payment event) tidak diubah.
+- Registry di `routes/console.php`: expiry reservasi, scan low stock (`ScanLowStock`, diisi 9.3), window retur, rekonsiliasi (`ReconcilePayments`, diisi 6.5), expiry ekspor; semua `withoutOverlapping()->onOneServer()`. Bukti: `tests/Feature/Story182JobIdempotencyTest.php`.
+- `job_executions` belum dipangkas otomatis; tambahkan prune bila volumenya terasa.
+
+- Detail FSD, rule, dan tasks asli PBI: `../pbi-source/18-1-background-processing-infrastructure.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
 
