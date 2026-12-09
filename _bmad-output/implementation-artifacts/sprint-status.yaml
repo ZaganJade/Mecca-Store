@@ -144,7 +144,7 @@ development_status:
   16-2-publikasi-asinkron-dan-riwayat: ready-for-dev
   epic-16-retrospective: optional
 
-  epic-18: backlog
-  18-1-queue-worker-dan-log-kegagalan-job: ready-for-dev
-  18-2-idempotensi-job-scheduler-dan-settings: ready-for-dev
+  epic-18: in-progress
+  18-1-queue-worker-dan-log-kegagalan-job: review
+  18-2-idempotensi-job-scheduler-dan-settings: review
   epic-18-retrospective: optional

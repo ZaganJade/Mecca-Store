@@ -2,8 +2,10 @@
 
 use App\Modules\Analytics\Jobs\ExpireReportExports;
 use App\Modules\Inventory\Jobs\ReleaseExpiredReservations;
+use App\Modules\Inventory\Jobs\ScanLowStock;
 use App\Modules\Order\Jobs\CloseDeliveredOrderWindowsJob;
 use App\Modules\Payment\Jobs\ExpireOverduePayments;
+use App\Modules\Payment\Jobs\ReconcilePayments;
 use App\Modules\Shipping\Jobs\PollShipmentTracking;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -37,5 +39,17 @@ Schedule::job(new ExpireReportExports)
 // Tracking provider diperbarui berkala; satu poll tidak boleh bertumpuk.
 Schedule::job(new PollShipmentTracking)
     ->everyFiveMinutes()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Scan stok menipis (FR-025); logika scan diisi Story 9.3.
+Schedule::job(new ScanLowStock)
+    ->hourly()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Rekonsiliasi payment provider vs internal (AC-6.5); perbandingan diisi Story 6.5.
+Schedule::job(new ReconcilePayments)
+    ->hourly()
     ->withoutOverlapping()
     ->onOneServer();

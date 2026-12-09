@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
+    CircleAlert,
     FolderGit2,
     FolderTree,
     LayoutGrid,
@@ -70,6 +71,15 @@ export function AppSidebar() {
                       title: 'Voucher',
                       href: '/admin/vouchers',
                       icon: Ticket,
+                  },
+              ]
+            : []),
+        ...(auth.can.owner
+            ? [
+                  {
+                      title: 'Kegagalan job',
+                      href: '/admin/job-failures',
+                      icon: CircleAlert,
                   },
               ]
             : []),

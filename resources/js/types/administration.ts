@@ -24,6 +24,18 @@ export type Paginated<T> = {
     total: number;
 };
 
+/** Metadata yang diizinkan oleh QueueJobFailureResource (Story 18.1). */
+export type QueueJobFailureEntry = {
+    correlation_id: string;
+    job_name: string;
+    queue: string;
+    object_type: string | null;
+    object_id: string | null;
+    attempts: number;
+    error_type: string;
+    failed_at: string;
+};
+
 /** Satu field setting PRD §12A di halaman Settings owner (Story 15.1). */
 export type SettingFieldType =
     | 'int'
