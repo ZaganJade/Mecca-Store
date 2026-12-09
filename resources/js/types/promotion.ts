@@ -6,6 +6,20 @@ export type Campaign = {
     caption: string | null;
     mode: string;
     campaign_url: string;
+    /** Riwayat publikasi otomatis terbaru (Story 16.2); kosong untuk campaign manual. */
+    publications: CampaignPublication[];
+};
+
+export type CampaignPublication = {
+    id: number;
+    channel: string;
+    status: 'queued' | 'published' | 'failed';
+    mode: string | null;
+    post_ref: string | null;
+    error_code: string | null;
+    attempts: number;
+    published_at: string | null;
+    created_at: string | null;
 };
 
 export type VoucherType = 'item' | 'free_shipping';

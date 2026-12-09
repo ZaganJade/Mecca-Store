@@ -1,7 +1,7 @@
 ---
 id: "16-2"
 title: "Publikasi Asinkron dan Riwayat"
-status: ready-for-dev
+status: review
 readiness: ready
 priority: Could
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Review |
 | Epic | PBI-16 — Social API Integration |
 | Sprint | Stabilisasi |
 | Estimasi | 2 SP |
@@ -41,11 +41,17 @@ So that kegagalan sosial tidak mengganggu transaksi.
 
 ## Tasks
 
-- [ ] Job publikasi + riwayat hasil
-- [ ] Aktif hanya setelah owner memasang kredensial
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Job publikasi + riwayat hasil
+- [x] Aktif hanya setelah owner memasang kredensial
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- Kredensial owner = env `SOCIAL_PUBLISHER_TOKEN` (`services.social_publisher.token`; secret tidak disimpan di DB). Kosong → alur 16.1 tidak berubah: port manual sinkron, tanpa panggilan keluar, tanpa riwayat publikasi.
+- Terisi → `CreateManualCampaign` menyimpan campaign (tautan langsung berlaku), membuat `campaign_publications` berstatus `queued`, lalu `PublishCampaign` di-dispatch setelah commit. Job memanggil `SocialPublisherPort` di luar transaksi dengan kunci idempotensi campaign; sukses → `published` + `post_ref`; `ProviderException` retryable di-release (maks 3 percobaan), selain itu → `failed` + `error_code`. Kegagalan tidak menyentuh campaign maupun transaksi inti.
+- Riwayat (5 terbaru per campaign) tampil di `/admin/campaigns`.
+- Batas yang diketahui: binding port masih `ManualSocialPublisher` karena belum ada adapter API resmi (OQ-11); saat kredensial dipasang, adapter asli perlu didaftarkan sebelum publikasi benar-benar terkirim.
+- Bukti: `tests/Feature/Promotion/CampaignPublicationTest.php`.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/16-1-social-api-integration.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.

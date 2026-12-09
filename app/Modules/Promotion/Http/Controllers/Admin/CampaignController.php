@@ -5,6 +5,7 @@ namespace App\Modules\Promotion\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Promotion\Actions\CreateManualCampaign;
 use App\Modules\Promotion\Domain\Campaign;
+use App\Modules\Promotion\Domain\CampaignPublication;
 use App\Modules\Promotion\Http\Resources\CampaignResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,11 +18,13 @@ class CampaignController extends Controller
     public function index(): Response
     {
         return Inertia::render('admin/promotion/campaigns', [
-            'campaigns' => Campaign::query()->latest('id')->paginate(20)->through(
-                fn (Campaign $campaign): array => (new CampaignResource($campaign))->resolve()
-            ),
+            'campaigns' => Campaign::query()
+                ->with(['publications' => fn ($query) => $query->latest('id')->limit(5)])
+                ->latest('id')
+                ->paginate(20)
+                ->through(fn (Campaign $campaign): array => (new CampaignResource($campaign))->resolve()),
             'request_key' => (string) Str::uuid(),
-            'api_enabled' => false,
+            'api_enabled' => CampaignPublication::apiEnabled(),
             'api_disabled_reason' => 'Publikasi API belum disetujui/dikonfigurasi owner. Gunakan tautan manual; tidak ada panggilan keluar.',
         ]);
     }

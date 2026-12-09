@@ -4,7 +4,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Campaign } from '@/types/promotion';
+import type { Campaign, CampaignPublication } from '@/types/promotion';
 
 type Props = {
     campaigns: {
@@ -17,9 +17,16 @@ type Props = {
     api_disabled_reason: string;
 };
 
+const PUBLICATION_LABELS: Record<CampaignPublication['status'], string> = {
+    queued: 'Menunggu publikasi',
+    published: 'Terpublikasi',
+    failed: 'Gagal dipublikasikan',
+};
+
 export default function Campaigns({
     campaigns,
     request_key,
+    api_enabled,
     api_disabled_reason,
 }: Props) {
     const form = useForm({
@@ -37,17 +44,30 @@ export default function Campaigns({
             <Head title="Campaign manual" />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4">
                 <h1 className="text-xl font-semibold">Campaign manual</h1>
-                <section className="space-y-2 rounded-xl border p-4">
-                    <h2 className="font-medium">
-                        Publikasi API belum tersedia
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        {api_disabled_reason}
-                    </p>
-                    <Button disabled variant="outline">
-                        Publikasi otomatis dinonaktifkan
-                    </Button>
-                </section>
+                {api_enabled ? (
+                    <section className="space-y-1 rounded-xl border p-4">
+                        <h2 className="font-medium">
+                            Publikasi otomatis aktif
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            Campaign baru langsung bisa dipakai lewat tautan;
+                            publikasi ke kanal berjalan di background dan
+                            hasilnya tercatat di bawah.
+                        </p>
+                    </section>
+                ) : (
+                    <section className="space-y-2 rounded-xl border p-4">
+                        <h2 className="font-medium">
+                            Publikasi API belum tersedia
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            {api_disabled_reason}
+                        </p>
+                        <Button disabled variant="outline">
+                            Publikasi otomatis dinonaktifkan
+                        </Button>
+                    </section>
+                )}
                 <form
                     className="space-y-3 rounded-xl border p-4"
                     onSubmit={(event) => {
@@ -104,8 +124,9 @@ export default function Campaigns({
                 </form>
                 {form.recentlySuccessful && (
                     <p role="status">
-                        Tautan manual berhasil dibuat. Tidak ada publikasi
-                        otomatis.
+                        {api_enabled
+                            ? 'Tautan campaign siap; publikasi otomatis diantrekan.'
+                            : 'Tautan manual berhasil dibuat. Tidak ada publikasi otomatis.'}
                     </p>
                 )}
                 {copyError && (
@@ -161,6 +182,38 @@ export default function Campaigns({
                             <p className="text-sm whitespace-pre-wrap">
                                 {campaign.caption}
                             </p>
+                        )}
+                        {campaign.publications.length > 0 && (
+                            <ul
+                                aria-label="Riwayat publikasi"
+                                className="space-y-1 border-t pt-2 text-sm"
+                            >
+                                {campaign.publications.map((publication) => (
+                                    <li key={publication.id}>
+                                        <span
+                                            className={
+                                                publication.status === 'failed'
+                                                    ? 'font-medium text-destructive'
+                                                    : 'font-medium'
+                                            }
+                                        >
+                                            {
+                                                PUBLICATION_LABELS[
+                                                    publication.status
+                                                ]
+                                            }
+                                        </span>{' '}
+                                        · {publication.channel}
+                                        {publication.post_ref &&
+                                            ` · ${publication.post_ref}`}
+                                        {publication.error_code &&
+                                            ` · ${publication.error_code}`}
+                                        {' · '}
+                                        {publication.published_at ??
+                                            publication.created_at}
+                                    </li>
+                                ))}
+                            </ul>
                         )}
                     </article>
                 ))}

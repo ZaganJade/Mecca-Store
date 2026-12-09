@@ -36,6 +36,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Publikasi sosial otomatis (Story 16.2, OQ-11): aktif hanya bila owner
+    // memasang kredensial API resmi. Kosong = tautan campaign manual saja.
+    'social_publisher' => [
+        'token' => env('SOCIAL_PUBLISHER_TOKEN'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -6,6 +6,7 @@ use Database\Factories\CampaignFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -28,6 +29,16 @@ class Campaign extends Model
     protected static function newFactory(): CampaignFactory
     {
         return CampaignFactory::new();
+    }
+
+    /**
+     * Riwayat publikasi otomatis (Story 16.2).
+     *
+     * @return HasMany<CampaignPublication, $this>
+     */
+    public function publications(): HasMany
+    {
+        return $this->hasMany(CampaignPublication::class);
     }
 
     public function link(): string
