@@ -146,7 +146,7 @@ export default function AdminOrders({
                     </div>
                 ) : (
                     <>
-                        <ul className="space-y-3 md:hidden">
+                        <ul className="space-y-3 lg:hidden">
                             {orders.map((order) => (
                                 <li key={order.order_number}>
                                     <Link
@@ -176,7 +176,7 @@ export default function AdminOrders({
                             ))}
                         </ul>
 
-                        <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-card md:block">
+                        <div className="hidden overflow-x-auto rounded-2xl border bg-card shadow-card lg:block">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>

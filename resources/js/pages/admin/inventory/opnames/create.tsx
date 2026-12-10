@@ -90,7 +90,7 @@ export default function StockOpnameCreate({
                                     key={balance.variant_id}
                                     className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 shadow-card"
                                 >
-                                    <div className="min-w-0 flex-1">
+                                    <div className="min-w-0 flex-1 basis-40">
                                         <p className="truncate font-medium">
                                             {balance.product_name ??
                                                 'Tanpa nama'}

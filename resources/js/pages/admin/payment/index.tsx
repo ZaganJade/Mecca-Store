@@ -319,7 +319,7 @@ export default function PaymentIndex({
                                         <p className="font-medium">
                                             {payment.order_number}
                                         </p>
-                                        <p className="truncate text-xs text-muted-foreground">
+                                        <p className="text-xs break-all text-muted-foreground">
                                             {payment.provider} ·{' '}
                                             {payment.provider_ref ?? '-'} ·{' '}
                                             {payment.created_at}
@@ -380,7 +380,7 @@ export default function PaymentIndex({
                                             {event.event_type} ·{' '}
                                             {event.provider_ref ?? '-'}
                                         </p>
-                                        <p className="truncate text-xs text-muted-foreground">
+                                        <p className="text-xs break-all text-muted-foreground">
                                             {event.provider_event_id} ·{' '}
                                             {event.occurred_at ?? '-'}
                                             {event.error_message

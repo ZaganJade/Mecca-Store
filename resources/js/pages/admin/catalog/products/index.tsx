@@ -38,7 +38,7 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                     </div>
                 ) : (
                     <>
-                        <ul className="space-y-3 md:hidden">
+                        <ul className="space-y-3 lg:hidden">
                             {products.map((product) => (
                                 <li
                                     key={product.id}
@@ -103,7 +103,7 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                             ))}
                         </ul>
 
-                        <div className="hidden overflow-hidden rounded-xl border md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border lg:block">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>
