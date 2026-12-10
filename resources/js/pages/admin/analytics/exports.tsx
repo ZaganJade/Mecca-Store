@@ -46,7 +46,7 @@ export default function ReportExports({
                     >
                         Kembali ke dashboard
                     </Link>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         Ekspor laporan CSV
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -57,7 +57,7 @@ export default function ReportExports({
 
                 <form
                     onSubmit={submit}
-                    className="space-y-3 rounded-xl border bg-card p-4"
+                    className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                 >
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="grid gap-1.5">
@@ -120,7 +120,7 @@ export default function ReportExports({
                 </form>
 
                 {exports.length === 0 ? (
-                    <div className="rounded-xl border bg-card p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
                         <p className="font-medium">Belum ada ekspor</p>
                         <p className="text-sm text-muted-foreground">
                             Minta ekspor pertama dengan memilih rentang tanggal.
@@ -131,7 +131,7 @@ export default function ReportExports({
                         {exports.map((item) => (
                             <li
                                 key={item.id}
-                                className="rounded-xl border bg-card p-4 text-sm"
+                                className="rounded-2xl border bg-card p-4 text-sm shadow-card"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <p className="font-medium">

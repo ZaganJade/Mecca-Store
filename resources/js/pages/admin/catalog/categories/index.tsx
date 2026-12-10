@@ -24,7 +24,9 @@ export default function CategoriesIndex({
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">Kategori</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            Kategori
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Kelola kategori katalog toko.
                         </p>
@@ -37,7 +39,7 @@ export default function CategoriesIndex({
                 </div>
 
                 {categories.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada kategori. Tambahkan kategori pertama.
                     </div>
                 ) : (
@@ -46,7 +48,7 @@ export default function CategoriesIndex({
                             {categories.map((category) => (
                                 <li
                                     key={category.id}
-                                    className="rounded-xl border bg-card p-4"
+                                    className="rounded-2xl border bg-card p-4 shadow-card"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div>

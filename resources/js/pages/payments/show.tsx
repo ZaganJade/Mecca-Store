@@ -56,18 +56,18 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
     };
 
     return (
-        <div className="min-h-screen bg-neutral-50 px-4 py-6 text-neutral-900">
+        <div className="min-h-screen bg-muted px-4 py-6 text-foreground">
             <Head title={`Pembayaran ${order.order_number}`} />
 
             <main className="mx-auto max-w-lg space-y-4">
-                <header className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-                    <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
+                <header className="rounded-xl border border-border bg-card p-5 shadow-sm">
+                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Instruksi Pembayaran
                     </p>
-                    <h1 className="mt-1 text-lg font-semibold">
+                    <h1 className="mt-1 text-2xl font-medium">
                         {order.order_number}
                     </h1>
-                    <p className="mt-2 text-2xl font-bold text-[#7A1C2E]">
+                    <p className="mt-2 text-2xl font-bold text-primary">
                         {formatRupiah(order.total)}
                     </p>
                 </header>
@@ -91,15 +91,15 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                 )}
 
                 {payment === null ? (
-                    <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
-                        <p className="text-sm text-neutral-600">
+                    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+                        <p className="text-sm text-muted-foreground">
                             Instruksi pembayaran belum dibuat untuk pesanan ini.
                         </p>
                         <button
                             type="button"
                             disabled={submitting || !create_url}
                             onClick={handleCreateCharge}
-                            className="mt-4 w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                            className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                         >
                             {submitting
                                 ? 'Membuat instruksi...'
@@ -107,19 +107,19 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                         </button>
                     </section>
                 ) : (
-                    <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+                    <section className="space-y-3 rounded-xl border border-border bg-card p-5 shadow-sm">
                         <div className="flex items-center justify-between">
-                            <span className="text-sm text-neutral-500">
+                            <span className="text-sm text-muted-foreground">
                                 Status Pembayaran
                             </span>
-                            <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-800 uppercase">
+                            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground uppercase">
                                 {payment.status}
                             </span>
                         </div>
 
                         {payment.provider_ref && (
                             <div className="flex items-center justify-between text-sm">
-                                <span className="text-neutral-500">
+                                <span className="text-muted-foreground">
                                     Referensi
                                 </span>
                                 <span className="font-mono font-medium">
@@ -129,8 +129,8 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                         )}
 
                         {payment.instructions?.virtual_account && (
-                            <div className="rounded-lg bg-neutral-50 p-3">
-                                <p className="text-xs text-neutral-500">
+                            <div className="rounded-lg bg-muted p-3">
+                                <p className="text-xs text-muted-foreground">
                                     Nomor Virtual Account
                                 </p>
                                 <p className="mt-1 font-mono text-lg font-bold tracking-wider">
@@ -147,7 +147,7 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                             </p>
                         )}
 
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-muted-foreground">
                             Status pembayaran hanya akan berubah menjadi lunas
                             setelah verifikasi resmi dari payment gateway.
                         </p>
@@ -160,7 +160,7 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                                     type="button"
                                     disabled={submitting}
                                     onClick={handleCreateCharge}
-                                    className="w-full rounded-lg bg-[#7A1C2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                                    className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                                 >
                                     {submitting
                                         ? 'Memproses...'

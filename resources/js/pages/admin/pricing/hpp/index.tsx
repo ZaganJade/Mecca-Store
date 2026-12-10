@@ -37,7 +37,9 @@ export default function HppIndex({ skus }: { skus: HppSkuRow[] }) {
             <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold">HPP per SKU</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            HPP per SKU
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Komponen biaya dan versi HPP yang berlaku hari ini.
                         </p>
@@ -59,11 +61,11 @@ export default function HppIndex({ skus }: { skus: HppSkuRow[] }) {
                 </div>
 
                 {skus.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada SKU. Tambahkan varian produk terlebih dahulu.
                     </div>
                 ) : (
-                    <ul className="divide-y rounded-xl border bg-card">
+                    <ul className="divide-y rounded-2xl border bg-card shadow-card">
                         {skus.map((row) => (
                             <li key={row.id}>
                                 <Link

@@ -32,7 +32,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
             <p className="pr-5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {kpi.label}
             </p>
-            <p className="mt-1 text-xl font-semibold">
+            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
                 {kpi.format === 'rupiah'
                     ? rupiah.format(kpi.value)
                     : number.format(kpi.value)}
@@ -62,7 +62,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
     return kpi.drill_url ? (
         <Link
             href={kpi.drill_url}
-            className="group relative block rounded-xl border bg-card p-4 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="group lift relative block rounded-3xl border bg-card p-5 shadow-card hover:border-primary/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             aria-label={`${kpi.label}: lihat rincian`}
         >
             {body}
@@ -72,7 +72,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
             />
         </Link>
     ) : (
-        <div className="rounded-xl border bg-card p-4">{body}</div>
+        <div className="rounded-3xl border bg-card p-5 shadow-card">{body}</div>
     );
 }
 
@@ -107,7 +107,7 @@ export default function AnalyticsDashboard({
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             Ringkasan operasional
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ export default function AnalyticsDashboard({
 
                 <section
                     aria-label="Indikator utama"
-                    className="grid grid-cols-2 gap-3 lg:grid-cols-5"
+                    className="stagger grid grid-cols-2 gap-3 lg:grid-cols-5"
                 >
                     {kpis.map((kpi) => (
                         <KpiCard key={kpi.key} kpi={kpi} />
@@ -162,7 +162,7 @@ export default function AnalyticsDashboard({
                 </section>
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <section className="rounded-xl border bg-card p-4">
+                    <section className="rounded-2xl border bg-card p-4 shadow-card">
                         <h2 className="text-sm font-semibold">Stok</h2>
                         <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                             <div>
@@ -190,7 +190,7 @@ export default function AnalyticsDashboard({
                         </p>
                     </section>
 
-                    <section className="rounded-xl border bg-card p-4 lg:col-span-2">
+                    <section className="rounded-2xl border bg-card p-4 shadow-card lg:col-span-2">
                         <h2 className="text-sm font-semibold">
                             Produk terlaris
                         </h2>
@@ -238,7 +238,7 @@ export default function AnalyticsDashboard({
                     </section>
                 </div>
 
-                <section className="rounded-xl border bg-card p-4">
+                <section className="rounded-2xl border bg-card p-4 shadow-card">
                     <div className="flex items-baseline justify-between gap-2">
                         <h2 className="text-sm font-semibold">
                             Sumber campaign

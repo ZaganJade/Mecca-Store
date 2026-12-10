@@ -46,7 +46,9 @@ export default function StockOpnameCreate({
 
             <div className="mx-auto w-full max-w-2xl space-y-4 p-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Buat stock opname</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Buat stock opname
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Isi stok fisik hasil hitung. Selisih dihitung terhadap
                         saldo sistem saat opname diajukan.
@@ -72,7 +74,7 @@ export default function StockOpnameCreate({
                     </div>
 
                     {balances.length === 0 ? (
-                        <div className="rounded-xl border bg-card p-8 text-center">
+                        <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
                             <p className="font-medium">
                                 Belum ada SKU bersaldo
                             </p>
@@ -86,7 +88,7 @@ export default function StockOpnameCreate({
                             {balances.map((balance) => (
                                 <li
                                     key={balance.variant_id}
-                                    className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3"
+                                    className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 shadow-card"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate font-medium">

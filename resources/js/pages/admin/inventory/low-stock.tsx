@@ -77,7 +77,9 @@ export default function LowStockIndex({
 
             <div className="space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Stok menipis</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Stok menipis
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         SKU dengan stok tersedia sama dengan atau di bawah
                         ambang. Ambang default {number.format(defaultThreshold)}{' '}
@@ -118,11 +120,11 @@ export default function LowStockIndex({
                 )}
 
                 {balances.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Tidak ada SKU yang stoknya menipis.
                     </div>
                 ) : (
-                    <ul className="divide-y rounded-xl border bg-card">
+                    <ul className="divide-y rounded-2xl border bg-card shadow-card">
                         {balances.map((balance) => (
                             <li
                                 key={balance.id}

@@ -35,7 +35,9 @@ export default function StockOpnameIndex({
             <div className="mx-auto w-full max-w-4xl space-y-4 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Stock opname</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            Stock opname
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Hitung fisik stok, ajukan selisih, lalu owner
                             memutuskan. Saldo hanya berubah setelah opname
@@ -71,7 +73,7 @@ export default function StockOpnameIndex({
                 </form>
 
                 {opnames.data.length === 0 ? (
-                    <div className="rounded-xl border bg-card p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
                         <p className="font-medium">Belum ada opname</p>
                         <p className="text-sm text-muted-foreground">
                             Mulai dengan membuat opname dan mengisi stok fisik.
@@ -83,7 +85,7 @@ export default function StockOpnameIndex({
                             <li key={opname.id}>
                                 <Link
                                     href={`/admin/inventory/opnames/${opname.id}`}
-                                    className="block rounded-xl border bg-card p-4 transition hover:border-foreground/20"
+                                    className="block rounded-2xl border bg-card p-4 shadow-card transition hover:border-foreground/20"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div>

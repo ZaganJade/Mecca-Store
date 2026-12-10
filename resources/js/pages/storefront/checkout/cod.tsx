@@ -14,7 +14,9 @@ export default function CodSummary({
 
             <div className="mx-auto w-full max-w-xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Opsi pembayaran</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Opsi pembayaran
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         COD hanya tersedia bila wilayah, nilai order, produk,
                         dan profil akun memenuhi aturan toko.
@@ -22,7 +24,7 @@ export default function CodSummary({
                 </div>
 
                 {eligibility.available ? (
-                    <div className="rounded-xl border bg-card p-4">
+                    <div className="rounded-2xl border bg-card p-4 shadow-card">
                         <p className="font-medium">COD tersedia</p>
                         {eligibility.max_order_value !== null &&
                             eligibility.max_order_value > 0 && (

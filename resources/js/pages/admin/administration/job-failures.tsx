@@ -57,7 +57,7 @@ export default function QueueJobFailures({
                         </p>
                         <h1
                             id="failures-title"
-                            className="text-2xl font-semibold"
+                            className="text-3xl font-medium"
                         >
                             Kegagalan job
                         </h1>

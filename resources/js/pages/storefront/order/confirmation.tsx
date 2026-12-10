@@ -31,7 +31,7 @@ export default function OrderConfirmation({
                     <p className="text-xs font-semibold tracking-wide text-primary uppercase">
                         Order dibuat
                     </p>
-                    <h1 className="text-2xl font-semibold">
+                    <h1 className="text-3xl font-medium">
                         Terima kasih, {order.customer_name}.
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -40,7 +40,7 @@ export default function OrderConfirmation({
                     </p>
                 </section>
 
-                <section className="space-y-4 rounded-xl border bg-card p-4">
+                <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
                     <div className="flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs text-muted-foreground">

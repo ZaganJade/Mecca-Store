@@ -113,7 +113,9 @@ export default function ActivityLogIndex({
 
             <div className="mx-auto w-full max-w-4xl space-y-4 p-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Activity log</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Activity log
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Jejak perubahan kritis: produk, harga, order, inventory,
                         konfigurasi, dan permission. Log tidak bisa diubah.
@@ -122,7 +124,7 @@ export default function ActivityLogIndex({
 
                 <form
                     onSubmit={submit}
-                    className="grid gap-2 rounded-xl border bg-card p-4 sm:grid-cols-2"
+                    className="grid gap-2 rounded-2xl border bg-card p-4 shadow-card sm:grid-cols-2"
                 >
                     <label className="grid gap-1 text-sm">
                         <span className="text-muted-foreground">Objek</span>
@@ -208,7 +210,7 @@ export default function ActivityLogIndex({
                 </form>
 
                 {logs.data.length === 0 ? (
-                    <div className="rounded-xl border bg-card p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
                         <p className="font-medium">Tidak ada catatan</p>
                         <p className="text-sm text-muted-foreground">
                             Belum ada perubahan yang cocok dengan filter ini.
@@ -219,7 +221,7 @@ export default function ActivityLogIndex({
                         {logs.data.map((entry) => (
                             <li
                                 key={entry.id}
-                                className="rounded-xl border bg-card p-4 text-sm"
+                                className="rounded-2xl border bg-card p-4 text-sm shadow-card"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <p className="font-medium">

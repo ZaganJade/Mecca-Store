@@ -95,7 +95,7 @@ export default function Addresses({
             <div className="mx-auto max-w-xl space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             Alamat pengiriman
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -113,7 +113,7 @@ export default function Addresses({
                 {editing !== null && (
                     <form
                         onSubmit={submit}
-                        className="space-y-3 rounded-xl border bg-card p-4"
+                        className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <h2 className="font-semibold">
                             {editing === 'new'
@@ -177,7 +177,7 @@ export default function Addresses({
                 )}
 
                 {addresses.length === 0 && editing === null ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         <MapPin className="mx-auto mb-2 size-8" aria-hidden />
                         Belum ada alamat. Tambahkan alamat pertama untuk
                         mempercepat checkout.
@@ -187,7 +187,7 @@ export default function Addresses({
                         {addresses.map((address) => (
                             <li
                                 key={address.id}
-                                className="rounded-xl border bg-card p-4"
+                                className="rounded-2xl border bg-card p-4 shadow-card"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 text-sm">

@@ -28,7 +28,9 @@ export default function InventoryIndex({
 
             <div className="space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Stok per SKU</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Stok per SKU
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         available = on hand − reserved. Nilai tidak pernah
                         negatif.
@@ -63,7 +65,7 @@ export default function InventoryIndex({
                 </form>
 
                 {balances.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Tidak ada saldo stok yang cocok.
                     </div>
                 ) : (
@@ -72,7 +74,7 @@ export default function InventoryIndex({
                             {balances.map((balance) => (
                                 <li
                                     key={balance.id}
-                                    className="rounded-xl border bg-card p-4"
+                                    className="rounded-2xl border bg-card p-4 shadow-card"
                                 >
                                     <p className="font-mono text-sm font-medium">
                                         {balance.sku ?? '-'}

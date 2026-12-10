@@ -203,13 +203,13 @@ export default function RefundsPage({
             <div className="flex flex-1 flex-col gap-4 p-4">
                 <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold text-neutral-900">
+                        <h1 className="text-2xl font-medium text-foreground md:text-3xl">
                             Refund Terkendali
                         </h1>
-                        <p className="text-sm text-neutral-600">
+                        <p className="text-sm text-muted-foreground">
                             Total refund processing + succeeded dibatasi nominal
                             eligible terbayar. Ambang approval Owner:{' '}
-                            <span className="font-semibold text-[#7A1C2E]">
+                            <span className="font-semibold text-primary">
                                 {formatRupiah(approvalThreshold)}
                             </span>
                         </p>
@@ -219,7 +219,7 @@ export default function RefundsPage({
                         type="button"
                         disabled={eligiblePayments.length === 0}
                         onClick={() => openModal({ type: 'create' })}
-                        className="inline-flex items-center justify-center rounded-lg bg-[#7A1C2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#5E1422] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Ajukan Refund Baru
                     </button>
@@ -244,30 +244,32 @@ export default function RefundsPage({
                 )}
 
                 <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Menunggu Approval Owner
                         </p>
-                        <p className="mt-1 text-2xl font-bold text-[#7A1C2E]">
+                        <p className="mt-1 text-2xl font-bold text-primary">
                             {summary.pending_approvals}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">Processing</p>
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
+                            Processing
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-amber-700">
                             {summary.processing}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Berhasil (Succeeded)
                         </p>
                         <p className="mt-1 text-2xl font-bold text-emerald-700">
                             {summary.succeeded}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Gagal / Rekonsiliasi
                         </p>
                         <p className="mt-1 text-2xl font-bold text-red-700">
@@ -282,11 +284,11 @@ export default function RefundsPage({
                         className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4"
                     >
                         <div>
-                            <h2 className="text-sm font-semibold text-neutral-900">
+                            <h2 className="text-sm font-semibold text-foreground">
                                 Antrean Persetujuan Owner (Di atas{' '}
                                 {formatRupiah(approvalThreshold)})
                             </h2>
-                            <p className="text-xs text-neutral-600">
+                            <p className="text-xs text-muted-foreground">
                                 Hanya Owner yang dapat menyetujui atau menolak
                                 pengajuan refund di atas ambang kebijakan.
                             </p>
@@ -296,26 +298,26 @@ export default function RefundsPage({
                             {pendingApprovals.map((approval) => (
                                 <article
                                     key={approval.id}
-                                    className="space-y-2 rounded-lg border border-amber-200 bg-white p-3"
+                                    className="space-y-2 rounded-lg border border-amber-200 bg-card p-3"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
-                                            <p className="text-sm font-semibold text-neutral-900">
+                                            <p className="text-sm font-semibold text-foreground">
                                                 {approval.order_number}
                                             </p>
-                                            <p className="font-mono text-xs text-neutral-500">
+                                            <p className="font-mono text-xs text-muted-foreground">
                                                 Key: {approval.idempotency_key}
                                             </p>
                                         </div>
-                                        <span className="text-sm font-bold text-[#7A1C2E]">
+                                        <span className="text-sm font-bold text-primary">
                                             {formatRupiah(approval.amount)}
                                         </span>
                                     </div>
 
-                                    <p className="text-xs text-neutral-700">
+                                    <p className="text-xs text-foreground/80">
                                         {approval.reason}
                                     </p>
-                                    <p className="text-xs text-neutral-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Channel: {approval.channel_label} •
                                         Diajukan oleh:{' '}
                                         {approval.requested_by_name ?? 'Admin'}
@@ -332,7 +334,7 @@ export default function RefundsPage({
                                                         decision: 'approve',
                                                     })
                                                 }
-                                                className="flex-1 rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                             >
                                                 Setujui & Proses
                                             </button>
@@ -378,8 +380,8 @@ export default function RefundsPage({
                                     }
                                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                                         active
-                                            ? 'bg-[#7A1C2E] text-white'
-                                            : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                                            ? 'bg-primary text-white'
+                                            : 'border border-border bg-card text-foreground/80 hover:bg-muted'
                                     }`}
                                 >
                                     {tab.label}
@@ -405,7 +407,7 @@ export default function RefundsPage({
                                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                                         active
                                             ? 'bg-neutral-900 text-white'
-                                            : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                                            : 'border border-border bg-card text-foreground/80 hover:bg-muted'
                                     }`}
                                 >
                                     {ch.label}
@@ -416,7 +418,7 @@ export default function RefundsPage({
                 </div>
 
                 {refunds.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
+                    <div className="rounded-2xl border border-dashed border-input bg-card p-8 text-center text-sm text-muted-foreground">
                         Belum ada data refund untuk filter ini.
                     </div>
                 ) : (
@@ -426,14 +428,14 @@ export default function RefundsPage({
                             {refunds.map((item) => (
                                 <article
                                     key={item.id}
-                                    className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                                    className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
-                                            <p className="font-semibold text-neutral-900">
+                                            <p className="font-semibold text-foreground">
                                                 {item.refund_number}
                                             </p>
-                                            <p className="text-xs text-neutral-600">
+                                            <p className="text-xs text-muted-foreground">
                                                 {item.order_number}
                                                 {item.return_number
                                                     ? ` • ${item.return_number}`
@@ -449,21 +451,21 @@ export default function RefundsPage({
 
                                     <dl className="grid grid-cols-2 gap-2 text-xs">
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Nominal
                                             </dt>
-                                            <dd className="font-semibold text-neutral-900">
+                                            <dd className="font-semibold text-foreground">
                                                 {formatRupiah(item.amount)}
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Channel
                                             </dt>
                                             <dd>{item.channel_label}</dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Idempotency Key
                                             </dt>
                                             <dd className="truncate font-mono">
@@ -471,14 +473,14 @@ export default function RefundsPage({
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Percobaan
                                             </dt>
                                             <dd>#{item.attempt_count}</dd>
                                         </div>
                                     </dl>
 
-                                    <p className="text-xs text-neutral-700">
+                                    <p className="text-xs text-foreground/80">
                                         {item.reason}
                                     </p>
 
@@ -498,7 +500,7 @@ export default function RefundsPage({
                                                         item,
                                                     })
                                                 }
-                                                className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white"
                                             >
                                                 Retry Idempotent
                                             </button>
@@ -516,7 +518,7 @@ export default function RefundsPage({
                                                                 item,
                                                             })
                                                         }
-                                                        className="flex-1 rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                        className="flex-1 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white"
                                                     >
                                                         Konfirmasi Transfer
                                                     </button>
@@ -540,9 +542,9 @@ export default function RefundsPage({
                         </div>
 
                         {/* Tampilan tabel desktop (>=768px) */}
-                        <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
                                             Refund / Order
@@ -566,13 +568,13 @@ export default function RefundsPage({
                                     {refunds.map((item) => (
                                         <tr
                                             key={item.id}
-                                            className="hover:bg-neutral-50"
+                                            className="hover:bg-muted"
                                         >
                                             <td className="px-4 py-3">
-                                                <div className="font-medium text-neutral-900">
+                                                <div className="font-medium text-foreground">
                                                     {item.refund_number}
                                                 </div>
-                                                <div className="text-xs text-neutral-500">
+                                                <div className="text-xs text-muted-foreground">
                                                     {item.order_number}
                                                     {item.return_number
                                                         ? ` • ${item.return_number}`
@@ -580,10 +582,10 @@ export default function RefundsPage({
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <div className="text-xs font-medium text-neutral-800">
+                                                <div className="text-xs font-medium text-foreground">
                                                     {item.channel_label}
                                                 </div>
-                                                <div className="font-mono text-xs text-neutral-500">
+                                                <div className="font-mono text-xs text-muted-foreground">
                                                     {item.idempotency_key}
                                                 </div>
                                             </td>
@@ -593,7 +595,7 @@ export default function RefundsPage({
                                                 >
                                                     {item.status_label}
                                                 </span>
-                                                <div className="mt-1 text-xs text-neutral-500">
+                                                <div className="mt-1 text-xs text-muted-foreground">
                                                     Percobaan #
                                                     {item.attempt_count}
                                                 </div>
@@ -601,8 +603,8 @@ export default function RefundsPage({
                                             <td className="px-4 py-3 text-right font-semibold">
                                                 {formatRupiah(item.amount)}
                                             </td>
-                                            <td className="max-w-xs px-4 py-3 text-xs text-neutral-700">
-                                                <div className="font-mono text-neutral-600">
+                                            <td className="max-w-xs px-4 py-3 text-xs text-foreground/80">
+                                                <div className="font-mono text-muted-foreground">
                                                     {item.provider_refund_ref ??
                                                         item.manual_transfer_reference ??
                                                         '-'}
@@ -628,7 +630,7 @@ export default function RefundsPage({
                                                                     item,
                                                                 })
                                                             }
-                                                            className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                                         >
                                                             Retry
                                                         </button>
@@ -648,7 +650,7 @@ export default function RefundsPage({
                                                                             },
                                                                         )
                                                                     }
-                                                                    className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                                                 >
                                                                     Selesai
                                                                     Transfer
@@ -712,13 +714,13 @@ export default function RefundsPage({
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    className="fixed inset-0 z-50 flex animate-fade items-center justify-center bg-black/40 p-4 backdrop-blur-[3px]"
                 >
                     <form
                         onSubmit={handleSubmit}
-                        className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-xl bg-white p-5 shadow-lg"
+                        className="max-h-[90vh] w-full max-w-md animate-rise space-y-4 overflow-y-auto rounded-3xl border bg-card p-6 shadow-lift"
                     >
-                        <h2 className="text-base font-semibold text-neutral-900">
+                        <h2 className="text-base font-semibold text-foreground">
                             {activeModal.type === 'create' &&
                                 'Ajukan Refund Baru'}
                             {activeModal.type === 'decide_approval' &&
@@ -738,7 +740,7 @@ export default function RefundsPage({
                                 <div>
                                     <label
                                         htmlFor="refund-payment"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Pembayaran Eligible
                                     </label>
@@ -761,7 +763,7 @@ export default function RefundsPage({
                                                 );
                                             }
                                         }}
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     >
                                         {eligiblePayments.map((payment) => (
                                             <option
@@ -782,7 +784,7 @@ export default function RefundsPage({
                                 <div>
                                     <label
                                         htmlFor="refund-amount"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Nominal Refund (Rp)
                                     </label>
@@ -798,7 +800,7 @@ export default function RefundsPage({
                                         onChange={(e) =>
                                             setAmountInput(e.target.value)
                                         }
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     />
                                     {needsApproval && (
                                         <p className="mt-1 text-xs text-amber-700">
@@ -813,7 +815,7 @@ export default function RefundsPage({
                                 <div>
                                     <label
                                         htmlFor="refund-return-number"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Nomor Retur (Dipakai sebagai Idempotency
                                         Key)
@@ -826,7 +828,7 @@ export default function RefundsPage({
                                         onChange={(e) =>
                                             setReturnNumberInput(e.target.value)
                                         }
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     />
                                 </div>
 
@@ -834,7 +836,7 @@ export default function RefundsPage({
                                     <div>
                                         <label
                                             htmlFor="refund-idempotency-key"
-                                            className="block text-xs font-medium text-neutral-700"
+                                            className="block text-xs font-medium text-foreground/80"
                                         >
                                             Idempotency Key Unik (Wajib jika
                                             tanpa nomor retur)
@@ -849,14 +851,14 @@ export default function RefundsPage({
                                                     e.target.value,
                                                 )
                                             }
-                                            className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                            className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                         />
                                     </div>
                                 )}
 
                                 {selectedPayment?.is_cod && (
-                                    <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-                                        <p className="text-xs font-semibold text-neutral-800">
+                                    <div className="space-y-2 rounded-lg border border-border bg-muted p-3">
+                                        <p className="text-xs font-semibold text-foreground">
                                             Detail Rekening Transfer Manual
                                             (COD)
                                         </p>
@@ -867,7 +869,7 @@ export default function RefundsPage({
                                             onChange={(e) =>
                                                 setBankNameInput(e.target.value)
                                             }
-                                            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs"
+                                            className="w-full rounded-lg border border-input bg-card px-3 py-1.5 text-xs"
                                         />
                                         <input
                                             type="text"
@@ -878,7 +880,7 @@ export default function RefundsPage({
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs"
+                                            className="w-full rounded-lg border border-input bg-card px-3 py-1.5 text-xs"
                                         />
                                         <input
                                             type="text"
@@ -889,7 +891,7 @@ export default function RefundsPage({
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs"
+                                            className="w-full rounded-lg border border-input bg-card px-3 py-1.5 text-xs"
                                         />
                                         <input
                                             type="text"
@@ -900,7 +902,7 @@ export default function RefundsPage({
                                                     e.target.value,
                                                 )
                                             }
-                                            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs"
+                                            className="w-full rounded-lg border border-input bg-card px-3 py-1.5 text-xs"
                                         />
                                     </div>
                                 )}
@@ -909,7 +911,7 @@ export default function RefundsPage({
 
                         {activeModal.type === 'decide_approval' && (
                             <>
-                                <p className="text-xs text-neutral-600">
+                                <p className="text-xs text-muted-foreground">
                                     Order{' '}
                                     <span className="font-semibold">
                                         {activeModal.item.order_number}
@@ -923,7 +925,7 @@ export default function RefundsPage({
                                         <div>
                                             <label
                                                 htmlFor="approval-manual-ref"
-                                                className="block text-xs font-medium text-neutral-700"
+                                                className="block text-xs font-medium text-foreground/80"
                                             >
                                                 Referensi Transfer Manual
                                                 (Opsional)
@@ -937,7 +939,7 @@ export default function RefundsPage({
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                                className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                             />
                                         </div>
                                     )}
@@ -948,7 +950,7 @@ export default function RefundsPage({
                             <div>
                                 <label
                                     htmlFor="manual-transfer-ref"
-                                    className="block text-xs font-medium text-neutral-700"
+                                    className="block text-xs font-medium text-foreground/80"
                                 >
                                     Nomor Referensi Bukti Transfer (Wajib)
                                 </label>
@@ -960,7 +962,7 @@ export default function RefundsPage({
                                     onChange={(e) =>
                                         setManualRefInput(e.target.value)
                                     }
-                                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                 />
                             </div>
                         )}
@@ -968,7 +970,7 @@ export default function RefundsPage({
                         <div>
                             <label
                                 htmlFor="refund-reason"
-                                className="block text-xs font-medium text-neutral-700"
+                                className="block text-xs font-medium text-foreground/80"
                             >
                                 {activeModal.type === 'decide_approval'
                                     ? activeModal.decision === 'reject'
@@ -990,11 +992,11 @@ export default function RefundsPage({
                                 }
                                 value={reasonInput}
                                 onChange={(e) => setReasonInput(e.target.value)}
-                                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                             />
                         </div>
 
-                        <label className="flex items-start gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-700">
+                        <label className="flex items-start gap-2 rounded-lg border border-border bg-muted p-3 text-xs text-foreground/80">
                             <input
                                 type="checkbox"
                                 required
@@ -1016,14 +1018,14 @@ export default function RefundsPage({
                                 type="button"
                                 disabled={submitting}
                                 onClick={() => openModal(null)}
-                                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700"
+                                className="rounded-xl border border-input bg-card px-4 py-2 text-xs font-medium text-foreground/80"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 disabled={submitting || !confirmedInput}
-                                className="rounded-lg bg-[#7A1C2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                                className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                             >
                                 {submitting ? 'Memproses...' : 'Konfirmasi'}
                             </button>

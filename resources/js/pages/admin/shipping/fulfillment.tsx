@@ -23,7 +23,7 @@ const STATUS_BADGES: Record<string, string> = {
     delivered: 'bg-emerald-100 text-emerald-800',
     delivery_failed: 'bg-red-100 text-red-800',
     returning_to_sender: 'bg-orange-100 text-orange-800',
-    returned_to_sender: 'bg-neutral-200 text-neutral-700',
+    returned_to_sender: 'bg-accent text-foreground/80',
 };
 
 function formatRupiah(amount: number): string {
@@ -141,7 +141,7 @@ export default function FulfillmentPage({
                     type="button"
                     disabled={submitting}
                     onClick={() => handleStartProcessing(order)}
-                    className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                 >
                     Mulai Proses
                 </button>
@@ -151,7 +151,7 @@ export default function FulfillmentPage({
                 <button
                     type="button"
                     onClick={() => openModal({ type: 'pack', order })}
-                    className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                 >
                     Packing & Buat Label
                 </button>
@@ -161,7 +161,7 @@ export default function FulfillmentPage({
                 <button
                     type="button"
                     onClick={() => openModal({ type: 'ship', order })}
-                    className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                 >
                     Handover Kurir
                 </button>
@@ -193,7 +193,7 @@ export default function FulfillmentPage({
                     <button
                         type="button"
                         onClick={() => openModal({ type: 'reship', order })}
-                        className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                        className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                     >
                         Kirim Ulang
                     </button>
@@ -213,7 +213,7 @@ export default function FulfillmentPage({
                 <button
                     type="button"
                     onClick={() => openModal({ type: 'receive-rts', order })}
-                    className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                 >
                     Terima Paket RTS
                 </button>
@@ -224,7 +224,7 @@ export default function FulfillmentPage({
                     href={order.shipment.label_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                    className="rounded-xl border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 hover:bg-muted"
                 >
                     Label
                 </a>
@@ -238,10 +238,10 @@ export default function FulfillmentPage({
 
             <div className="flex flex-1 flex-col gap-4 p-4">
                 <header>
-                    <h1 className="text-xl font-semibold text-neutral-900">
+                    <h1 className="text-2xl font-medium text-foreground md:text-3xl">
                         Fulfillment Berurutan
                     </h1>
-                    <p className="text-sm text-neutral-600">
+                    <p className="text-sm text-muted-foreground">
                         Alur: confirmed → processing → packed (label) → shipped
                         (handover) → delivered. Order COD eligible dapat
                         diproses meski status pembayaran masih pending.
@@ -267,32 +267,38 @@ export default function FulfillmentPage({
                 )}
 
                 <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                        <p className="text-xs text-neutral-500">Confirmed</p>
+                    <div className="rounded-xl border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground">
+                            Confirmed
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-amber-700">
                             {summary.confirmed}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                        <p className="text-xs text-neutral-500">Processing</p>
+                    <div className="rounded-xl border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground">
+                            Processing
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-sky-700">
                             {summary.processing}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                        <p className="text-xs text-neutral-500">Packed</p>
+                    <div className="rounded-xl border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground">Packed</p>
                         <p className="mt-1 text-2xl font-bold text-indigo-700">
                             {summary.packed}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                        <p className="text-xs text-neutral-500">Shipped</p>
+                    <div className="rounded-xl border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground">Shipped</p>
                         <p className="mt-1 text-2xl font-bold text-purple-700">
                             {summary.shipped}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                        <p className="text-xs text-neutral-500">Gagal Kirim</p>
+                    <div className="rounded-xl border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground">
+                            Gagal Kirim
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-red-700">
                             {summary.delivery_failed}
                         </p>
@@ -319,8 +325,8 @@ export default function FulfillmentPage({
                             onClick={() => handleFilter(tab.key)}
                             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                                 filters.status === tab.key
-                                    ? 'bg-[#7A1C2E] text-white'
-                                    : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                                    ? 'bg-primary text-white'
+                                    : 'border border-border bg-card text-foreground/80 hover:bg-muted'
                             }`}
                         >
                             {tab.label}
@@ -329,7 +335,7 @@ export default function FulfillmentPage({
                 </nav>
 
                 {orders.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
+                    <div className="rounded-2xl border border-dashed border-input bg-card p-8 text-center text-sm text-muted-foreground">
                         Belum ada pesanan pada tahap fulfillment ini.
                     </div>
                 ) : (
@@ -339,21 +345,21 @@ export default function FulfillmentPage({
                             {orders.map((order) => (
                                 <article
                                     key={order.id}
-                                    className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                                    className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
-                                            <p className="font-semibold text-neutral-900">
+                                            <p className="font-semibold text-foreground">
                                                 {order.order_number}
                                             </p>
-                                            <p className="text-xs text-neutral-600">
+                                            <p className="text-xs text-muted-foreground">
                                                 {order.customer_name}
                                             </p>
                                         </div>
                                         <span
                                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                                 STATUS_BADGES[order.status] ??
-                                                'bg-neutral-100 text-neutral-800'
+                                                'bg-muted text-foreground'
                                             }`}
                                         >
                                             {order.status_label}
@@ -362,7 +368,7 @@ export default function FulfillmentPage({
 
                                     <dl className="grid grid-cols-2 gap-2 text-xs">
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Pembayaran
                                             </dt>
                                             <dd className="font-medium uppercase">
@@ -373,7 +379,7 @@ export default function FulfillmentPage({
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Total
                                             </dt>
                                             <dd className="font-semibold">
@@ -382,7 +388,7 @@ export default function FulfillmentPage({
                                         </div>
                                         {order.shipment?.awb && (
                                             <div className="col-span-2">
-                                                <dt className="text-neutral-500">
+                                                <dt className="text-muted-foreground">
                                                     Kurir / AWB
                                                 </dt>
                                                 <dd className="font-mono font-medium">
@@ -399,9 +405,9 @@ export default function FulfillmentPage({
                         </div>
 
                         {/* Tabel Desktop (>=768px) */}
-                        <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th className="px-4 py-3">Order</th>
                                         <th className="px-4 py-3">
@@ -425,13 +431,13 @@ export default function FulfillmentPage({
                                     {orders.map((order) => (
                                         <tr
                                             key={order.id}
-                                            className="hover:bg-neutral-50"
+                                            className="hover:bg-muted"
                                         >
                                             <td className="px-4 py-3">
-                                                <div className="font-medium text-neutral-900">
+                                                <div className="font-medium text-foreground">
                                                     {order.order_number}
                                                 </div>
-                                                <div className="text-xs text-neutral-500">
+                                                <div className="text-xs text-muted-foreground">
                                                     {order.customer_name}
                                                 </div>
                                             </td>
@@ -439,7 +445,7 @@ export default function FulfillmentPage({
                                                 <span className="font-semibold">
                                                     {order.payment_method}
                                                 </span>
-                                                <span className="ml-1 text-neutral-500">
+                                                <span className="ml-1 text-muted-foreground">
                                                     (
                                                     {order.payment_status ??
                                                         'pending'}
@@ -452,7 +458,7 @@ export default function FulfillmentPage({
                                                         STATUS_BADGES[
                                                             order.status
                                                         ] ??
-                                                        'bg-neutral-100 text-neutral-800'
+                                                        'bg-muted text-foreground'
                                                     }`}
                                                 >
                                                     {order.status_label}
@@ -466,7 +472,7 @@ export default function FulfillmentPage({
                                                             —{' '}
                                                             {order.shipment.awb}
                                                         </div>
-                                                        <div className="text-neutral-500">
+                                                        <div className="text-muted-foreground">
                                                             {
                                                                 order.shipment
                                                                     .status_label
@@ -474,7 +480,7 @@ export default function FulfillmentPage({
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-neutral-400">
+                                                    <span className="text-muted-foreground/70">
                                                         Belum dikemas
                                                     </span>
                                                 )}
@@ -511,7 +517,10 @@ export default function FulfillmentPage({
                             Sebelumnya
                         </Link>
                     ) : (
-                        <span aria-disabled="true" className="text-neutral-400">
+                        <span
+                            aria-disabled="true"
+                            className="text-muted-foreground/70"
+                        >
                             Sebelumnya
                         </span>
                     )}
@@ -524,7 +533,10 @@ export default function FulfillmentPage({
                             Berikutnya
                         </Link>
                     ) : (
-                        <span aria-disabled="true" className="text-neutral-400">
+                        <span
+                            aria-disabled="true"
+                            className="text-muted-foreground/70"
+                        >
                             Berikutnya
                         </span>
                     )}
@@ -535,13 +547,13 @@ export default function FulfillmentPage({
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    className="fixed inset-0 z-50 flex animate-fade items-center justify-center bg-black/40 p-4 backdrop-blur-[3px]"
                 >
                     <form
                         onSubmit={handleSubmitModal}
-                        className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-lg"
+                        className="w-full max-w-md animate-rise space-y-4 rounded-3xl border bg-card p-6 shadow-lift"
                     >
-                        <h2 className="text-base font-semibold text-neutral-900">
+                        <h2 className="text-base font-semibold text-foreground">
                             {activeModal.type === 'pack' &&
                                 'Packing & Buat Label Pengiriman'}
                             {activeModal.type === 'ship' &&
@@ -558,7 +570,7 @@ export default function FulfillmentPage({
                                 'Kirim Ulang Pesanan'}
                         </h2>
 
-                        <p className="text-xs text-neutral-600">
+                        <p className="text-xs text-muted-foreground">
                             Pesanan{' '}
                             <span className="font-semibold">
                                 {activeModal.order.order_number}
@@ -570,7 +582,7 @@ export default function FulfillmentPage({
                                 <div>
                                     <label
                                         htmlFor="fulfillment-courier"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Kurir
                                     </label>
@@ -580,7 +592,7 @@ export default function FulfillmentPage({
                                         onChange={(e) =>
                                             setCourier(e.target.value)
                                         }
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     >
                                         <option value="jne">JNE</option>
                                         <option value="jnt">J&T</option>
@@ -590,7 +602,7 @@ export default function FulfillmentPage({
                                 <div>
                                     <label
                                         htmlFor="fulfillment-service"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Layanan
                                     </label>
@@ -601,7 +613,7 @@ export default function FulfillmentPage({
                                         onChange={(e) =>
                                             setService(e.target.value)
                                         }
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     />
                                 </div>
                             </div>
@@ -610,7 +622,7 @@ export default function FulfillmentPage({
                         <div>
                             <label
                                 htmlFor="fulfillment-notes"
-                                className="block text-xs font-medium text-neutral-700"
+                                className="block text-xs font-medium text-foreground/80"
                             >
                                 {activeModal.type === 'fail-delivery'
                                     ? 'Alasan Gagal Kirim (Wajib)'
@@ -622,7 +634,7 @@ export default function FulfillmentPage({
                                 required={activeModal.type === 'fail-delivery'}
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                             />
                         </div>
 
@@ -631,14 +643,14 @@ export default function FulfillmentPage({
                                 type="button"
                                 disabled={submitting}
                                 onClick={() => openModal(null)}
-                                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700"
+                                className="rounded-xl border border-input bg-card px-4 py-2 text-xs font-medium text-foreground/80"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                className="rounded-lg bg-[#7A1C2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                                className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                             >
                                 {submitting ? 'Menyimpan...' : 'Simpan'}
                             </button>

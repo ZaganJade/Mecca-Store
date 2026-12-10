@@ -77,7 +77,7 @@ export default function Checkout({
                     <Link href="/cart" className="text-sm underline">
                         Kembali ke keranjang
                     </Link>
-                    <h1 className="text-2xl font-semibold">Checkout</h1>
+                    <h1 className="text-3xl font-medium">Checkout</h1>
                     <ol
                         aria-label="Langkah checkout"
                         className="flex flex-wrap gap-3 text-sm text-muted-foreground"
@@ -139,7 +139,7 @@ export default function Checkout({
                     }}
                 >
                     {step === 'address' && (
-                        <section className="space-y-4 rounded-xl border bg-card p-4">
+                        <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">
                                 Identitas & alamat penerima
                             </h2>
@@ -236,7 +236,7 @@ export default function Checkout({
                         </section>
                     )}
                     {step === 'shipping' && (
-                        <section className="space-y-4 rounded-xl border bg-card p-4">
+                        <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">
                                 Pilih pengiriman & pembayaran
                             </h2>
@@ -412,7 +412,7 @@ export default function Checkout({
                         </section>
                     )}
                     {step === 'review' && draft && (
-                        <section className="space-y-2 rounded-xl border bg-card p-4">
+                        <section className="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">
                                 Periksa sebelum memesan
                             </h2>
@@ -454,7 +454,7 @@ export default function Checkout({
                         </section>
                     )}
                     <section
-                        className="space-y-3 rounded-xl border bg-card p-4"
+                        className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                         aria-label="Ringkasan pesanan"
                     >
                         <h2 className="font-semibold">Ringkasan pesanan</h2>

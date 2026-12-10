@@ -31,7 +31,7 @@ export default function ShowReturn({
                 <ReturnDetails item={item}>
                     {item.actions.reply && (
                         <form
-                            className="space-y-3 rounded-xl border bg-card p-4"
+                            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 reply.post(`${base}/reply`, {
@@ -100,7 +100,7 @@ export default function ShowReturn({
                     )}
                     {item.actions.ship_back && (
                         <form
-                            className="space-y-3 rounded-xl border bg-card p-4"
+                            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 setConfirmation('ship');

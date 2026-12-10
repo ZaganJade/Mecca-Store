@@ -20,7 +20,7 @@ export function ReturnDetails({
     const flash = page.props.flash as { success?: string } | undefined;
     return (
         <>
-            <h1 className="text-lg font-semibold break-words">
+            <h1 className="text-2xl font-medium break-words">
                 {item.return_number}
             </h1>
             <p
@@ -44,7 +44,7 @@ export function ReturnDetails({
                 </p>
             ))}
             {children}
-            <section className="space-y-2 rounded-xl border bg-card p-4">
+            <section className="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
                 <h2 className="font-semibold">Pengajuan</h2>
                 <p className="text-sm break-words whitespace-pre-wrap">
                     {item.reason}
@@ -124,7 +124,7 @@ export function ReturnDetails({
                 )}
             </section>
             {item.replacements.length > 0 && (
-                <section className="space-y-2 rounded-xl border bg-card p-4">
+                <section className="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
                     <h2 className="font-semibold">Barang pengganti</h2>
                     {item.replacements.map((replacement) => (
                         <div
@@ -155,7 +155,7 @@ export function ReturnDetails({
                     ))}
                 </section>
             )}
-            <section className="space-y-3 rounded-xl border bg-card p-4">
+            <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                 <h2 className="font-semibold">Bukti privat</h2>
                 <div className="grid grid-cols-2 gap-3">
                     {item.evidence.map((evidence, index) =>
@@ -185,7 +185,7 @@ export function ReturnDetails({
                     Muat ulang halaman untuk memperbarui tautan.
                 </p>
             </section>
-            <section className="rounded-xl border bg-card p-4">
+            <section className="rounded-2xl border bg-card p-4 shadow-card">
                 <h2 className="mb-3 font-semibold">Perjalanan retur</h2>
                 <ol className="space-y-3">
                     {item.history.map((entry, index) => (

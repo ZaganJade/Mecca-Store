@@ -55,7 +55,7 @@ export default function VoucherIndex({
 
             <div className="mx-auto max-w-4xl space-y-6">
                 <div className="space-y-1">
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         Voucher & Subsidi Ongkir
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -92,12 +92,12 @@ export default function VoucherIndex({
                     </h2>
 
                     {vouchers.data.length === 0 ? (
-                        <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                        <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                             Belum ada voucher. Buat voucher pertama di form
                             atas.
                         </div>
                     ) : (
-                        <ul className="divide-y rounded-xl border bg-card">
+                        <ul className="divide-y rounded-2xl border bg-card shadow-card">
                             {vouchers.data.map((voucher) => (
                                 <li key={voucher.id} className="space-y-3 p-4">
                                     <div className="flex flex-wrap items-start justify-between gap-2">

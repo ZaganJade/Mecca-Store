@@ -49,7 +49,7 @@ function ApprovalDecisionCard({ approval }: { approval: PriceApprovalRow }) {
               : 'bg-amber-100 text-amber-900';
 
     return (
-        <article className="space-y-2 rounded-xl border bg-card p-4 text-sm">
+        <article className="space-y-2 rounded-2xl border bg-card p-4 text-sm shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <p className="font-medium">
@@ -250,7 +250,7 @@ export default function PricingSimulatorIndex({
                         <ArrowLeft className="size-4" aria-hidden />
                         Kembali ke HPP per SKU
                     </Link>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         Pricing Simulator & Margin Guard
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -261,14 +261,14 @@ export default function PricingSimulatorIndex({
                 </div>
 
                 {skus.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada SKU yang tersedia untuk disimulasikan.
                     </div>
                 ) : (
                     <div className="grid gap-4 lg:grid-cols-2">
                         <form
                             onSubmit={runSimulation}
-                            className="space-y-4 rounded-xl border bg-card p-4"
+                            className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
                         >
                             <div className="flex items-center gap-2">
                                 <Calculator
@@ -406,7 +406,7 @@ export default function PricingSimulatorIndex({
                             </Button>
                         </form>
 
-                        <section className="space-y-4 rounded-xl border bg-card p-4">
+                        <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">
                                 Hasil simulasi server
                             </h2>
@@ -586,7 +586,7 @@ export default function PricingSimulatorIndex({
                         Antrean & riwayat approval price_below_floor
                     </h2>
                     {approvals.length === 0 ? (
-                        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                        <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                             Belum ada pengajuan approval harga di bawah floor.
                         </p>
                     ) : (
