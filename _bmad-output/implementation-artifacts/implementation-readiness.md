@@ -166,22 +166,22 @@ Semantic findings: [planning gate](../planning-artifacts/implementation-readines
 | AC parity 12.1 | PASS | 3 AC |
 | Assignee 12.1 | PASS | Vito |
 | Honest readiness 12.1 | PASS | done |
-| Status sync 12.2 | PASS | ready-for-dev |
+| Status sync 12.2 | PASS | done |
 | AC parity 12.2 | PASS | 4 AC |
-| Assignee 12.2 | PASS | Sukma |
-| Honest readiness 12.2 | PASS | ready-for-dev |
-| Status sync 12.3 | PASS | review |
+| Assignee 12.2 | PASS | Vito |
+| Honest readiness 12.2 | PASS | done |
+| Status sync 12.3 | PASS | done |
 | AC parity 12.3 | PASS | 1 AC |
 | Assignee 12.3 | PASS | Vito |
-| Honest readiness 12.3 | PASS | review |
+| Honest readiness 12.3 | PASS | done |
 | Status sync 12.4 | PASS | done |
 | AC parity 12.4 | PASS | 1 AC |
 | Assignee 12.4 | PASS | Sukma |
 | Honest readiness 12.4 | PASS | done |
-| Status sync 12.5 | PASS | review |
+| Status sync 12.5 | PASS | done |
 | AC parity 12.5 | PASS | 1 AC |
 | Assignee 12.5 | PASS | Vito |
-| Honest readiness 12.5 | PASS | review |
+| Honest readiness 12.5 | PASS | done |
 | Status sync 13.1 | PASS | done |
 | AC parity 13.1 | PASS | 2 AC |
 | Assignee 13.1 | PASS | Faza |
@@ -194,10 +194,10 @@ Semantic findings: [planning gate](../planning-artifacts/implementation-readines
 | AC parity 13.3 | PASS | 3 AC |
 | Assignee 13.3 | PASS | Vito |
 | Honest readiness 13.3 | PASS | done |
-| Status sync 14.1 | PASS | ready-for-dev |
+| Status sync 14.1 | PASS | done |
 | AC parity 14.1 | PASS | 2 AC |
 | Assignee 14.1 | PASS | Sukma |
-| Honest readiness 14.1 | PASS | ready-for-dev |
+| Honest readiness 14.1 | PASS | done |
 | Status sync 14.2 | PASS | done |
 | AC parity 14.2 | PASS | 4 AC |
 | Assignee 14.2 | PASS | Fernandito |
@@ -244,7 +244,7 @@ Semantic findings: [planning gate](../planning-artifacts/implementation-readines
 | Honest readiness 18.2 | PASS | done |
 | Legacy PBI AC covered once | PASS | 133 legacy AC, duplicates=[] |
 | SP per sprint == FSD 4.5 baseline | PASS | {'7': 34, '8': 39, '9': 26, '10': 29, '11': 21, 'Stabilisasi': 5} |
-| Every team member assigned | PASS | {'Alan': 9, 'Sukma': 10, 'Fernandito': 11, 'Vito': 18, 'Faza': 9} |
+| Every team member assigned | PASS | {'Alan': 9, 'Sukma': 9, 'Fernandito': 11, 'Vito': 19, 'Faza': 9} |
 | Semantic review recorded | PASS | artifact-based semantic review |
 
 PBI-17 remains Won't. No application build/runtime test is claimed by this script.

@@ -1,7 +1,7 @@
 ---
 id: "14-1"
 title: "Read Model Metrik dan Uji Metric Dictionary"
-status: ready-for-dev
+status: done
 readiness: ready
 priority: Must
 estimate: 4 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | Done |
 | Epic | PBI-14 — Analytics and Report |
 | Sprint | 11 |
 | Estimasi | 4 SP |
@@ -40,12 +40,16 @@ So that dashboard dapat dipercaya.
 
 ## Tasks
 
-- [ ] Query/read model Analytics (baca saja, AD-9)
-- [ ] Implementasi definisi PRD §12A
-- [ ] Test 4 contoh transaksi PRD §12A
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Query/read model Analytics (baca saja, AD-9)
+- [x] Implementasi definisi PRD §12A
+- [x] Test 4 contoh transaksi PRD §12A
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- Diimplementasikan di PR #77 (hidayatullah-png) dan masuk `main` lewat PR #79 (2026-12-10) setelah digabung dengan retur 12.x. Perbaikan saat integrasi: `recognizedOrders()` kembali memfilter `orders.kind = 'sale'` (order pengganti 12.5 tidak diakui), dan pembalikan HPP memakai nilai nyata modul Return (`resellable`, `restocked`); fixture test memakai enum `InspectionResult`.
+- Bukti: `composer ci:check` 669/669 test lulus; CI GitHub hijau.
+- Belum tercakup (sudah ada sebelum story ini): hitungan low stock dashboard memakai ambang global `inventory.low_stock_threshold`, belum ambang per-SKU Story 9.3.
 
 - Detail FSD, rule, dan tasks asli PBI: `../pbi-source/14-1-analytics-and-report.md`. Ambil hanya bagian yang menyangkut AC story ini.
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
