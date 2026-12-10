@@ -49,6 +49,8 @@ export type OrderHistoryEntry = {
 };
 
 export type OrderDetail = Omit<OrderSummary, 'items_count'> & {
+    kind: 'sale' | 'replacement';
+    kind_label: string;
     customer_email: string;
     customer_phone: string | null;
     shipping_address: Record<string, string> | null;

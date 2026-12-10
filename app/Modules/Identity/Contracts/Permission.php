@@ -24,7 +24,7 @@ enum Permission: string
         return match ($this) {
             self::CatalogManage => 'Produk dan kategori',
             self::InventoryManage => 'Stok, movement, dan opname',
-            self::OrderManage => 'Order',
+            self::OrderManage => 'Order dan retur',
             self::PaymentManage => 'Payment dan settlement COD',
             self::FulfillmentManage => 'Fulfillment dan pengiriman',
             self::PromotionManage => 'Voucher dan campaign',

@@ -8,8 +8,8 @@ namespace App\Modules\Return\Domain;
  */
 enum InspectionResult: string
 {
-    case Layak = 'layak';
-    case TidakLayak = 'tidak_layak';
+    case Layak = 'resellable';
+    case TidakLayak = 'not_resellable';
 
     public function label(): string
     {

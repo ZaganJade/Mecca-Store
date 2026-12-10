@@ -199,6 +199,8 @@ final class LiveKpiQuery implements KpiReadModel
         return DB::table('orders')
             ->leftJoinSub($paymentAgg, 'pay_agg', 'pay_agg.order_id', '=', 'orders.id')
             ->leftJoin('cod_settlements as cod_s', 'cod_s.order_id', '=', 'orders.id')
+            // Order pengganti (Story 12.5) bukan penjualan baru; tidak diakui sebagai omzet.
+            ->where('orders.kind', 'sale')
             ->where(function (Builder $query) use ($fromDb, $toDb): void {
                 // 1. Order online yang memiliki baris payment berstatus paid (atau sudah sebagian/penuh refund).
                 $query->where(function (Builder $onlinePaid) use ($fromDb, $toDb): void {
@@ -371,7 +373,8 @@ final class LiveKpiQuery implements KpiReadModel
             $reversed = 0;
 
             foreach ($inspections as $inspection) {
-                if ((string) $inspection->result !== 'layak') {
+                // Nilai InspectionResult::Layak milik modul Return (AD-9: Analytics hanya membaca tabel).
+                if ((string) $inspection->result !== 'resellable') {
                     continue;
                 }
 
@@ -383,8 +386,9 @@ final class LiveKpiQuery implements KpiReadModel
             return $reversed;
         }
 
-        $restockedByFlag = in_array((string) ($returnRecord->restock_decision ?? ''), ['restock', 'layak'], true)
-            || (string) ($returnRecord->inspection_result ?? '') === 'layak';
+        // Nilai yang ditulis InspectReturnedItem: restock_decision restocked, inspection_result resellable.
+        $restockedByFlag = (string) ($returnRecord->restock_decision ?? '') === 'restocked'
+            || (string) ($returnRecord->inspection_result ?? '') === 'resellable';
 
         if (! $restockedByFlag) {
             return 0;

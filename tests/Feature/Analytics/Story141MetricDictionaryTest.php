@@ -20,6 +20,7 @@ use App\Modules\Payment\Domain\Payment;
 use App\Modules\Payment\Domain\PaymentStatus;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
 use App\Modules\Pricing\Domain\OrderProfitSnapshot;
+use App\Modules\Return\Domain\InspectionResult;
 use Carbon\CarbonImmutable;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\DB;
@@ -143,8 +144,8 @@ function recordPartialReturnRefund(
         'requested_resolution' => 'refund',
         'resolution' => 'refund',
         'requires_physical_return' => true,
-        'inspection_result' => $restocked ? 'layak' : 'tidak_layak',
-        'restock_decision' => $restocked ? 'restock' : 'no_restock',
+        'inspection_result' => ($restocked ? InspectionResult::Layak : InspectionResult::TidakLayak)->value,
+        'restock_decision' => $restocked ? 'restocked' : 'not_restocked',
         'delivered_at' => $dbTime,
         'window_expires_at' => toDbTimestamp($refundSucceededAtWib->addDays(7)),
         'created_at' => $dbTime,
@@ -166,7 +167,7 @@ function recordPartialReturnRefund(
         'return_number' => $returnNumber,
         'product_variant_id' => $variant->id,
         'quantity' => 1,
-        'result' => $restocked ? 'layak' : 'tidak_layak',
+        'result' => ($restocked ? InspectionResult::Layak : InspectionResult::TidakLayak)->value,
         'notes' => $restocked ? 'Barang layak dijual kembali' : 'Barang rusak tidak direstock',
         'created_at' => $dbTime,
         'updated_at' => $dbTime,

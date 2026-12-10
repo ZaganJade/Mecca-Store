@@ -18,12 +18,13 @@
 | 16.1 | Vito | Port mock manual + UI campaign, permission/audit | #45 merged ke main 81c5e01; test ManualCampaign 7 PASS; status story dirapikan terpisah |
 | 5.2 | Alan → Vito | ShippingPort quote dari Settings dan integrasi preview/submit; backfill upgrade dari review tim dipertahankan | #46 merged; pengujian ikut suite integrasi di #50 |
 | 5.1 | Faza → Vito | Alamat scoped → kurir → ringkasan server; perbaikan area dari kode pos dan COD per tarif dari tim dipertahankan | #47 merged; browser 360px tanpa overflow/error |
-| 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | #50; full suite 464/465 PASS (1 error workflow baseline); PHPStan/tsc/build PASS; browser sampai order nyata |
+| 5.4 | Faza → Vito | Konfirmasi idempotent, revalidasi snapshot, transaksi order/item/reserve/atribusi/audit, clear cart; default promo tanpa diskon AD-14 | #50 merged 2026-12-07; main cbd781e termasuk review tim; bukan klaim seluruh suite/CI hijau |
 | 8.1 | Sukma/tim (tidak diambil alih) | Sudah tersedia dari pekerjaan tim; hasilnya dipakai, bukan ditulis ulang Vito | #48 merged, main 977821f |
 | 8.2 | Sukma/tim (tidak diambil alih) | Tracking sudah tersedia dari tim; tidak dibuat ulang Vito | #49 merged 2026-12-07, main 9fc92c2 |
-| 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; browser upload sampai status Diajukan dan foto terbaca | Branch story/12-1; 10 Feature test PASS; full suite 485/486 PASS (hanya error workflow baseline); PHPStan/tsc/build PASS |
-| 12.2 | Sukma → Vito | Belum dimulai | — |
-| 12.3 / 12.5 | Vito | Fondasi merged; integrasi Return/Shipping dan UI belum lengkap | #32 / #35 |
+| 12.1 | Alan → Vito | Pengajuan scoped order/qty/window, bukti privat & scanner fail-closed, signed URL+ownership, job tutup window; browser upload sampai status Diajukan dan foto terbaca | #51 draft bertumpuk di #50; 10 Feature test PASS; full suite 485/486 PASS (hanya error workflow baseline); PHPStan/tsc/build PASS |
+| 12.2 | Sukma → Vito | Review/info/approve/reject, balasan pelanggan, resi/receive, cancel, expiry; UI & konfirmasi; finalisasi masih menunggu 12.3/12.5 atau refund pemilik | #52 draft di #51; 20 test retur / 587 assertion PASS; full suite 495/496 PASS (error #36); browser 360px sampai received |
+| 12.3 | Vito | Inspeksi scoped baris/qty/status, event afterCommit nyata → movement RETURN idempotent lewat kontrak; UI baru sedang diverifikasi | Branch story/12-3; 107 test integrasi Return/Checkout/Shipping/atribusi PASS; #32 fondasi lama |
+| 12.5 | Vito | Order pengganti nol bertanda `replacement`, reservasi stok, shipment/movement nyata, retur completed | Branch story/12-5-integration; 6 test / 67 assertion PASS; 168 test lintas modul PASS; PHPStan/tsc PASS |
 
 ## Quality gate
 
@@ -64,8 +65,18 @@ installer resmi untuk verifikasi; `_bmad`/skill hasil instalasi tidak masuk PR.
 - Berikutnya: 12.1 (Alan → Vito), 12.2 (Sukma → Vito), lalu hardening dan
   UI 12.3/12.5 dengan retur/order/shipment/movement nyata. Pengajuan 12.1
   kini terimplementasi di branch story/12-1 dengan 10 test PASS dan UI 360px
-  upload/status/foto privat terverifikasi; review 12.2 belum dimulai pada
-  checkpoint ini. Full suite baru: 486 test, 485 PASS, satu error workflow #36.
+  upload/status/foto privat terverifikasi (#51). Review 12.2 kini tersedia
+  di branch story/12-2; perlu lanjut integrasi positif inspeksi/resolusi,
+  bukan sekadar memaksa status completed. Full suite sebelum 12.2:
+  486 test, 485 PASS, satu error workflow #36.
+- Verifikasi 12.2: full suite **496 test, 495 PASS, satu error baseline #36**;
+  20 test retur/587 assertion PASS. Browser 360px berhasil request info →
+  balasan → approved → resi → received; foto privat dimuat dan tidak overflow.
+  PHPStan/tsc/build dan BMAD PASS. Berikutnya hardening 12.3, lalu 12.5.
+- Pembaruan remote sesudah #52 dibuka: #44/#50 merged ke main `cbd781e`.
+  Perbaikan checkout/atribusi tim disinkronkan ke #51 (`db33ae0`, base kini main)
+  dan #52 (`3238d45`). Branch story/12-3 dilanjutkan secara fast-forward
+  dari baseline fondasi; tidak force-push/reset pekerjaan lama.
 - 16.1 tetap di PR #45; satukan pengujian manual campaign → HTTP checkout
   setelah dependency #50 tersedia. Jangan menganggap 7 test port/UI lama
   sudah membuktikan seluruh integrasi.
