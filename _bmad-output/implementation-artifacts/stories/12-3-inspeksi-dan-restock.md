@@ -1,7 +1,7 @@
 ---
 id: "12-3"
 title: "Inspeksi dan Restock"
-status: review
+status: done
 readiness: ready
 priority: Must
 estimate: 2 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Review |
+| Status | Done |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 2 SP |
