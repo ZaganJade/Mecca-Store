@@ -224,7 +224,7 @@ export default function ActivityLogIndex({
                                 className="rounded-2xl border bg-card p-4 text-sm shadow-card"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="font-medium">
+                                    <p className="min-w-0 font-medium">
                                         {entry.action}
                                     </p>
                                     <span

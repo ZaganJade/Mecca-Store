@@ -266,7 +266,7 @@ export default function FulfillmentPage({
                     </div>
                 )}
 
-                <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
+                <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                     <div className="rounded-xl border border-border bg-card p-3">
                         <p className="text-xs text-muted-foreground">
                             Confirmed
@@ -341,14 +341,14 @@ export default function FulfillmentPage({
                 ) : (
                     <>
                         {/* Kartu Mobile (<768px) */}
-                        <div className="space-y-3 md:hidden">
+                        <div className="space-y-3 lg:hidden">
                             {orders.map((order) => (
                                 <article
                                     key={order.id}
                                     className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm"
                                 >
                                     <div className="flex items-start justify-between gap-2">
-                                        <div>
+                                        <div className="min-w-0">
                                             <p className="font-semibold text-foreground">
                                                 {order.order_number}
                                             </p>
@@ -357,7 +357,7 @@ export default function FulfillmentPage({
                                             </p>
                                         </div>
                                         <span
-                                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                                 STATUS_BADGES[order.status] ??
                                                 'bg-muted text-foreground'
                                             }`}
@@ -405,7 +405,7 @@ export default function FulfillmentPage({
                         </div>
 
                         {/* Tabel Desktop (>=768px) */}
-                        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
                             <table className="w-full text-left text-sm">
                                 <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
                                     <tr>
@@ -551,7 +551,7 @@ export default function FulfillmentPage({
                 >
                     <form
                         onSubmit={handleSubmitModal}
-                        className="w-full max-w-md animate-rise space-y-4 rounded-3xl border bg-card p-6 shadow-lift"
+                        className="max-h-full w-full max-w-md animate-rise space-y-4 overflow-y-auto rounded-3xl border bg-card p-6 shadow-lift"
                     >
                         <h2 className="text-base font-semibold text-foreground">
                             {activeModal.type === 'pack' &&

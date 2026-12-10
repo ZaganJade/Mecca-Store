@@ -112,7 +112,7 @@ export default function StockMovements({
                     </div>
                 ) : (
                     <>
-                        <ul className="space-y-2 md:hidden">
+                        <ul className="space-y-2 lg:hidden">
                             {movements.data.map((movement) => (
                                 <li
                                     key={movement.id}
@@ -148,7 +148,7 @@ export default function StockMovements({
                             ))}
                         </ul>
 
-                        <div className="hidden overflow-hidden rounded-xl border md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border lg:block">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>

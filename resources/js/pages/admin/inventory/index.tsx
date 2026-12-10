@@ -70,7 +70,7 @@ export default function InventoryIndex({
                     </div>
                 ) : (
                     <>
-                        <ul className="space-y-2 md:hidden">
+                        <ul className="space-y-2 lg:hidden">
                             {balances.map((balance) => (
                                 <li
                                     key={balance.id}
@@ -116,7 +116,7 @@ export default function InventoryIndex({
                             ))}
                         </ul>
 
-                        <div className="hidden overflow-hidden rounded-xl border md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border lg:block">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>

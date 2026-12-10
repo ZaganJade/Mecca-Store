@@ -32,7 +32,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
             <p className="pr-5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {kpi.label}
             </p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+            <p className="mt-2 text-xl font-semibold tracking-tight [overflow-wrap:anywhere] tabular-nums lg:text-2xl">
                 {kpi.format === 'rupiah'
                     ? rupiah.format(kpi.value)
                     : number.format(kpi.value)}
@@ -154,7 +154,7 @@ export default function AnalyticsDashboard({
 
                 <section
                     aria-label="Indikator utama"
-                    className="stagger grid grid-cols-2 gap-3 lg:grid-cols-5"
+                    className="stagger grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5"
                 >
                     {kpis.map((kpi) => (
                         <KpiCard key={kpi.key} kpi={kpi} />

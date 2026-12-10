@@ -1,12 +1,24 @@
 import { usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import type { AppVariant } from '@/types';
 
 type Props = {
     children: ReactNode;
     variant?: AppVariant;
 };
+
+// Layout Inertia persisten, jadi sheet sidebar di HP tetap terbuka setelah
+// pindah halaman dan menutupi isi. Tutup setiap kali URL berubah.
+function CloseMobileSidebarOnNavigate() {
+    const url = usePage().url;
+    const { setOpenMobile } = useSidebar();
+
+    useEffect(() => setOpenMobile(false), [url, setOpenMobile]);
+
+    return null;
+}
 
 export function AppShell({ children, variant = 'sidebar' }: Props) {
     const isOpen = usePage().props.sidebarOpen;
@@ -17,5 +29,10 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
         );
     }
 
-    return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
+    return (
+        <SidebarProvider defaultOpen={isOpen}>
+            <CloseMobileSidebarOnNavigate />
+            {children}
+        </SidebarProvider>
+    );
 }

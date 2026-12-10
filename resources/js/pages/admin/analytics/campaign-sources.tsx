@@ -89,13 +89,13 @@ export default function CampaignSourceReport({
 
                 <section
                     aria-label="Ringkasan sumber campaign"
-                    className="grid grid-cols-2 gap-3"
+                    className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2"
                 >
                     <div className="rounded-2xl border bg-card p-4 shadow-card">
                         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Order diakui
                         </p>
-                        <p className="mt-1 text-xl font-semibold">
+                        <p className="mt-1 text-xl font-semibold [overflow-wrap:anywhere] tabular-nums">
                             {number.format(totals.orders)}
                         </p>
                     </div>
@@ -103,7 +103,7 @@ export default function CampaignSourceReport({
                         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Omzet
                         </p>
-                        <p className="mt-1 text-xl font-semibold">
+                        <p className="mt-1 text-xl font-semibold [overflow-wrap:anywhere] tabular-nums">
                             {rupiah.format(totals.revenue)}
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">

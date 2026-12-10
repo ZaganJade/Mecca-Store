@@ -265,7 +265,7 @@ export default function PricingSimulatorIndex({
                         Belum ada SKU yang tersedia untuk disimulasikan.
                     </div>
                 ) : (
-                    <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
                         <form
                             onSubmit={runSimulation}
                             className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
