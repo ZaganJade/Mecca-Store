@@ -33,7 +33,9 @@ export default function AgentApplicationPage({
 
             <div className="mx-auto max-w-xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Program agen</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Program agen
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Agen aktif mendapat harga khusus dengan minimum order
                         per level.
@@ -41,7 +43,7 @@ export default function AgentApplicationPage({
                 </div>
 
                 {application && (
-                    <section className="space-y-2 rounded-xl border bg-card p-4 text-sm">
+                    <section className="space-y-2 rounded-2xl border bg-card p-4 text-sm shadow-card">
                         <div className="flex items-center justify-between gap-3">
                             <p className="font-medium">
                                 {application.business_name}
@@ -75,7 +77,7 @@ export default function AgentApplicationPage({
                 {canApply && (
                     <form
                         onSubmit={submit}
-                        className="space-y-3 rounded-xl border bg-card p-4"
+                        className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <h2 className="font-semibold">
                             {application

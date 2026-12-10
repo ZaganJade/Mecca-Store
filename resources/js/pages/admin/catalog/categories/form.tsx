@@ -43,7 +43,7 @@ export default function CategoryForm({
 
             <div className="mx-auto w-full max-w-xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         {category ? 'Ubah kategori' : 'Tambah kategori'}
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ export default function CategoryForm({
 
                 <form
                     onSubmit={submit}
-                    className="space-y-4 rounded-xl border bg-card p-4"
+                    className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="name">Nama kategori</Label>

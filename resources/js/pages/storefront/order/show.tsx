@@ -32,7 +32,7 @@ export default function CustomerOrderShow({
 
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             {order.order_number}
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -45,7 +45,7 @@ export default function CustomerOrderShow({
                     />
                 </div>
 
-                <section className="rounded-xl border bg-card p-4">
+                <section className="rounded-2xl border bg-card p-4 shadow-card">
                     <h2 className="mb-1 text-sm font-semibold">Isi pesanan</h2>
                     <OrderItemsList items={order.items} />
                     <div className="border-t pt-3">
@@ -53,7 +53,7 @@ export default function CustomerOrderShow({
                     </div>
                 </section>
 
-                <section className="rounded-xl border bg-card p-4">
+                <section className="rounded-2xl border bg-card p-4 shadow-card">
                     <h2 className="mb-3 text-sm font-semibold">
                         Perjalanan pesanan
                     </h2>

@@ -17,13 +17,13 @@ interface LabelProps {
 
 export default function ShippingLabelPage({ shipment }: LabelProps) {
     return (
-        <div className="min-h-screen bg-white p-6 text-neutral-900">
+        <div className="min-h-screen bg-card p-6 text-foreground">
             <Head title={`Label ${shipment.awb}`} />
 
             <div className="mx-auto max-w-md space-y-4 rounded-xl border-2 border-neutral-900 p-5">
-                <div className="flex items-center justify-between border-b border-neutral-300 pb-3">
+                <div className="flex items-center justify-between border-b border-input pb-3">
                     <div>
-                        <p className="text-xs font-semibold tracking-wide text-[#7A1C2E] uppercase">
+                        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
                             Mecca Store
                         </p>
                         <p className="text-lg font-bold">
@@ -35,18 +35,20 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
                     </span>
                 </div>
 
-                <div className="rounded bg-neutral-100 p-3 text-center">
-                    <p className="text-xs text-neutral-500">Nomor Resi / AWB</p>
+                <div className="rounded bg-muted p-3 text-center">
+                    <p className="text-xs text-muted-foreground">
+                        Nomor Resi / AWB
+                    </p>
                     <p className="font-mono text-xl font-bold tracking-wider">
                         {shipment.awb}
                     </p>
-                    <p className="mt-1 text-xs text-neutral-600">
+                    <p className="mt-1 text-xs text-muted-foreground">
                         Order: {shipment.order_number}
                     </p>
                 </div>
 
                 <div className="space-y-1 text-sm">
-                    <p className="text-xs font-semibold text-neutral-500 uppercase">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase">
                         Penerima
                     </p>
                     <p className="font-semibold">{shipment.customer_name}</p>
@@ -54,7 +56,7 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
                         <p>{shipment.customer_phone}</p>
                     )}
                     {shipment.shipping_address && (
-                        <p className="text-xs text-neutral-700">
+                        <p className="text-xs text-foreground/80">
                             {Object.values(shipment.shipping_address)
                                 .filter(Boolean)
                                 .join(', ')}

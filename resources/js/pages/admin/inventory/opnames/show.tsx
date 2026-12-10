@@ -60,7 +60,9 @@ export default function StockOpnameShow({
                         >
                             Kembali ke daftar opname
                         </Link>
-                        <h1 className="text-xl font-semibold">{opname.code}</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            {opname.code}
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Dibuat {opname.creator_name ?? '-'} ·{' '}
                             {opname.created_at_display ?? '-'}
@@ -74,19 +76,19 @@ export default function StockOpnameShow({
                 </div>
 
                 {opname.notes && (
-                    <p className="rounded-xl border bg-card p-3 text-sm">
+                    <p className="rounded-2xl border bg-card p-3 text-sm shadow-card">
                         {opname.notes}
                     </p>
                 )}
 
                 {opname.decision_reason && (
-                    <p className="rounded-xl border bg-card p-3 text-sm">
+                    <p className="rounded-2xl border bg-card p-3 text-sm shadow-card">
                         <span className="text-muted-foreground">Alasan: </span>
                         {opname.decision_reason}
                     </p>
                 )}
 
-                <div className="grid gap-2 rounded-xl border bg-card p-4 text-sm sm:grid-cols-2">
+                <div className="grid gap-2 rounded-2xl border bg-card p-4 text-sm shadow-card sm:grid-cols-2">
                     <p>
                         Total selisih:{' '}
                         <strong>{number.format(opname.variance_total)}</strong>{' '}
@@ -195,7 +197,7 @@ export default function StockOpnameShow({
                 {can_decide && mode !== 'idle' && (
                     <form
                         onSubmit={submitDecision}
-                        className="space-y-3 rounded-xl border bg-card p-4"
+                        className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <p className="font-medium">
                             {mode === 'approve'

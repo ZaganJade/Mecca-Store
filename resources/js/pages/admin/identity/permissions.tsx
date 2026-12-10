@@ -49,7 +49,9 @@ export default function Permissions({
 
             <form onSubmit={submit} className="mx-auto max-w-2xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Permission admin</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Permission admin
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Pilih fungsi operasional yang boleh dijalankan admin.
                         Owner selalu memegang semua fungsi. Role, settings,
@@ -74,7 +76,7 @@ export default function Permissions({
                     </div>
                 )}
 
-                <fieldset className="divide-y rounded-xl border bg-card">
+                <fieldset className="divide-y rounded-2xl border bg-card shadow-card">
                     <legend className="sr-only">Fungsi untuk role admin</legend>
                     {permissions.map((permission) => (
                         <div

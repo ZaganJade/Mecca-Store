@@ -26,7 +26,7 @@ function LevelForm({ level }: { level: LevelRow }) {
     return (
         <form
             onSubmit={submit}
-            className="space-y-3 rounded-xl border bg-card p-4"
+            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
             aria-label={`Level ${level.label}`}
         >
             <h2 className="font-semibold">{level.label}</h2>
@@ -114,14 +114,16 @@ export default function AgentLevels({ levels }: { levels: LevelRow[] }) {
 
             <div className="space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Level agen</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Level agen
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Price list default per level dan minimum order. Berlaku
                         untuk order berikutnya; order lama memakai snapshot.
                     </p>
                 </div>
                 {levels.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada level agen. Jalankan seeder level agen.
                     </div>
                 ) : (

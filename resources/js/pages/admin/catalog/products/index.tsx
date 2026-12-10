@@ -20,7 +20,9 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">Produk</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            Produk
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Master produk sebelum varian dan media ditambahkan.
                         </p>
@@ -31,7 +33,7 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                 </div>
 
                 {products.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada produk. Tambahkan produk pertama.
                     </div>
                 ) : (
@@ -40,7 +42,7 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                             {products.map((product) => (
                                 <li
                                     key={product.id}
-                                    className="rounded-xl border bg-card p-4"
+                                    className="rounded-2xl border bg-card p-4 shadow-card"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div>

@@ -65,7 +65,9 @@ export default function AdminOrders({
 
             <div className="space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Pesanan</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Pesanan
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Kelola order, fulfillment, dan verifikasi.
                     </p>
@@ -73,7 +75,7 @@ export default function AdminOrders({
 
                 <form
                     onSubmit={submit}
-                    className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5"
+                    className="grid gap-3 rounded-2xl border bg-card p-4 shadow-card sm:grid-cols-2 lg:grid-cols-5"
                 >
                     <div className="space-y-1 lg:col-span-2">
                         <Label htmlFor="q">Cari</Label>
@@ -139,7 +141,7 @@ export default function AdminOrders({
                 </p>
 
                 {orders.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Tidak ada pesanan yang cocok dengan filter.
                     </div>
                 ) : (
@@ -149,7 +151,7 @@ export default function AdminOrders({
                                 <li key={order.order_number}>
                                     <Link
                                         href={`/admin/orders/${order.order_number}`}
-                                        className="block rounded-xl border bg-card p-4"
+                                        className="block rounded-2xl border bg-card p-4 shadow-card"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
@@ -174,7 +176,7 @@ export default function AdminOrders({
                             ))}
                         </ul>
 
-                        <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+                        <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-card md:block">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50 text-left">
                                     <tr>

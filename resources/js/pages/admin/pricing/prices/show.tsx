@@ -56,7 +56,7 @@ export default function PriceListShow({
                 </Link>
 
                 <div className="space-y-1">
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         {sku.product_name}
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -73,7 +73,7 @@ export default function PriceListShow({
                         {agent_summary.map((item) => (
                             <div
                                 key={item.level_code}
-                                className="rounded-xl border bg-card p-3 text-sm"
+                                className="rounded-2xl border bg-card p-3 text-sm shadow-card"
                             >
                                 <p className="text-xs text-muted-foreground">
                                     Harga agen {item.level_label}
@@ -124,7 +124,7 @@ export default function PriceListShow({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <form
                         onSubmit={submit}
-                        className="space-y-4 rounded-xl border bg-card p-4"
+                        className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <div className="flex items-center gap-2">
                             <Tag className="size-5 text-primary" aria-hidden />
@@ -254,7 +254,7 @@ export default function PriceListShow({
                     <section className="space-y-3">
                         <h2 className="font-semibold">Riwayat price list</h2>
                         {history.length === 0 ? (
-                            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 Belum ada entri price list resmi untuk SKU ini.
                                 Checkout masih memakai harga katalog dasar.
                             </p>
@@ -262,7 +262,7 @@ export default function PriceListShow({
                             history.map((entry) => (
                                 <article
                                     key={entry.id}
-                                    className="rounded-xl border bg-card p-4 text-sm"
+                                    className="rounded-2xl border bg-card p-4 text-sm shadow-card"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>

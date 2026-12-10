@@ -25,7 +25,7 @@ export default function VoucherEdit({
                 </Link>
 
                 <div className="space-y-1">
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         Edit voucher {voucher.code}
                     </h1>
                     <p className="text-sm text-muted-foreground">

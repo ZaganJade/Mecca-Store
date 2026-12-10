@@ -20,8 +20,8 @@ const STATUS_BADGES: Record<string, string> = {
     under_review: 'bg-amber-100 text-amber-800',
     pending: 'bg-sky-100 text-sky-800',
     failed: 'bg-red-100 text-red-800',
-    expired: 'bg-neutral-200 text-neutral-700',
-    cancelled: 'bg-neutral-200 text-neutral-700',
+    expired: 'bg-accent text-foreground/80',
+    cancelled: 'bg-accent text-foreground/80',
 };
 
 function money(value: number | null): string {
@@ -35,7 +35,7 @@ function StatusBadge({ status }: { status: string | null }) {
 
     return (
         <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGES[status] ?? 'bg-neutral-100 text-neutral-700'}`}
+            className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGES[status] ?? 'bg-muted text-foreground/80'}`}
         >
             {status}
         </span>
@@ -101,7 +101,7 @@ export default function PaymentIndex({
 
             <div className="mx-auto flex max-w-5xl flex-col gap-6">
                 <header className="space-y-1 border-b-2 border-primary pb-4">
-                    <h1 className="text-2xl font-semibold">
+                    <h1 className="text-3xl font-medium">
                         Payment & Rekonsiliasi
                     </h1>
                     <p className="text-sm text-muted-foreground">

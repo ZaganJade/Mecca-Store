@@ -57,7 +57,7 @@ export default function ReviewReturn({
                 <ReturnDetails item={item}>
                     {item.actions.review && (
                         <form
-                            className="space-y-3 rounded-xl border bg-card p-4"
+                            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 setConfirmation('decision');
@@ -189,7 +189,7 @@ export default function ReviewReturn({
                         </form>
                     )}
                     {item.actions.receive && (
-                        <section className="space-y-3 rounded-xl border bg-card p-4">
+                        <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">Penerimaan barang</h2>
                             <p className="text-sm">
                                 Pastikan barang kirim balik sudah diterima toko.
@@ -208,7 +208,7 @@ export default function ReviewReturn({
                     )}
                     {item.actions.inspect && (
                         <form
-                            className="space-y-3 rounded-xl border bg-card p-4"
+                            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 setConfirmation('inspect');
@@ -311,7 +311,7 @@ export default function ReviewReturn({
                         </form>
                     )}
                     {item.actions.prepare_replacement && (
-                        <section className="space-y-3 rounded-xl border bg-card p-4">
+                        <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="font-semibold">
                                 Siapkan barang pengganti
                             </h2>

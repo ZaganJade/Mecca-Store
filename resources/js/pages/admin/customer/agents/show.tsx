@@ -66,7 +66,7 @@ export default function AgentShow({
 
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             {agent.business_name}
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ export default function AgentShow({
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                    <section className="space-y-1 rounded-xl border bg-card p-4 text-sm">
+                    <section className="space-y-1 rounded-2xl border bg-card p-4 text-sm shadow-card">
                         <h2 className="mb-2 font-semibold">Data agen</h2>
                         <p>
                             {agent.name} · {agent.email}
@@ -110,7 +110,7 @@ export default function AgentShow({
                         agent.allowed_next.length > 0 && (
                             <form
                                 onSubmit={submit}
-                                className="space-y-3 rounded-xl border bg-card p-4"
+                                className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                             >
                                 <h2 className="font-semibold">
                                     Keputusan owner
@@ -248,7 +248,7 @@ export default function AgentShow({
                             </form>
                         )
                     ) : (
-                        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+                        <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
                             Admin dapat memeriksa data agen. Status, level, dan
                             aturan agen ditetapkan oleh owner.
                         </p>

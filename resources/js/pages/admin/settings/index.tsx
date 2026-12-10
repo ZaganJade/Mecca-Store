@@ -206,7 +206,7 @@ export default function SettingsPage({ groups }: { groups: SettingGroup[] }) {
             <form onSubmit={submit} className="space-y-4">
                 <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             Pengaturan toko
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -248,7 +248,7 @@ export default function SettingsPage({ groups }: { groups: SettingGroup[] }) {
                     <section
                         key={group.key}
                         aria-label={group.label}
-                        className="rounded-xl border bg-card p-4"
+                        className="rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <h2 className="text-sm font-semibold">{group.label}</h2>
                         <div className="mt-3 grid gap-4 md:grid-cols-2">

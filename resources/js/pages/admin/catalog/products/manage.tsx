@@ -137,7 +137,9 @@ export default function ManageProduct({
                     <Button asChild size="sm" variant="ghost" className="-ml-2">
                         <Link href="/admin/products">Kembali ke produk</Link>
                     </Button>
-                    <h1 className="text-xl font-semibold">{product.name}</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        {product.name}
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         {product.category_name ?? 'Tanpa kategori'} ·{' '}
                         {product.status_label}
@@ -145,7 +147,7 @@ export default function ManageProduct({
                 </div>
 
                 {variants.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
                         Belum ada varian. Tambahkan SKU pertama.
                     </div>
                 ) : (
@@ -153,7 +155,7 @@ export default function ManageProduct({
                         {variants.map((variant) => (
                             <li
                                 key={variant.id}
-                                className="rounded-xl border bg-card p-4"
+                                className="rounded-2xl border bg-card p-4 shadow-card"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                     <div>
@@ -196,7 +198,7 @@ export default function ManageProduct({
                     </ul>
                 )}
 
-                <section className="space-y-3 rounded-xl border bg-card p-4">
+                <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                     <h2 className="font-medium">Media produk</h2>
                     <p className="text-xs text-muted-foreground">
                         JPEG, PNG, atau WebP. Maksimal 5 MB per file. Urutan
@@ -306,7 +308,7 @@ export default function ManageProduct({
 
                 <form
                     onSubmit={submit}
-                    className="space-y-3 rounded-xl border bg-card p-4"
+                    className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                 >
                     <h2 className="font-medium">
                         {editing ? `Ubah ${editing.sku}` : 'Tambah varian'}

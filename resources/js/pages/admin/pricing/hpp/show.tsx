@@ -103,7 +103,7 @@ export default function HppShow({
                 </Link>
 
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         {sku.product_name}
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -115,7 +115,7 @@ export default function HppShow({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <form
                         onSubmit={submit}
-                        className="space-y-4 rounded-xl border bg-card p-4"
+                        className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <div>
                             <h2 className="font-semibold">
@@ -260,14 +260,14 @@ export default function HppShow({
                     <section className="space-y-3">
                         <h2 className="font-semibold">Riwayat versi</h2>
                         {versions.length === 0 ? (
-                            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 Belum ada versi HPP untuk SKU ini.
                             </p>
                         ) : (
                             versions.map((version) => (
                                 <article
                                     key={version.id}
-                                    className="rounded-xl border bg-card p-4 text-sm"
+                                    className="rounded-2xl border bg-card p-4 text-sm shadow-card"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>

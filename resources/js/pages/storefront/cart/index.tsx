@@ -73,7 +73,7 @@ function CartLineRow({
         <li
             aria-busy={processing}
             className={cn(
-                'rounded-xl border bg-card p-4 shadow-sm transition-opacity',
+                'lift rounded-3xl border bg-card p-4 shadow-card transition-opacity sm:p-5',
                 processing && 'opacity-70',
             )}
         >
@@ -127,14 +127,15 @@ function CartLineRow({
                     className="flex items-center gap-1.5"
                 >
                     <fieldset
-                        className="flex items-center gap-1"
+                        className="flex items-center gap-1 rounded-full border bg-muted/60 p-1"
                         disabled={!canEdit}
                     >
                         <legend className="sr-only">Jumlah {line.name}</legend>
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
+                            className="size-8 rounded-full hover:bg-card hover:shadow-xs"
                             aria-label={`Kurangi jumlah ${line.name}`}
                             disabled={!canEdit || quantity <= 1}
                             onClick={() => commit(quantity - 1)}
@@ -156,12 +157,13 @@ function CartLineRow({
                                 setQuantity(Number(event.target.value) || 1)
                             }
                             disabled={!canEdit}
-                            className="h-9 w-16 text-center"
+                            className="h-8 w-12 border-0 bg-transparent px-1 text-center font-semibold shadow-none"
                         />
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
+                            className="size-8 rounded-full hover:bg-card hover:shadow-xs"
                             aria-label={`Tambah jumlah ${line.name}`}
                             disabled={!canEdit || quantity >= quantityLimit}
                             onClick={() => commit(quantity + 1)}
@@ -242,9 +244,7 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
 
             <div className="mx-auto max-w-2xl space-y-4">
                 <header className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Keranjang
-                    </h1>
+                    <h1 className="text-3xl font-medium">Keranjang</h1>
                     <p className="text-sm text-muted-foreground">
                         {cart.item_count > 0
                             ? `${cart.item_count} item siap dipesan.`
@@ -331,7 +331,7 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                 )}
 
                 {cart.lines.length === 0 ? (
-                    <div className="rounded-xl border border-dashed bg-card p-8 text-center">
+                    <div className="rounded-2xl border border-dashed bg-card p-8 text-center">
                         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                             <ShoppingCart className="size-6" aria-hidden />
                         </div>
@@ -349,7 +349,7 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                     </div>
                 ) : (
                     <section aria-label="Daftar item keranjang">
-                        <ul className="space-y-3">
+                        <ul className="stagger space-y-3">
                             {cart.lines.map((line) => (
                                 <CartLineRow
                                     key={line.id}
@@ -367,7 +367,7 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                 {cart.lines.length > 0 && (
                     <section
                         aria-label="Ringkasan keranjang"
-                        className="space-y-2 rounded-xl border bg-card p-4 shadow-sm"
+                        className="space-y-2 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <div className="flex items-center justify-between gap-3">
                             <span className="text-sm text-muted-foreground">

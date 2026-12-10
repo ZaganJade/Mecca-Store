@@ -38,7 +38,7 @@ export default function CreateReturn({
                 >
                     Kembali ke pesanan
                 </Link>
-                <h1 className="text-2xl font-semibold">Ajukan retur</h1>
+                <h1 className="text-3xl font-medium">Ajukan retur</h1>
                 <p className="text-sm break-words text-muted-foreground">
                     {order.order_number} · Batas pengajuan {expiry} WIB
                 </p>
@@ -72,7 +72,7 @@ export default function CreateReturn({
                         });
                     }}
                 >
-                    <fieldset className="space-y-3 rounded-xl border bg-card p-4">
+                    <fieldset className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                         <legend className="px-1 font-medium">
                             Pilih item & jumlah
                         </legend>
@@ -155,7 +155,7 @@ export default function CreateReturn({
                             </div>
                         ))}
                     </fieldset>
-                    <section className="space-y-3 rounded-xl border bg-card p-4">
+                    <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
                         <div className="grid gap-2">
                             <Label htmlFor="reason_code">Alasan retur</Label>
                             <select

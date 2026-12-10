@@ -23,14 +23,16 @@ export default function CustomerOrders({
 
             <div className="mx-auto max-w-2xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Pesanan saya</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Pesanan saya
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         {pagination.total} pesanan
                     </p>
                 </div>
 
                 {orders.length === 0 ? (
-                    <div className="space-y-3 rounded-xl border border-dashed p-8 text-center">
+                    <div className="space-y-3 rounded-2xl border border-dashed p-8 text-center">
                         <Receipt
                             className="mx-auto size-8 text-muted-foreground"
                             aria-hidden
@@ -48,7 +50,7 @@ export default function CustomerOrders({
                             <li key={order.order_number}>
                                 <Link
                                     href={`/orders/${order.order_number}`}
-                                    className="block rounded-xl border bg-card p-4 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                    className="block rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">

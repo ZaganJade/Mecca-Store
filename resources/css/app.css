@@ -7,15 +7,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design system "Maroon Atelier".
+ * Arah visual dari referensi Mobbin (Vestiaire, SKIMS, On, Shop, Shopify admin):
+ * netral gading hangat, judul serif, komponen berbentuk pil, bayangan lembut,
+ * dan gerak halus yang menghormati prefers-reduced-motion.
+ */
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
 
+    --radius-sm: calc(var(--radius) - 6px);
+    --radius-md: calc(var(--radius) - 4px);
     --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 14px);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -60,80 +70,138 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    /* Identitas maroon (AC-S.4). PLACEHOLDER setara #800000, bukan nilai final:
-       ganti dengan token design system Figma T-06 (Sukma) sebelum UAT. */
-    --color-maroon: oklch(0.377 0.154 29.3);
+    /* Identitas maroon (AC-S.4). Nilai #7A1C2E diambil dari halaman yang sudah
+       memakainya; samakan dengan token design system Figma T-06 sebelum UAT. */
+    --color-maroon: oklch(0.389 0.128 14.9);
+    --color-maroon-deep: oklch(0.324 0.106 14.8);
+    --color-blush: oklch(0.851 0.062 7.1);
+    --color-champagne: oklch(0.82 0.075 78);
+
+    --shadow-card:
+        0 1px 2px oklch(0.25 0.02 30 / 0.04),
+        0 6px 20px -8px oklch(0.25 0.03 30 / 0.1);
+    --shadow-lift:
+        0 2px 6px oklch(0.25 0.03 20 / 0.06),
+        0 22px 44px -18px oklch(0.3 0.09 15 / 0.28);
+    --shadow-glow: 0 10px 30px -10px oklch(0.389 0.128 14.9 / 0.55);
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --animate-rise: rise 0.7s var(--ease-out-expo) both;
+    --animate-fade: fade 0.5s ease-out both;
+    --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+    --animate-float: float 6s ease-in-out infinite;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: oklch(0.985 0.005 75);
+    --foreground: oklch(0.21 0.014 30);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.21 0.014 30);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.21 0.014 30);
     --primary: var(--color-maroon);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.99 0.004 75);
+    --secondary: oklch(0.955 0.016 12);
+    --secondary-foreground: var(--color-maroon-deep);
+    --muted: oklch(0.962 0.007 70);
+    --muted-foreground: oklch(0.5 0.014 45);
+    --accent: oklch(0.95 0.01 60);
+    --accent-foreground: oklch(0.21 0.014 30);
+    --destructive: oklch(0.55 0.2 27);
+    --destructive-foreground: oklch(0.55 0.2 27);
+    --border: oklch(0.91 0.009 60);
+    --input: oklch(0.88 0.011 55);
     --ring: var(--color-maroon);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
+    --chart-1: var(--color-maroon);
+    --chart-2: oklch(0.72 0.09 20);
+    --chart-3: oklch(0.7 0.085 78);
+    --chart-4: oklch(0.55 0.04 50);
+    --chart-5: oklch(0.85 0.04 15);
+    --radius: 0.875rem;
+    --sidebar: oklch(0.975 0.006 70);
+    --sidebar-foreground: oklch(0.3 0.014 30);
     --sidebar-primary: var(--color-maroon);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar-primary-foreground: oklch(0.99 0.004 75);
+    --sidebar-accent: oklch(1 0 0);
+    --sidebar-accent-foreground: var(--color-maroon-deep);
+    --sidebar-border: oklch(0.92 0.008 60);
+    --sidebar-ring: var(--color-maroon);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: oklch(0.16 0.008 30);
+    --foreground: oklch(0.955 0.007 70);
+    --card: oklch(0.195 0.01 30);
+    --card-foreground: oklch(0.955 0.007 70);
+    --popover: oklch(0.21 0.01 30);
+    --popover-foreground: oklch(0.955 0.007 70);
+    --primary: oklch(0.58 0.15 15);
+    --primary-foreground: oklch(0.99 0.004 75);
+    --secondary: oklch(0.27 0.035 15);
+    --secondary-foreground: var(--color-blush);
+    --muted: oklch(0.235 0.01 30);
+    --muted-foreground: oklch(0.72 0.012 60);
+    --accent: oklch(0.26 0.012 30);
+    --accent-foreground: oklch(0.955 0.007 70);
+    --destructive: oklch(0.45 0.16 25);
+    --destructive-foreground: oklch(0.7 0.19 25);
+    --border: oklch(0.29 0.012 30);
+    --input: oklch(0.33 0.014 30);
+    --ring: oklch(0.68 0.13 15);
+    --chart-1: oklch(0.68 0.15 15);
+    --chart-2: var(--color-blush);
+    --chart-3: var(--color-champagne);
+    --chart-4: oklch(0.6 0.03 50);
+    --chart-5: oklch(0.5 0.1 15);
+    --sidebar: oklch(0.18 0.009 30);
+    --sidebar-foreground: oklch(0.88 0.008 60);
+    --sidebar-primary: oklch(0.58 0.15 15);
+    --sidebar-primary-foreground: oklch(0.99 0.004 75);
+    --sidebar-accent: oklch(0.25 0.015 25);
+    --sidebar-accent-foreground: var(--color-blush);
+    --sidebar-border: oklch(0.27 0.012 30);
+    --sidebar-ring: oklch(0.68 0.13 15);
 }
 
 @layer base {
@@ -141,7 +209,175 @@
         @apply border-border outline-ring/50;
     }
 
+    html {
+        -webkit-tap-highlight-color: transparent;
+        text-rendering: optimizeLegibility;
+    }
+
     body {
         @apply bg-background text-foreground;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    h1 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        background: oklch(0.389 0.128 14.9 / 0.18);
+    }
+
+    /* Tabel data: kepala tabel kecil dan tenang, angka sejajar. */
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+        @apply text-xs font-medium tracking-wide text-muted-foreground;
+    }
+
+    tbody tr {
+        @apply transition-colors hover:bg-muted/50;
+    }
+
+    :focus-visible {
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* Judul display serif untuk storefront dan judul halaman. */
+    .font-display {
+        font-family: var(--font-display);
+        font-optical-sizing: auto;
+        letter-spacing: -0.02em;
+    }
+
+    /* Anak-anak muncul bergantian; maksimal 12 langkah agar tidak terasa lambat. */
+    .stagger > * {
+        animation: var(--animate-rise);
+        animation-delay: calc(min(var(--i, 0), 12) * 55ms);
+    }
+
+    .stagger > :nth-child(1) {
+        --i: 0;
+    }
+    .stagger > :nth-child(2) {
+        --i: 1;
+    }
+    .stagger > :nth-child(3) {
+        --i: 2;
+    }
+    .stagger > :nth-child(4) {
+        --i: 3;
+    }
+    .stagger > :nth-child(5) {
+        --i: 4;
+    }
+    .stagger > :nth-child(6) {
+        --i: 5;
+    }
+    .stagger > :nth-child(7) {
+        --i: 6;
+    }
+    .stagger > :nth-child(8) {
+        --i: 7;
+    }
+    .stagger > :nth-child(9) {
+        --i: 8;
+    }
+    .stagger > :nth-child(10) {
+        --i: 9;
+    }
+    .stagger > :nth-child(11) {
+        --i: 10;
+    }
+    .stagger > :nth-child(n + 12) {
+        --i: 11;
+    }
+
+    /* Muncul saat di-scroll (scroll-driven); browser lama menampilkan langsung. */
+    @supports (animation-timeline: view()) {
+        .reveal {
+            animation: rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 28%;
+        }
+    }
+
+    /* Placeholder memuat dengan kilau halus (pengganti animate-pulse). */
+    .skeleton {
+        background: linear-gradient(
+            90deg,
+            var(--muted) 25%,
+            var(--accent) 50%,
+            var(--muted) 75%
+        );
+        background-size: 200% 100%;
+        animation: var(--animate-shimmer);
+    }
+
+    /* Permukaan kaca untuk header dan navigasi mengambang. */
+    .glass {
+        background: color-mix(in oklch, var(--background) 78%, transparent);
+        backdrop-filter: saturate(1.6) blur(16px);
+        -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    }
+
+    /* Kartu interaktif: terangkat halus saat disorot. */
+    .lift {
+        transition:
+            transform 0.45s var(--ease-out-expo),
+            box-shadow 0.45s var(--ease-out-expo),
+            border-color 0.3s;
+    }
+
+    .lift:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lift);
+    }
+
+    .text-gradient-maroon {
+        background: linear-gradient(
+            120deg,
+            var(--color-maroon) 0%,
+            oklch(0.55 0.15 15) 55%,
+            var(--color-champagne) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .bg-atelier {
+        background:
+            radial-gradient(
+                120% 80% at 100% 0%,
+                oklch(0.389 0.128 14.9 / 0.1),
+                transparent 60%
+            ),
+            radial-gradient(
+                90% 70% at 0% 100%,
+                oklch(0.82 0.075 78 / 0.14),
+                transparent 60%
+            ),
+            var(--background);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .lift:hover {
+        transform: none;
     }
 }

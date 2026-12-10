@@ -48,7 +48,7 @@ export default function ProductForm({
 
             <div className="mx-auto w-full max-w-xl space-y-4">
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className="text-2xl font-medium md:text-3xl">
                         {product ? 'Ubah produk' : 'Tambah produk'}
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -57,13 +57,13 @@ export default function ProductForm({
                 </div>
 
                 {categories.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-6 text-sm">
+                    <div className="rounded-2xl border border-dashed p-6 text-sm">
                         Buat kategori terlebih dahulu sebelum menambah produk.
                     </div>
                 ) : (
                     <form
                         onSubmit={submit}
-                        className="space-y-4 rounded-xl border bg-card p-4"
+                        className="space-y-4 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <div className="grid gap-2">
                             <Label htmlFor="category_id">Kategori</Label>

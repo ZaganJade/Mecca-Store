@@ -26,7 +26,7 @@ const STATUS_BADGES: Record<CodSettlementStatus, string> = {
     collected: 'bg-sky-100 text-sky-800',
     settled: 'bg-emerald-100 text-emerald-800',
     discrepancy: 'bg-red-100 text-red-800',
-    failed: 'bg-neutral-200 text-neutral-700',
+    failed: 'bg-accent text-foreground/80',
 };
 
 function formatRupiah(amount: number | null): string {
@@ -146,13 +146,13 @@ export default function CodSettlementsPage({
             <div className="flex flex-1 flex-col gap-4 p-4">
                 <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold text-neutral-900">
+                        <h1 className="text-2xl font-medium text-foreground md:text-3xl">
                             Settlement & Discrepancy COD
                         </h1>
-                        <p className="text-sm text-neutral-600">
+                        <p className="text-sm text-muted-foreground">
                             COD baru dianggap paid setelah dana diterima toko
                             dan cocok. Toleransi aktif:{' '}
-                            <span className="font-semibold text-[#7A1C2E]">
+                            <span className="font-semibold text-primary">
                                 {formatRupiah(settlementTolerance)}
                             </span>
                         </p>
@@ -178,30 +178,32 @@ export default function CodSettlementsPage({
                 )}
 
                 <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Menunggu Penagihan
                         </p>
-                        <p className="mt-1 text-2xl font-bold text-neutral-900">
+                        <p className="mt-1 text-2xl font-bold text-foreground">
                             {summary.awaiting_collection}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Tertagih Kurir
                         </p>
                         <p className="mt-1 text-2xl font-bold text-sky-700">
                             {summary.collected}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">Discrepancy</p>
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
+                            Discrepancy
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-red-700">
                             {summary.discrepancy}
                         </p>
                     </div>
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-                        <p className="text-xs text-neutral-500">
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <p className="text-xs text-muted-foreground">
                             Settled (Paid)
                         </p>
                         <p className="mt-1 text-2xl font-bold text-emerald-700">
@@ -234,8 +236,8 @@ export default function CodSettlementsPage({
                                 onClick={() => handleFilter(tab.key)}
                                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                                     active
-                                        ? 'bg-[#7A1C2E] text-white'
-                                        : 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
+                                        ? 'bg-primary text-white'
+                                        : 'border border-border bg-card text-foreground/80 hover:bg-muted'
                                 }`}
                             >
                                 {tab.label}
@@ -245,7 +247,7 @@ export default function CodSettlementsPage({
                 </nav>
 
                 {settlements.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
+                    <div className="rounded-2xl border border-dashed border-input bg-card p-8 text-center text-sm text-muted-foreground">
                         Belum ada data settlement COD untuk filter ini.
                     </div>
                 ) : (
@@ -255,14 +257,14 @@ export default function CodSettlementsPage({
                             {settlements.map((item) => (
                                 <article
                                     key={item.id}
-                                    className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+                                    className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-sm"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
-                                            <p className="font-semibold text-neutral-900">
+                                            <p className="font-semibold text-foreground">
                                                 {item.order_number}
                                             </p>
-                                            <p className="font-mono text-xs text-neutral-500">
+                                            <p className="font-mono text-xs text-muted-foreground">
                                                 {item.provider_ref ?? '-'}
                                             </p>
                                         </div>
@@ -275,27 +277,27 @@ export default function CodSettlementsPage({
 
                                     <dl className="grid grid-cols-2 gap-2 text-xs">
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Tagihan
                                             </dt>
-                                            <dd className="font-semibold text-neutral-900">
+                                            <dd className="font-semibold text-foreground">
                                                 {formatRupiah(
                                                     item.expected_amount,
                                                 )}
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Diterima Toko
                                             </dt>
-                                            <dd className="font-semibold text-neutral-900">
+                                            <dd className="font-semibold text-foreground">
                                                 {formatRupiah(
                                                     item.settled_amount,
                                                 )}
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Status Payment
                                             </dt>
                                             <dd className="uppercase">
@@ -303,7 +305,7 @@ export default function CodSettlementsPage({
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt className="text-neutral-500">
+                                            <dt className="text-muted-foreground">
                                                 Selisih
                                             </dt>
                                             <dd className="font-semibold">
@@ -332,7 +334,7 @@ export default function CodSettlementsPage({
                                                             item,
                                                         })
                                                     }
-                                                    className="flex-1 rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                    className="flex-1 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white"
                                                 >
                                                     Tandai Collected
                                                 </button>
@@ -360,7 +362,7 @@ export default function CodSettlementsPage({
                                                         item,
                                                     })
                                                 }
-                                                className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white"
                                             >
                                                 Catat Setoran COD
                                             </button>
@@ -376,7 +378,7 @@ export default function CodSettlementsPage({
                                                             item,
                                                         })
                                                     }
-                                                    className="w-full rounded-lg bg-[#7A1C2E] px-3 py-2 text-xs font-medium text-white"
+                                                    className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-white"
                                                 >
                                                     Rekonsiliasi & Settle
                                                 </button>
@@ -387,9 +389,9 @@ export default function CodSettlementsPage({
                         </div>
 
                         {/* Tampilan tabel desktop (>=768px) */}
-                        <div className="hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white md:block">
+                        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th className="px-4 py-3">
                                             Order / Ref
@@ -418,13 +420,13 @@ export default function CodSettlementsPage({
                                     {settlements.map((item) => (
                                         <tr
                                             key={item.id}
-                                            className="hover:bg-neutral-50"
+                                            className="hover:bg-muted"
                                         >
                                             <td className="px-4 py-3">
-                                                <div className="font-medium text-neutral-900">
+                                                <div className="font-medium text-foreground">
                                                     {item.order_number}
                                                 </div>
-                                                <div className="font-mono text-xs text-neutral-500">
+                                                <div className="font-mono text-xs text-muted-foreground">
                                                     {item.provider_ref ?? '-'}
                                                 </div>
                                             </td>
@@ -435,7 +437,7 @@ export default function CodSettlementsPage({
                                                     {STATUS_LABELS[item.status]}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-xs text-neutral-700 uppercase">
+                                            <td className="px-4 py-3 text-xs text-foreground/80 uppercase">
                                                 {item.payment_status}
                                             </td>
                                             <td className="px-4 py-3 text-right font-medium">
@@ -466,7 +468,7 @@ export default function CodSettlementsPage({
                                                                         item,
                                                                     })
                                                                 }
-                                                                className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                                             >
                                                                 Collected
                                                             </button>
@@ -494,7 +496,7 @@ export default function CodSettlementsPage({
                                                                     item,
                                                                 })
                                                             }
-                                                            className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                                         >
                                                             Catat Setoran
                                                         </button>
@@ -510,7 +512,7 @@ export default function CodSettlementsPage({
                                                                         item,
                                                                     })
                                                                 }
-                                                                className="rounded-lg bg-[#7A1C2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#5E1422]"
+                                                                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90"
                                                             >
                                                                 Rekonsiliasi
                                                             </button>
@@ -557,13 +559,13 @@ export default function CodSettlementsPage({
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    className="fixed inset-0 z-50 flex animate-fade items-center justify-center bg-black/40 p-4 backdrop-blur-[3px]"
                 >
                     <form
                         onSubmit={handleSubmitModal}
-                        className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-lg"
+                        className="w-full max-w-md animate-rise space-y-4 rounded-3xl border bg-card p-6 shadow-lift"
                     >
-                        <h2 className="text-base font-semibold text-neutral-900">
+                        <h2 className="text-base font-semibold text-foreground">
                             {activeModal.type === 'collect' &&
                                 'Tandai COD Tertagih (Delivered)'}
                             {activeModal.type === 'fail' &&
@@ -574,7 +576,7 @@ export default function CodSettlementsPage({
                                 'Rekonsiliasi Discrepancy COD'}
                         </h2>
 
-                        <p className="text-xs text-neutral-600">
+                        <p className="text-xs text-muted-foreground">
                             Pesanan{' '}
                             <span className="font-semibold">
                                 {activeModal.item.order_number}
@@ -585,7 +587,7 @@ export default function CodSettlementsPage({
 
                         {(activeModal.type === 'settle' ||
                             activeModal.type === 'reconcile') && (
-                            <label className="flex items-center gap-2 text-sm text-neutral-700">
+                            <label className="flex items-center gap-2 text-sm text-foreground/80">
                                 <input
                                     type="checkbox"
                                     required={activeModal.type === 'reconcile'}
@@ -604,7 +606,7 @@ export default function CodSettlementsPage({
                                 <div>
                                     <label
                                         htmlFor="cod-amount"
-                                        className="block text-xs font-medium text-neutral-700"
+                                        className="block text-xs font-medium text-foreground/80"
                                     >
                                         Nominal (Rp)
                                     </label>
@@ -621,7 +623,7 @@ export default function CodSettlementsPage({
                                         onChange={(e) =>
                                             setAmountInput(e.target.value)
                                         }
-                                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                        className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                     />
                                 </div>
                             )}
@@ -631,7 +633,7 @@ export default function CodSettlementsPage({
                             <div>
                                 <label
                                     htmlFor="cod-ref"
-                                    className="block text-xs font-medium text-neutral-700"
+                                    className="block text-xs font-medium text-foreground/80"
                                 >
                                     Referensi Setoran (Opsional)
                                 </label>
@@ -642,7 +644,7 @@ export default function CodSettlementsPage({
                                     onChange={(e) =>
                                         setReferenceInput(e.target.value)
                                     }
-                                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                 />
                             </div>
                         )}
@@ -651,7 +653,7 @@ export default function CodSettlementsPage({
                             <div>
                                 <label
                                     htmlFor="cod-notes"
-                                    className="block text-xs font-medium text-neutral-700"
+                                    className="block text-xs font-medium text-foreground/80"
                                 >
                                     {activeModal.type === 'fail' &&
                                         'Alasan Gagal / RTS (Wajib)'}
@@ -671,7 +673,7 @@ export default function CodSettlementsPage({
                                     onChange={(e) =>
                                         setNotesInput(e.target.value)
                                     }
-                                    className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+                                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm"
                                 />
                             </div>
                         )}
@@ -681,14 +683,14 @@ export default function CodSettlementsPage({
                                 type="button"
                                 disabled={submitting}
                                 onClick={() => openModal(null)}
-                                className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700"
+                                className="rounded-xl border border-input bg-card px-4 py-2 text-xs font-medium text-foreground/80"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 disabled={submitting}
-                                className="rounded-lg bg-[#7A1C2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#5E1422] disabled:opacity-50"
+                                className="rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50"
                             >
                                 {submitting ? 'Menyimpan...' : 'Simpan'}
                             </button>

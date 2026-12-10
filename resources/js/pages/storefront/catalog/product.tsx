@@ -63,12 +63,13 @@ export default function ProductDetail({
 
             <div className="grid gap-6 md:grid-cols-2">
                 <section aria-label="Foto produk" className="space-y-3">
-                    <div className="aspect-[4/5] overflow-hidden rounded-xl bg-muted">
+                    <div className="aspect-[4/5] overflow-hidden rounded-3xl bg-muted shadow-card">
                         {image ? (
                             <img
+                                key={image.url}
                                 src={image.url}
                                 alt={image.alt}
-                                className="size-full object-cover"
+                                className="size-full animate-fade object-cover"
                             />
                         ) : (
                             <div className="flex size-full items-center justify-center text-muted-foreground">
@@ -87,7 +88,7 @@ export default function ProductDetail({
                                     aria-label={`Lihat foto ${index + 1}`}
                                     aria-pressed={index === activeMedia}
                                     className={cn(
-                                        'size-16 shrink-0 overflow-hidden rounded-md border-2',
+                                        'size-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ease-(--ease-out-expo) hover:-translate-y-0.5',
                                         index === activeMedia
                                             ? 'border-primary'
                                             : 'border-transparent',
@@ -111,11 +112,9 @@ export default function ProductDetail({
                                 {product.category}
                             </p>
                         )}
-                        <h1 className="text-2xl font-semibold">
-                            {product.name}
-                        </h1>
+                        <h1 className="text-3xl font-medium">{product.name}</h1>
                         {selected && (
-                            <p className="text-xl font-semibold text-primary">
+                            <p className="text-2xl font-semibold text-primary">
                                 {rupiah.format(selected.price)}
                             </p>
                         )}
@@ -152,9 +151,9 @@ export default function ProductDetail({
                                                 selected?.size === value
                                             }
                                             className={cn(
-                                                'min-w-11 rounded-md border px-3 py-2 text-sm',
+                                                'min-w-12 rounded-full border bg-card px-4 py-2 text-sm font-medium transition-all duration-300 ease-(--ease-out-expo) hover:border-foreground/40 active:scale-95',
                                                 selected?.size === value &&
-                                                    'border-primary bg-primary text-primary-foreground',
+                                                    'border-primary bg-primary text-primary-foreground shadow-glow',
                                                 option.sold_out &&
                                                     'line-through',
                                             )}
@@ -196,9 +195,9 @@ export default function ProductDetail({
                                                 selected?.color === value
                                             }
                                             className={cn(
-                                                'rounded-md border px-3 py-2 text-sm',
+                                                'rounded-full border bg-card px-4 py-2 text-sm font-medium transition-all duration-300 ease-(--ease-out-expo) hover:border-foreground/40 active:scale-95',
                                                 selected?.color === value &&
-                                                    'border-primary bg-primary text-primary-foreground',
+                                                    'border-primary bg-primary text-primary-foreground shadow-glow',
                                                 option.sold_out &&
                                                     'line-through',
                                             )}

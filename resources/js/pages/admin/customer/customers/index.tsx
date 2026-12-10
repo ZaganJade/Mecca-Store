@@ -34,7 +34,9 @@ export default function AdminCustomerIndex({
 
             <div className="mx-auto w-full max-w-4xl space-y-4 p-4">
                 <div>
-                    <h1 className="text-xl font-semibold">Pelanggan</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        Pelanggan
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         Daftar pelanggan dan agen beserta riwayat order dan
                         catatan layanan.
@@ -76,7 +78,7 @@ export default function AdminCustomerIndex({
                 </form>
 
                 {customers.data.length === 0 ? (
-                    <div className="rounded-xl border bg-card p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
                         <p className="font-medium">Tidak ada pelanggan</p>
                         <p className="text-sm text-muted-foreground">
                             Coba ubah kata kunci atau filter peran.
@@ -88,7 +90,7 @@ export default function AdminCustomerIndex({
                             <li key={customer.id}>
                                 <Link
                                     href={`/admin/customers/${customer.id}`}
-                                    className="block rounded-xl border bg-card p-4 transition hover:border-foreground/20"
+                                    className="block rounded-2xl border bg-card p-4 shadow-card transition hover:border-foreground/20"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="min-w-0">

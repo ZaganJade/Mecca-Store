@@ -48,7 +48,7 @@ export default function CampaignSourceReport({
                         >
                             Kembali ke dashboard
                         </Link>
-                        <h1 className="mt-1 text-xl font-semibold">
+                        <h1 className="mt-1 text-2xl font-medium md:text-3xl">
                             Sumber campaign
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -91,7 +91,7 @@ export default function CampaignSourceReport({
                     aria-label="Ringkasan sumber campaign"
                     className="grid grid-cols-2 gap-3"
                 >
-                    <div className="rounded-xl border bg-card p-4">
+                    <div className="rounded-2xl border bg-card p-4 shadow-card">
                         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Order diakui
                         </p>
@@ -99,7 +99,7 @@ export default function CampaignSourceReport({
                             {number.format(totals.orders)}
                         </p>
                     </div>
-                    <div className="rounded-xl border bg-card p-4">
+                    <div className="rounded-2xl border bg-card p-4 shadow-card">
                         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Omzet
                         </p>
@@ -112,7 +112,7 @@ export default function CampaignSourceReport({
                     </div>
                 </section>
 
-                <section className="rounded-xl border bg-card p-4">
+                <section className="rounded-2xl border bg-card p-4 shadow-card">
                     <h2 className="text-sm font-semibold">Per sumber</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
                         Order tanpa parameter UTM atau attribution masuk

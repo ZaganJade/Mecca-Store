@@ -40,7 +40,7 @@ function Row({
 /** Snapshot profit dari server (FR-031); angka tidak dihitung di client. */
 export function OrderProfitCard({ profit }: { profit: OrderProfit }) {
     return (
-        <section className="space-y-3 rounded-xl border bg-card p-4 text-sm">
+        <section className="space-y-3 rounded-2xl border bg-card p-4 text-sm shadow-card">
             <div className="flex items-center justify-between">
                 <h2 className="font-semibold">Contribution profit</h2>
                 {!profit.is_complete && (

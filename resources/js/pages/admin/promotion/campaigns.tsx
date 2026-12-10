@@ -43,7 +43,9 @@ export default function Campaigns({
         <>
             <Head title="Campaign manual" />
             <div className="mx-auto w-full max-w-3xl space-y-5 p-4">
-                <h1 className="text-xl font-semibold">Campaign manual</h1>
+                <h1 className="text-2xl font-medium md:text-3xl">
+                    Campaign manual
+                </h1>
                 {api_enabled ? (
                     <section className="space-y-1 rounded-xl border p-4">
                         <h2 className="font-medium">

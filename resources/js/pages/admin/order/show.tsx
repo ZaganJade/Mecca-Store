@@ -38,7 +38,7 @@ export default function AdminOrderShow({
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className="text-2xl font-medium md:text-3xl">
                             {order.order_number}
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -72,7 +72,7 @@ export default function AdminOrderShow({
                 )}
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <section className="rounded-xl border bg-card p-4 lg:col-span-2">
+                    <section className="rounded-2xl border bg-card p-4 shadow-card lg:col-span-2">
                         <h2 className="mb-1 text-sm font-semibold">
                             Isi pesanan
                         </h2>
@@ -83,7 +83,7 @@ export default function AdminOrderShow({
                     </section>
 
                     <div className="space-y-4">
-                        <section className="space-y-1 rounded-xl border bg-card p-4 text-sm">
+                        <section className="space-y-1 rounded-2xl border bg-card p-4 text-sm shadow-card">
                             <h2 className="mb-2 font-semibold">Pelanggan</h2>
                             <p className="font-medium">{order.customer_name}</p>
                             <p>{order.customer_email}</p>
@@ -102,7 +102,7 @@ export default function AdminOrderShow({
                             </p>
                         </section>
 
-                        <section className="rounded-xl border bg-card p-4">
+                        <section className="rounded-2xl border bg-card p-4 shadow-card">
                             <h2 className="mb-3 text-sm font-semibold">
                                 Riwayat status
                             </h2>

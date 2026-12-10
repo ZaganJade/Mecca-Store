@@ -17,7 +17,7 @@ export default function ReturnReviews({
         <>
             <Head title="Review retur" />
             <div className="mx-auto max-w-3xl space-y-4">
-                <h1 className="text-2xl font-semibold">Review retur</h1>
+                <h1 className="text-3xl font-medium">Review retur</h1>
                 <div className="grid gap-2">
                     <Label htmlFor="return-status">Filter status</Label>
                     <select
@@ -47,7 +47,7 @@ export default function ReturnReviews({
                 </div>
                 {loading && <p role="status">Memuat retur…</p>}
                 {returns.data.length === 0 && (
-                    <p className="rounded-xl border border-dashed p-6 text-sm">
+                    <p className="rounded-2xl border border-dashed p-6 text-sm">
                         Belum ada retur dengan filter ini.
                     </p>
                 )}
@@ -56,7 +56,7 @@ export default function ReturnReviews({
                         <Link
                             key={item.return_number}
                             href={`/admin/returns/${item.return_number}`}
-                            className="block space-y-2 rounded-xl border bg-card p-4"
+                            className="block space-y-2 rounded-2xl border bg-card p-4 shadow-card"
                         >
                             <h2 className="font-medium break-words">
                                 {item.return_number}

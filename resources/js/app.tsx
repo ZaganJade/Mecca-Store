@@ -15,7 +15,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
-                return null;
+                return StorefrontLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('storefront/'):
@@ -38,7 +38,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#7A1C2E',
     },
 });
 

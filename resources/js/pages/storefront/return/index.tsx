@@ -6,12 +6,12 @@ export default function Returns({ returns }: { returns: ReturnList }) {
         <>
             <Head title="Retur saya" />
             <div className="mx-auto max-w-2xl space-y-4">
-                <h1 className="text-2xl font-semibold">Retur saya</h1>
+                <h1 className="text-3xl font-medium">Retur saya</h1>
                 <Link href="/orders" className="text-sm underline">
                     Lihat pesanan
                 </Link>
                 {returns.data.length === 0 && (
-                    <p className="rounded-xl border border-dashed p-6 text-sm">
+                    <p className="rounded-2xl border border-dashed p-6 text-sm">
                         Belum ada pengajuan retur. Ajukan dari detail pesanan
                         yang sudah terkirim.
                     </p>

@@ -36,15 +36,15 @@ function ProductCard({ product }: { product: CatalogProduct }) {
         <li>
             <Link
                 href={product.url}
-                className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="group lift flex h-full flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground shadow-card hover:border-primary/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-                <div className="aspect-[4/5] w-full overflow-hidden bg-muted">
+                <div className="relative m-1.5 aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-muted">
                     {product.image_url ? (
                         <img
                             src={product.image_url}
                             alt={product.name}
                             loading="lazy"
-                            className="size-full object-cover transition duration-300 group-hover:scale-105"
+                            className="size-full object-cover transition duration-700 ease-(--ease-out-expo) group-hover:scale-[1.06]"
                         />
                     ) : (
                         <div className="flex size-full items-center justify-center text-muted-foreground">
@@ -55,14 +55,14 @@ function ProductCard({ product }: { product: CatalogProduct }) {
                         </div>
                     )}
                 </div>
-                <div className="flex flex-1 flex-col gap-1 p-3">
-                    <p className="text-xs text-muted-foreground">
+                <div className="flex flex-1 flex-col gap-1 px-3 pt-2 pb-3.5">
+                    <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
                         {product.category_name}
                     </p>
                     <h2 className="line-clamp-2 text-sm font-medium">
                         {product.name}
                     </h2>
-                    <p className="mt-auto pt-1 text-sm font-semibold text-primary">
+                    <p className="mt-auto pt-1.5 text-[15px] font-semibold text-primary">
                         {formatRupiah(product.price)}
                     </p>
                 </div>
@@ -80,13 +80,13 @@ function ProductGridSkeleton() {
             {Array.from({ length: 6 }).map((_, index) => (
                 <li
                     key={index}
-                    className="overflow-hidden rounded-xl border bg-card"
+                    className="overflow-hidden rounded-2xl border bg-card shadow-card"
                 >
-                    <div className="aspect-[4/5] animate-pulse bg-muted" />
+                    <div className="skeleton aspect-[4/5]" />
                     <div className="space-y-2 p-3">
-                        <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
-                        <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
-                        <div className="h-4 w-2/5 animate-pulse rounded bg-muted" />
+                        <div className="skeleton h-3 w-1/2 rounded-md" />
+                        <div className="skeleton h-4 w-4/5 rounded-md" />
+                        <div className="skeleton h-4 w-2/5 rounded-md" />
                     </div>
                 </li>
             ))}
@@ -186,7 +186,7 @@ export default function CatalogIndex({
 
             <div className="space-y-5">
                 <header className="space-y-1">
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-3xl font-medium">
                         Katalog Danis Boutique
                     </h1>
                     <p className="text-sm text-muted-foreground">
@@ -204,7 +204,7 @@ export default function CatalogIndex({
 
                 <section
                     aria-label="Cari dan filter produk"
-                    className="space-y-3 rounded-xl border bg-card p-3 shadow-sm sm:p-4"
+                    className="space-y-3 rounded-2xl border bg-card p-3 shadow-card sm:p-4"
                 >
                     <form onSubmit={submitSearch} className="flex gap-2">
                         <label htmlFor="catalog-search" className="sr-only">
@@ -253,7 +253,7 @@ export default function CatalogIndex({
                                 onChange={(event) =>
                                     changeCategory(event.target.value)
                                 }
-                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                                className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                                 <option value="">Semua kategori</option>
                                 {categories.map((item) => (
@@ -280,7 +280,7 @@ export default function CatalogIndex({
                                         event.target.value as CatalogSort,
                                     )
                                 }
-                                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                                className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                             >
                                 {sort_options.map((option) => (
                                     <option
@@ -326,7 +326,7 @@ export default function CatalogIndex({
                     {loading && products.length === 0 ? (
                         <ProductGridSkeleton />
                     ) : products.length === 0 ? (
-                        <div className="rounded-xl border border-dashed bg-card p-6 text-center sm:p-10">
+                        <div className="rounded-2xl border border-dashed bg-card p-6 text-center sm:p-10">
                             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                                 <SlidersHorizontal
                                     className="size-6"
@@ -357,7 +357,7 @@ export default function CatalogIndex({
                             </Button>
                         </div>
                     ) : (
-                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        <ul className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                             {products.map((product) => (
                                 <ProductCard
                                     key={product.id}
@@ -370,7 +370,7 @@ export default function CatalogIndex({
                     {pagination.total > 0 && (
                         <nav
                             aria-label="Navigasi halaman katalog"
-                            className="flex flex-col items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm sm:flex-row"
+                            className="flex flex-col items-center justify-between gap-2 rounded-2xl border bg-card p-3 text-sm shadow-card sm:flex-row"
                         >
                             <p className="text-xs text-muted-foreground">
                                 Menampilkan {pagination.from ?? 0}–

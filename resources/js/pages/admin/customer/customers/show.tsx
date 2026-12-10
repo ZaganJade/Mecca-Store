@@ -54,7 +54,9 @@ export default function AdminCustomerShow({
                     >
                         Kembali ke daftar pelanggan
                     </Link>
-                    <h1 className="text-xl font-semibold">{customer.name}</h1>
+                    <h1 className="text-2xl font-medium md:text-3xl">
+                        {customer.name}
+                    </h1>
                     <p className="text-sm text-muted-foreground">
                         {customer.email}
                         {customer.phone ? ` · ${customer.phone}` : ''} ·{' '}
@@ -66,7 +68,7 @@ export default function AdminCustomerShow({
                     <h2 className="font-medium">Riwayat order</h2>
 
                     {orders.length === 0 ? (
-                        <div className="rounded-xl border bg-card p-6 text-center">
+                        <div className="rounded-2xl border bg-card p-6 text-center shadow-card">
                             <p className="font-medium">Belum ada order</p>
                             <p className="text-sm text-muted-foreground">
                                 Pelanggan ini belum pernah menyelesaikan
@@ -78,7 +80,7 @@ export default function AdminCustomerShow({
                             {orders.map((order) => (
                                 <li
                                     key={order.order_number}
-                                    className="rounded-xl border bg-card p-3 text-sm"
+                                    className="rounded-2xl border bg-card p-3 text-sm shadow-card"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <p className="font-medium">
@@ -104,7 +106,7 @@ export default function AdminCustomerShow({
 
                     <form
                         onSubmit={submit}
-                        className="space-y-3 rounded-xl border bg-card p-4"
+                        className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <div className="grid gap-1.5">
                             <Label htmlFor="note">Catatan baru</Label>
@@ -146,7 +148,7 @@ export default function AdminCustomerShow({
                     </form>
 
                     {notes.data.length === 0 ? (
-                        <div className="rounded-xl border bg-card p-6 text-center">
+                        <div className="rounded-2xl border bg-card p-6 text-center shadow-card">
                             <p className="text-sm text-muted-foreground">
                                 Belum ada catatan layanan.
                             </p>
@@ -156,7 +158,7 @@ export default function AdminCustomerShow({
                             {notes.data.map((note) => (
                                 <li
                                     key={note.id}
-                                    className="rounded-xl border bg-card p-3 text-sm"
+                                    className="rounded-2xl border bg-card p-3 text-sm shadow-card"
                                 >
                                     <p>{note.note}</p>
                                     <p className="mt-1 text-muted-foreground">

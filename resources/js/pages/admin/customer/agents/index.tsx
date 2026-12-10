@@ -20,7 +20,9 @@ export default function AgentsIndex({
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold">Agen</h1>
+                        <h1 className="text-2xl font-medium md:text-3xl">
+                            Agen
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Pengajuan, status, dan level agen.
                         </p>
@@ -49,11 +51,11 @@ export default function AgentsIndex({
                 </div>
 
                 {agents.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                         Belum ada agen dengan status ini.
                     </div>
                 ) : (
-                    <ul className="divide-y rounded-xl border bg-card">
+                    <ul className="divide-y rounded-2xl border bg-card shadow-card">
                         {agents.map((agent) => (
                             <li key={agent.id}>
                                 <Link
