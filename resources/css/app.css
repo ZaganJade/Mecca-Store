@@ -341,8 +341,9 @@
     /* Permukaan kaca untuk header dan navigasi mengambang. */
     .glass {
         background: color-mix(in oklch, var(--background) 78%, transparent);
+        /* Prefix -webkit- ditambahkan otomatis saat build; menulisnya manual membuat
+           deklarasi standar terbuang sehingga Chrome/Android tidak mem-blur sama sekali. */
         backdrop-filter: saturate(1.6) blur(16px);
-        -webkit-backdrop-filter: saturate(1.6) blur(16px);
     }
 
     /* Kartu interaktif: terangkat halus saat disorot. */
