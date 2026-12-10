@@ -50,6 +50,10 @@ final class EloquentReturnableOrders implements ReturnableOrders
                 'quantity' => $item->quantity, 'unit_price' => $item->unit_price, 'discount_amount' => $item->discount_amount,
                 'line_total' => $item->line_total,
             ])->all()),
+            $order->customer_name,
+            $order->customer_email,
+            $order->customer_phone,
+            $order->shipping_address ?? [],
         );
     }
 }

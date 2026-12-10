@@ -10,7 +10,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 /**
  * Barang retur selesai diinspeksi admin gudang (AD-12, FR-036).
  *
- * Konsumen: Inventory menambah stok hanya bila hasil inspeksi `layak`
+ * Konsumen: Inventory menambah stok hanya bila hasil inspeksi `resellable`
  * (BRULE-21), Notification memberi tahu pelanggan (Story 12.x).
  * Listener wajib idempotent terhadap `eventId`, dan `inspectionId` unik per inspeksi
  * sehingga restock tidak pernah dobel walau event dikirim ulang.

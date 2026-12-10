@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $return_id
  * @property string $return_number
  * @property string $origin_order_number
+ * @property int|null $replacement_order_id
  * @property string|null $replacement_order_number
  * @property string|null $replacement_shipment_number
  * @property string|null $movement_reference
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'return_id',
     'return_number',
     'origin_order_number',
+    'replacement_order_id',
     'replacement_order_number',
     'replacement_shipment_number',
     'movement_reference',
