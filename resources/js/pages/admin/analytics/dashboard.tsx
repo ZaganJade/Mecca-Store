@@ -7,7 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/admin-layout';
 import { cn } from '@/lib/utils';
-import type { CampaignSource, Kpi, TopProduct } from '@/types/analytics';
+import type {
+    CampaignSource,
+    Kpi,
+    MetricDefinition,
+    TopProduct,
+} from '@/types/analytics';
 
 const rupiah = new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -73,6 +78,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
 
 export default function AnalyticsDashboard({
     period,
+    metric_definition,
     kpis,
     stock,
     returns,
@@ -80,6 +86,7 @@ export default function AnalyticsDashboard({
     campaign_sources,
 }: {
     period: { from: string; to: string };
+    metric_definition?: MetricDefinition;
     kpis: Kpi[];
     stock: { low: number; out: number };
     returns: number | null;
@@ -264,6 +271,23 @@ export default function AnalyticsDashboard({
                         </ul>
                     )}
                 </section>
+
+                {metric_definition && (
+                    <section
+                        aria-label="Definisi metrik"
+                        className="rounded-xl border bg-muted/30 p-4 text-xs text-muted-foreground"
+                    >
+                        <p className="font-medium text-foreground">
+                            Definisi metrik ({metric_definition.timezone})
+                        </p>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                            <li>{metric_definition.recognition_basis}</li>
+                            <li>{metric_definition.shipping_treatment}</li>
+                            <li>{metric_definition.refund_treatment}</li>
+                            <li>{metric_definition.disclaimer}</li>
+                        </ul>
+                    </section>
+                )}
             </div>
         </>
     );

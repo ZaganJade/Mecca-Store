@@ -48,3 +48,10 @@ export type ReportExport = {
     expires_at_display: string | null;
     download_url: string | null;
 };
+export type MetricDefinition = {
+    timezone: string;
+    recognition_basis: string;
+    shipping_treatment: string;
+    refund_treatment: string;
+    disclaimer: string;
+};

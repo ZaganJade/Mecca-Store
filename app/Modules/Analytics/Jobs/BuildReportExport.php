@@ -73,10 +73,18 @@ final class BuildReportExport implements JobFailureReference, ShouldQueue
 
             $rows = 0;
 
-            foreach ($this->rows($snapshot, $export->requester?->role === UserRole::Owner) as $row) {
+            // <-- PERUBAHAN 1: mulai sini
+            $periodLabel = sprintf(
+                '%s s/d %s (Asia/Jakarta)',
+                $export->period_from->format('Y-m-d'),
+                $export->period_to->format('Y-m-d'),
+            );
+
+            foreach ($this->rows($snapshot, $export->requester?->role === UserRole::Owner, $periodLabel) as $row) {
                 fputcsv($handle, array_map(self::safeCsvValue(...), $row), escape: '\\');
                 $rows++;
             }
+            // <-- PERUBAHAN 1: sampai sini
 
             rewind($handle);
             $csv = (string) stream_get_contents($handle);
@@ -125,15 +133,21 @@ final class BuildReportExport implements JobFailureReference, ShouldQueue
     }
 
     /**
-     * Baris CSV: ringkasan KPI, lalu produk teratas dan sumber campaign.
+     * Baris CSV: metadata filter/definisi, ringkasan KPI, produk teratas, dan sumber campaign.
      *
      * @return list<list<int|string>>
      */
-    private function rows(KpiSnapshot $snapshot, bool $includeProfit): array
+    // <-- PERUBAHAN 2: seluruh method rows()
+    private function rows(KpiSnapshot $snapshot, bool $includeProfit, string $periodLabel): array
     {
         $rows = [
             ['Bagian', 'Kunci', 'Label', 'Nilai'],
+            ['definisi', 'period', 'Periode filter', $periodLabel],
+            ['definisi', 'recognition', 'Basis pengakuan', 'Online paid (paid_at) & COD settled (settled_at); shipping charged terpisah'],
+            ['definisi', 'disclaimer', 'Catatan', 'Metrik operasional (estimate), bukan laporan akuntansi formal (BRULE-30)'],
             ['ringkasan', 'revenue', 'Omzet operasional', $snapshot->revenue],
+            ['ringkasan', 'refund_item_amount', 'Refund bagian item periode ini', $snapshot->refundItemAmount],
+            ['ringkasan', 'net_revenue', 'Omzet bersih', $snapshot->netRevenue()],
             ['ringkasan', 'shipping_revenue', 'Ongkir dibayar pelanggan', $snapshot->shippingRevenue],
             ['ringkasan', 'order_count', 'Order diakui', $snapshot->orderCount],
             ['ringkasan', 'average_order_value', 'AOV', $snapshot->averageOrderValue],
@@ -141,6 +155,8 @@ final class BuildReportExport implements JobFailureReference, ShouldQueue
 
         if ($includeProfit) {
             $rows[] = ['ringkasan', 'hpp_total', 'HPP / COGS', $snapshot->hppTotal];
+            $rows[] = ['ringkasan', 'store_shipping_cost', 'Biaya ongkir toko', $snapshot->storeShippingCost];
+            $rows[] = ['ringkasan', 'payment_fee_total', 'Payment fee', $snapshot->paymentFeeTotal];
             $rows[] = ['ringkasan', 'contribution_profit', 'Contribution profit', $snapshot->contributionProfit];
             $rows[] = ['ringkasan', 'profit_complete', 'Profit lengkap', $snapshot->profitComplete ? 'ya' : 'tidak'];
         }

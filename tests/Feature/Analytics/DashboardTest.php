@@ -63,7 +63,7 @@ it('AC-14.1 shows the operational KPIs from the metric dictionary', function () 
                 ->where('top_products.0.sku', 'LTC-MOSS-M')
                 ->where('top_products.0.quantity', 2)
                 ->where('campaign_sources.0.source', 'Direct/Unknown')
-                ->where('returns', null);
+                ->where('returns', 0);
 
             expect(kpi($page, 'revenue')['value'])->toBe(270_000)
                 ->and(kpi($page, 'orders')['value'])->toBe(1)

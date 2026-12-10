@@ -36,13 +36,36 @@ class DashboardController extends Controller
 
         $change = fn (int $now, int $before): ?int => $before === 0 ? null : intdiv(($now - $before) * 10_000, $before);
 
+        $revenueHint = $current->refundItemAmount > 0
+            ? 'Omzet bersih Rp '.number_format($current->netRevenue(), 0, ',', '.')
+                .' (refund item Rp '.number_format($current->refundItemAmount, 0, ',', '.').'); '
+                .'ongkir dibayar pelanggan Rp '.number_format($current->shippingRevenue, 0, ',', '.')
+            : 'Tanpa ongkir; ongkir dibayar pelanggan Rp '.number_format($current->shippingRevenue, 0, ',', '.');
+
+        $hppHint = null;
+        $profitHint = null;
+
+        if (! $current->profitComplete) {
+            $hppHint = $current->hppIncompleteCount > 0 ? 'Estimate — HPP incomplete' : 'Estimate';
+            $profitHint = $current->hppIncompleteCount > 0
+                ? 'Estimate — HPP incomplete / sebagian biaya belum lengkap'
+                : 'Estimate, sebagian biaya belum lengkap';
+        }
+
         return Inertia::render('admin/analytics/dashboard', [
             'period' => ['from' => $from, 'to' => $to],
+            'metric_definition' => [
+                'timezone' => 'Asia/Jakarta (WIB)',
+                'recognition_basis' => 'Online paid (paid_at) & COD settled (settled_at)',
+                'shipping_treatment' => 'Shipping charged dipisah dari omzet operasional',
+                'refund_treatment' => 'Refund succeeded dikurangkan pada periode refund berhasil',
+                'disclaimer' => 'Metrik operasional (estimate), bukan laporan akuntansi formal (BRULE-30).',
+            ],
             'kpis' => array_values(array_filter([
                 [
                     'key' => 'revenue', 'label' => 'Omzet operasional', 'value' => $current->revenue, 'format' => 'rupiah',
                     'change_bps' => $change($current->revenue, $previous->revenue),
-                    'hint' => 'Tanpa ongkir; ongkir dibayar pelanggan '.number_format($current->shippingRevenue, 0, ',', '.'),
+                    'hint' => $revenueHint,
                     'drill_url' => route('admin.orders.index', ['from' => $from, 'to' => $to]),
                 ],
                 [
@@ -54,19 +77,19 @@ class DashboardController extends Controller
                 [
                     'key' => 'aov', 'label' => 'AOV', 'value' => $current->averageOrderValue, 'format' => 'rupiah',
                     'change_bps' => $change($current->averageOrderValue, $previous->averageOrderValue),
-                    'hint' => 'Rata-rata per order, tanpa ongkir',
+                    'hint' => 'Rata-rata per order diakui, tanpa ongkir',
                     'drill_url' => null,
                 ],
                 $isOwner ? [
                     'key' => 'hpp', 'label' => 'HPP / COGS', 'value' => $current->hppTotal, 'format' => 'rupiah',
                     'change_bps' => $change($current->hppTotal, $previous->hppTotal),
-                    'hint' => $current->profitComplete ? null : 'Estimate',
+                    'hint' => $hppHint,
                     'drill_url' => route('admin.hpp.index'),
                 ] : null,
                 $isOwner ? [
                     'key' => 'profit', 'label' => 'Contribution profit', 'value' => $current->contributionProfit, 'format' => 'rupiah',
                     'change_bps' => $change($current->contributionProfit, $previous->contributionProfit),
-                    'hint' => $current->profitComplete ? null : 'Estimate, sebagian biaya belum lengkap',
+                    'hint' => $profitHint,
                     'drill_url' => route('admin.orders.index', ['from' => $from, 'to' => $to]),
                 ] : null,
             ])),

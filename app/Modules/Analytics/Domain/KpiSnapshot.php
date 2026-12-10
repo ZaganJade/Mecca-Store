@@ -21,5 +21,16 @@ final readonly class KpiSnapshot
         public ?int $returns,
         public array $topProducts,
         public array $campaignSources,
+        public int $refundItemAmount = 0,
+        public ?int $netRevenue = null,
+        public int $storeShippingCost = 0,
+        public int $paymentFeeTotal = 0,
+        public int $otherCostsTotal = 0,
+        public int $hppIncompleteCount = 0,
     ) {}
+
+    public function netRevenue(): int
+    {
+        return $this->netRevenue ?? ($this->revenue - $this->refundItemAmount);
+    }
 }
