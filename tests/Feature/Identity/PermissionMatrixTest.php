@@ -38,8 +38,10 @@ it('AC-15.2 owner mencabut permission admin dan server menolak aksinya', functio
     grantAdmin($owner, $everythingButOrders);
 
     $this->actingAs($admin)->get(route('admin.orders.index'))->assertForbidden();
+    $this->actingAs($admin)->get(route('admin.returns.index'))->assertForbidden();
     $this->actingAs($admin)->get(route('admin.stock.index'))->assertOk();
     $this->actingAs($owner)->get(route('admin.orders.index'))->assertOk();
+    $this->actingAs($owner)->get(route('admin.returns.index'))->assertOk();
     $this->assertDatabaseHas('activity_logs', [
         'action' => 'identity.permissions_changed',
         'object_type' => 'role',

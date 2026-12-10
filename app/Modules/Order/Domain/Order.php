@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string $order_number
  * @property string|null $invoice_number
+ * @property OrderKind $kind
  * @property int|null $customer_id
  * @property string $customer_name
  * @property string $customer_email
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $placed_at
  */
 #[Fillable([
-    'order_number', 'invoice_number', 'customer_id', 'customer_name', 'customer_email', 'customer_phone',
+    'order_number', 'invoice_number', 'kind', 'customer_id', 'customer_name', 'customer_email', 'customer_phone',
     'shipping_address', 'payment_method', 'status', 'held_from', 'subtotal',
     'discount_total', 'shipping_fee', 'total', 'expires_at', 'placed_at',
     'source', 'medium', 'campaign', 'referral', 'voucher_codes',
@@ -68,6 +69,7 @@ class Order extends Model
             'shipping_snapshot' => 'array',
             'voucher_codes' => 'array',
             'payment_method' => PaymentMethod::class,
+            'kind' => OrderKind::class,
             'status' => OrderStatus::class,
             'held_from' => OrderStatus::class,
             'subtotal' => 'integer',

@@ -5,9 +5,12 @@ namespace App\Modules\Return\Domain;
 use App\Models\User;
 use App\Modules\Catalog\Domain\ProductVariant;
 use Carbon\CarbonInterface;
+use Database\Factories\ReturnInspectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
 
 /**
  * Hasil inspeksi barang retur (FR-036). Satu baris per SKU yang diperiksa.
@@ -15,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $return_id
+ * @property int|null $return_item_id
+ * @property string|null $event_id
  * @property string $return_number
  * @property int $product_variant_id
  * @property int $quantity
@@ -25,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'return_id',
+    'return_item_id',
+    'event_id',
     'return_number',
     'product_variant_id',
     'quantity',
@@ -34,6 +41,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class ReturnInspection extends Model
 {
+    /** @use HasFactory<ReturnInspectionFactory> */
+    use HasFactory;
+
+    protected static function newFactory(): ReturnInspectionFactory
+    {
+        return ReturnInspectionFactory::new();
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(fn () => throw new LogicException('Hasil inspeksi bersifat append-only.'));
+        static::deleting(fn () => throw new LogicException('Hasil inspeksi bersifat append-only.'));
+    }
+
     /**
      * @return array<string, string>
      */

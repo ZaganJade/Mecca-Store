@@ -1,20 +1,26 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { ReturnConfirmation } from '@/components/returns/return-confirmation';
+import { ReturnDetails } from '@/components/returns/return-details';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { ReturnCase } from '@/types/returns';
-
-const date = (value: string) =>
-    new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: 'Asia/Jakarta',
-    }).format(new Date(value));
 
 export default function ShowReturn({
     return_case: item,
 }: {
     return_case: ReturnCase;
 }) {
-    const page = usePage();
-    const flash = page.props.flash as { success?: string } | undefined;
+    const reply = useForm({ reason: '', photos: [] as File[] });
+    const ship = useForm({ confirmed: true, awb: '' });
+    const cancel = useForm({ confirmed: true });
+    const [confirmation, setConfirmation] = useState<'ship' | 'cancel' | null>(
+        null,
+    );
+    const base = `/returns/${item.return_number}`;
+    const processing = ship.processing || cancel.processing;
+
     return (
         <>
             <Head title={`Retur ${item.return_number}`} />
@@ -22,94 +28,152 @@ export default function ShowReturn({
                 <Link href="/returns" className="text-sm underline">
                     Semua retur saya
                 </Link>
-                <h1 className="text-lg font-semibold break-words">
-                    {item.return_number}
-                </h1>
-                <p
-                    role="status"
-                    className="rounded-xl border bg-primary/5 p-4 font-medium text-primary"
-                >
-                    ◷ {item.status_label}
-                </p>
-                {flash?.success && <p role="status">{flash.success}</p>}
-                {Object.values(page.props.errors ?? {}).map((error, index) => (
-                    <p
-                        role="alert"
-                        key={index}
-                        className="text-sm text-destructive"
-                    >
-                        {error}
-                    </p>
-                ))}
-                <section className="space-y-2 rounded-xl border bg-card p-4">
-                    <h2 className="font-semibold">Pengajuan</h2>
-                    <p className="text-sm break-words whitespace-pre-wrap">
-                        {item.reason}
-                    </p>
-                    <p className="text-sm">
-                        Permintaan:{' '}
-                        {item.requested_resolution === 'replacement'
-                            ? 'Barang pengganti'
-                            : 'Refund'}
-                    </p>
-                    {item.items.map((line) => (
-                        <p key={line.id} className="text-sm break-words">
-                            {line.name} · {line.sku} · {line.quantity} pcs
-                        </p>
-                    ))}
-                    {item.decision_reason && (
-                        <p className="text-sm whitespace-pre-wrap">
-                            Catatan toko: {item.decision_reason}
-                        </p>
-                    )}
-                </section>
-                <section className="space-y-3 rounded-xl border bg-card p-4">
-                    <h2 className="font-semibold">Bukti privat</h2>
-                    <div className="grid grid-cols-2 gap-3">
-                        {item.evidence.map((evidence, index) =>
-                            evidence.url ? (
-                                <a
-                                    key={evidence.id}
-                                    href={evidence.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                >
-                                    <img
-                                        src={evidence.url}
-                                        alt={`Foto bukti retur ${index + 1}`}
-                                        className="aspect-square w-full rounded-lg object-cover"
-                                    />
-                                </a>
-                            ) : (
-                                <p key={evidence.id} className="text-sm">
-                                    Bukti tersimpan privat. Akses tautan belum
-                                    dikonfigurasi.
+                <ReturnDetails item={item}>
+                    {item.actions.reply && (
+                        <form
+                            className="space-y-3 rounded-xl border bg-card p-4"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                reply.post(`${base}/reply`, {
+                                    forceFormData: true,
+                                    onSuccess: () => reply.reset(),
+                                });
+                            }}
+                        >
+                            <h2 className="font-semibold">
+                                Lengkapi informasi
+                            </h2>
+                            <p className="text-sm break-words">
+                                {item.decision_reason}
+                            </p>
+                            <Label htmlFor="reply-reason">
+                                Penjelasan tambahan
+                            </Label>
+                            <textarea
+                                id="reply-reason"
+                                className="min-h-24 w-full rounded-md border bg-background p-3"
+                                value={reply.data.reason}
+                                onChange={(event) =>
+                                    reply.setData('reason', event.target.value)
+                                }
+                                maxLength={2000}
+                            />
+                            <Label htmlFor="reply-photos">
+                                Foto tambahan (opsional)
+                            </Label>
+                            <Input
+                                id="reply-photos"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                onChange={(event) =>
+                                    reply.setData(
+                                        'photos',
+                                        Array.from(event.target.files ?? []),
+                                    )
+                                }
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Maksimal {item.upload_limits.max_files} foto
+                                secara keseluruhan · {item.upload_limits.max_mb}{' '}
+                                MB per foto. Tambahkan penjelasan atau foto
+                                baru.
+                            </p>
+                            {reply.progress && (
+                                <p role="status" className="text-sm">
+                                    Mengunggah {reply.progress.percentage}%
                                 </p>
-                            ),
-                        )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                        Tautan bukti berumur pendek dan tetap memerlukan izin
-                        akun.
-                    </p>
-                </section>
-                <section className="rounded-xl border bg-card p-4">
-                    <h2 className="mb-3 font-semibold">Perjalanan retur</h2>
-                    <ol className="space-y-3">
-                        {item.history.map((entry, index) => (
-                            <li
-                                key={index}
-                                className="border-l-2 border-primary pl-3 text-sm"
+                            )}
+                            <Button
+                                className="min-h-11 w-full"
+                                disabled={
+                                    reply.processing ||
+                                    (!reply.data.reason.trim() &&
+                                        reply.data.photos.length === 0)
+                                }
                             >
-                                <p>{entry.status_label}</p>
-                                <p className="text-xs text-muted-foreground">
-                                    {date(entry.occurred_at)} WIB
-                                </p>
-                                {entry.reason && <p>{entry.reason}</p>}
-                            </li>
-                        ))}
-                    </ol>
-                </section>
+                                {reply.processing
+                                    ? 'Mengirim…'
+                                    : 'Kirim informasi tambahan'}
+                            </Button>
+                        </form>
+                    )}
+                    {item.actions.ship_back && (
+                        <form
+                            className="space-y-3 rounded-xl border bg-card p-4"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                setConfirmation('ship');
+                            }}
+                        >
+                            <h2 className="font-semibold">
+                                Kirim barang kembali
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Gunakan alamat dan petunjuk pengiriman balik
+                                dari toko.
+                            </p>
+                            <Label htmlFor="return-awb">
+                                Resi pengiriman balik
+                            </Label>
+                            <Input
+                                id="return-awb"
+                                required
+                                maxLength={150}
+                                value={ship.data.awb}
+                                onChange={(event) =>
+                                    ship.setData('awb', event.target.value)
+                                }
+                            />
+                            <Button
+                                className="min-h-11 w-full"
+                                disabled={processing}
+                            >
+                                {ship.processing
+                                    ? 'Menyimpan…'
+                                    : 'Simpan resi kirim balik'}
+                            </Button>
+                        </form>
+                    )}
+                    {item.actions.cancel && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11"
+                            disabled={processing}
+                            onClick={() => setConfirmation('cancel')}
+                        >
+                            Batalkan pengajuan
+                        </Button>
+                    )}
+                </ReturnDetails>
+                <ReturnConfirmation
+                    open={confirmation !== null}
+                    onOpenChange={(open) => {
+                        if (!open) setConfirmation(null);
+                    }}
+                    processing={processing}
+                    title={
+                        confirmation === 'ship'
+                            ? 'Simpan resi kirim balik?'
+                            : 'Batalkan pengajuan retur?'
+                    }
+                    summary={
+                        confirmation === 'ship'
+                            ? `Resi ${ship.data.awb}. Pengajuan tidak bisa dibatalkan setelah dikirim balik.`
+                            : 'Pengajuan ini akan berstatus Dibatalkan; tindakan ini tidak bisa diurungkan.'
+                    }
+                    onConfirm={() => {
+                        const options = {
+                            preserveScroll: true,
+                            onFinish: () => setConfirmation(null),
+                        };
+                        if (confirmation === 'ship')
+                            ship.post(`${base}/ship-back`, options);
+                        if (confirmation === 'cancel')
+                            cancel.post(`${base}/cancel`, options);
+                    }}
+                />
             </div>
         </>
     );

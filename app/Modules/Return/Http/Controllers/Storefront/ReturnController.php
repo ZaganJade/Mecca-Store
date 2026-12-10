@@ -10,6 +10,7 @@ use App\Modules\Return\Actions\SubmitReturn;
 use App\Modules\Return\Domain\ReturnCase;
 use App\Modules\Return\Http\Resources\ReturnCaseResource;
 use App\Modules\Return\Http\Resources\ReturnFormResource;
+use App\Modules\Return\Http\Resources\ReturnListResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ class ReturnController extends Controller
     {
         return Inertia::render('storefront/return/index', [
             'returns' => ReturnCase::query()->where('customer_id', $request->user()->id)->latest('id')->paginate(10)->through(
-                fn (ReturnCase $case): array => ['return_number' => $case->return_number, 'status_label' => $case->status->label()]
+                fn (ReturnCase $case): array => (new ReturnListResource($case))->resolve($request)
             ),
         ]);
     }
@@ -76,7 +77,7 @@ class ReturnController extends Controller
         abort_unless($returnCase->customer_id === $request->user()->id, 404);
 
         return Inertia::render('storefront/return/show', [
-            'return_case' => (new ReturnCaseResource($returnCase->load(['items', 'evidence', 'history'])))->resolve($request),
+            'return_case' => (new ReturnCaseResource($returnCase->load(['items.inspection', 'evidence', 'history', 'replacements'])))->resolve($request),
         ]);
     }
 }
