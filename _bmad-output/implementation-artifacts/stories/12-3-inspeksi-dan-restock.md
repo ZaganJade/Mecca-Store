@@ -45,6 +45,10 @@ So that stok hanya bertambah dari barang layak.
 
 ## Dev Notes
 
+- Dibawa ke `main` lewat branch `story/12-retur-ke-main` (2026-12-10). PR bertumpuk #52 → #53 → #56 sempat tertahan di `story/12-1`/`story/12-3` karena di-merge setelah basisnya masuk `main`; isinya digabung ulang dengan `main` terbaru tanpa mengubah logika retur.
+- Integrasi dengan `main`: route `admin.returns.*` kini juga memerlukan permission `order.manage` (Story 15.2, label "Order dan retur"); order pengganti (`orders.kind = replacement`) tetap dikecualikan dari KPI dan laporan campaign.
+- Bukti: `composer ci:check` lokal 661/661 test lulus (vp check, tsc, Pint, PHPStan, Pest); `migrate:fresh --seed` bersih; nama index/FK ≤ 64 karakter untuk MySQL.
+
 - Penyempurnaan integrasi setelah fondasi #32: aksi memverifikasi role,
   retur fisik `received`, baris/sku/jumlah milik pengajuan dan resolusi.
   Inspeksi tersimpan append-only dan unik per return_item; retry sama memakai

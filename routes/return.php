@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Return\Http\Controllers\Admin\ReturnReviewController;
 use App\Modules\Return\Http\Controllers\EvidenceController;
 use App\Modules\Return\Http\Controllers\Storefront\ReturnController;
@@ -17,7 +18,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::post('returns/{returnCase}/ship-back', [ReturnResponseController::class, 'ship'])->name('returns.ship-back');
         Route::post('returns/{returnCase}/cancel', [ReturnResponseController::class, 'cancel'])->name('returns.cancel');
     });
-    Route::middleware('can:access-admin')->prefix('admin/returns')->name('admin.returns.')->group(function (): void {
+    Route::middleware(['can:access-admin', 'can:'.Permission::OrderManage->value])->prefix('admin/returns')->name('admin.returns.')->group(function (): void {
         Route::get('/', [ReturnReviewController::class, 'index'])->name('index');
         Route::get('{returnCase}', [ReturnReviewController::class, 'show'])->name('show');
         Route::post('{returnCase}/decision', [ReturnReviewController::class, 'decide'])->name('decision');

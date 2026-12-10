@@ -46,6 +46,10 @@ So that masalah selesai tanpa refund.
 
 ## Dev Notes
 
+- Dibawa ke `main` lewat branch `story/12-retur-ke-main` (2026-12-10). PR bertumpuk #52 → #53 → #56 sempat tertahan di `story/12-1`/`story/12-3` karena di-merge setelah basisnya masuk `main`; isinya digabung ulang dengan `main` terbaru tanpa mengubah logika retur.
+- Integrasi dengan `main`: route `admin.returns.*` kini juga memerlukan permission `order.manage` (Story 15.2, label "Order dan retur"); order pengganti (`orders.kind = replacement`) tetap dikecualikan dari KPI dan laporan campaign.
+- Bukti: `composer ci:check` lokal 661/661 test lulus (vp check, tsc, Pint, PHPStan, Pest); `migrate:fresh --seed` bersih; nama index/FK ≤ 64 karakter untuk MySQL.
+
 - Integrasi nyata (opsi 1, disetujui Vito): order pengganti **bernilai nol**
   dengan penanda `orders.kind = replacement`, bukan penjualan baru. Tidak
   memicu OrderPlaced/COD settlement/profit snapshot/email. Nomor order,

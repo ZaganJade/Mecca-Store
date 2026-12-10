@@ -1,7 +1,7 @@
 ---
 id: "12-2"
 title: "Review Retur dan Status"
-status: in-progress
+status: review
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | In Progress |
+| Status | Review |
 | Epic | PBI-12 — Return Refund Replacement |
 | Sprint | 10 |
 | Estimasi | 3 SP |
@@ -42,12 +42,16 @@ So that keputusan retur konsisten dan terjejak.
 
 ## Tasks
 
-- [ ] State machine retur FSD 5.3.5
+- [x] State machine retur FSD 5.3.5
 - [x] Daftar retur admin + status retur pelanggan
 - [x] Audit setiap keputusan; event `ReturnApproved`
 - [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
+
+- Dibawa ke `main` lewat branch `story/12-retur-ke-main` (2026-12-10). PR bertumpuk #52 → #53 → #56 sempat tertahan di `story/12-1`/`story/12-3` karena di-merge setelah basisnya masuk `main`; isinya digabung ulang dengan `main` terbaru tanpa mengubah logika retur.
+- Integrasi dengan `main`: route `admin.returns.*` kini juga memerlukan permission `order.manage` (Story 15.2, label "Order dan retur"); order pengganti (`orders.kind = replacement`) tetap dikecualikan dari KPI dan laporan campaign.
+- Bukti: `composer ci:check` lokal 661/661 test lulus (vp check, tsc, Pint, PHPStan, Pest); `migrate:fresh --seed` bersih; nama index/FK ≤ 64 karakter untuk MySQL.
 
 - PIC baseline Sukma; Vito mengambil dependency ini untuk 12.3/12.5.
   Menggunakan pengajuan nyata dari 12.1 (#51), bukan tabel retur tandingan.
