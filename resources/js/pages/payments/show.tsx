@@ -61,7 +61,7 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
 
             <main className="mx-auto max-w-lg space-y-4">
                 <header className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    <p className="text-xs font-medium text-muted-foreground">
                         Instruksi Pembayaran
                     </p>
                     <h1 className="mt-1 text-2xl font-medium">
@@ -112,7 +112,7 @@ export default function PaymentShow({ order, payment, create_url }: Props) {
                             <span className="text-sm text-muted-foreground">
                                 Status Pembayaran
                             </span>
-                            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground uppercase">
+                            <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground">
                                 {payment.status}
                             </span>
                         </div>

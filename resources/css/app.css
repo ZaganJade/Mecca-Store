@@ -7,10 +7,88 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.landing-header {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Beranda dan katalog tidak memakai teks tebal; hierarki lewat ukuran, warna, dan jarak. */
+.mecca-landing [data-slot='button'],
+.storefront [data-slot='button'] {
+    font-weight: 400;
+}
+
+.mecca-landing :is(section[id], main[id]) {
+    scroll-margin-top: calc(6rem + env(safe-area-inset-top));
+}
+
+.mecca-landing [data-slot='button'] {
+    transition-duration: 160ms;
+}
+
+@media (hover: hover) {
+    .mecca-landing [data-slot='button']:hover {
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mecca-landing [data-slot='button'] {
+        transition-duration: 0ms;
+    }
+
+    .mecca-landing [data-slot='button']:active {
+        scale: none;
+    }
+}
+
+.landing-menu[data-state] {
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+    animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .landing-menu[data-state='open'] {
+        animation: landing-menu-in 180ms var(--ease-out-expo) both;
+    }
+
+    .landing-menu[data-state='closed'] {
+        animation: landing-menu-out 150ms var(--ease-out-expo) both;
+    }
+
+    .landing-intro {
+        animation: landing-intro 420ms var(--ease-out-expo) backwards;
+    }
+
+    .landing-scene {
+        animation: fade 180ms var(--ease-out-expo) backwards;
+    }
+}
+
+@keyframes landing-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+    }
+}
+
+@keyframes landing-menu-out {
+    to {
+        opacity: 0;
+        transform: scale(0.99);
+    }
+}
+
+@keyframes landing-intro {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
 /*
  * Design system "Maroon Atelier".
  * Arah visual dari referensi Mobbin (Vestiaire, SKIMS, On, Shop, Shopify admin):
- * netral gading hangat, judul serif, komponen berbentuk pil, bayangan lembut,
+ * netral gading hangat, tipografi sans-serif, komponen berbentuk pil, bayangan lembut,
  * dan gerak halus yang menghormati prefers-reduced-motion.
  */
 @theme {
@@ -18,7 +96,7 @@
         'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
+    --font-display: var(--font-sans);
 
     --radius-sm: calc(var(--radius) - 6px);
     --radius-md: calc(var(--radius) - 4px);
@@ -132,6 +210,15 @@
     }
     50% {
         transform: translateY(-8px);
+    }
+}
+
+@keyframes marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
     }
 }
 
@@ -267,7 +354,7 @@
 }
 
 @layer components {
-    /* Judul display serif untuk storefront dan judul halaman. */
+    /* Ukuran dan bobot membedakan judul; font tetap sama dengan teks isi. */
     .font-display {
         font-family: var(--font-display);
         font-optical-sizing: auto;
@@ -359,6 +446,32 @@
         box-shadow: var(--shadow-lift);
     }
 
+    /* Marquee horizontal: dua salinan identik digeser setengah trek agar loop mulus. */
+    .marquee-mask {
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent,
+            black 8%,
+            black 92%,
+            transparent
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            black 8%,
+            black 92%,
+            transparent
+        );
+    }
+
+    .marquee-track {
+        animation: marquee-scroll 34s linear infinite;
+    }
+
+    .marquee-track:hover {
+        animation-play-state: paused;
+    }
+
     .text-gradient-maroon {
         background: linear-gradient(
             120deg,
@@ -400,5 +513,23 @@
 
     .lift:hover {
         transform: none;
+    }
+
+    /* Marquee berhenti; salinan kedua disembunyikan dan butir membungkus rapi. */
+    .marquee-track {
+        animation: none;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .marquee-track ul {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .marquee-copy[aria-hidden='true'] {
+        display: none;
     }
 }

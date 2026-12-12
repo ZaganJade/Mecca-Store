@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { AdminSidebar } from '@/components/admin-sidebar';
 import { AppShell } from '@/components/app-shell';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -15,8 +16,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     <SidebarTrigger className="-ml-1 rounded-full" />
                     <span className="h-5 w-px bg-border" aria-hidden />
                     <span className="text-sm font-medium text-muted-foreground">
-                        Admin Danis Boutique
+                        Admin Mecca Store
                     </span>
+                    <ThemeToggle className="ml-auto size-9" />
                 </header>
                 {/* key per halaman: animasi masuk diputar ulang saat pindah halaman, tidak saat filter. */}
                 <main

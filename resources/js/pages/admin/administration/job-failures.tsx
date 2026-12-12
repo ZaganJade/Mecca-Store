@@ -52,7 +52,7 @@ export default function QueueJobFailures({
             >
                 <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-primary pb-4">
                     <div className="space-y-1">
-                        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+                        <p className="text-xs font-semibold text-primary">
                             Operasional · Antrean
                         </p>
                         <h1

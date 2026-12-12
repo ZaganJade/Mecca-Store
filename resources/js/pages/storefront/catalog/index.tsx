@@ -56,13 +56,13 @@ function ProductCard({ product }: { product: CatalogProduct }) {
                     )}
                 </div>
                 <div className="flex flex-1 flex-col gap-1 px-3 pt-2 pb-3.5">
-                    <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                    <p className="text-xs font-medium text-muted-foreground">
                         {product.category_name}
                     </p>
                     <h2 className="line-clamp-2 text-sm font-medium">
                         {product.name}
                     </h2>
-                    <p className="mt-auto pt-1.5 text-[15px] font-semibold text-primary">
+                    <p className="mt-auto pt-1.5 text-[15px] font-normal text-primary">
                         {formatRupiah(product.price)}
                     </p>
                 </div>
@@ -80,7 +80,7 @@ function ProductGridSkeleton() {
             {Array.from({ length: 6 }).map((_, index) => (
                 <li
                     key={index}
-                    className="overflow-hidden rounded-2xl border bg-card shadow-card"
+                    className="overflow-hidden rounded-3xl border bg-card shadow-card"
                 >
                     <div className="skeleton aspect-[4/5]" />
                     <div className="space-y-2 p-3">
@@ -184,14 +184,18 @@ export default function CatalogIndex({
         <>
             <Head title="Katalog" />
 
-            <div className="space-y-5">
-                <header className="space-y-1">
-                    <h1 className="text-3xl font-medium">
-                        Katalog Danis Boutique
+            <div className="space-y-6">
+                <header className="space-y-3">
+                    <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+                        Koleksi Mecca Store
+                    </p>
+                    <h1 className="reveal text-3xl font-normal text-balance sm:text-4xl">
+                        Katalog Mecca Store
                     </h1>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="max-w-2xl text-sm text-muted-foreground">
                         Temukan dress, blouse, outerwear, dan aksesoris pilihan
-                        tanpa perlu login.
+                        dengan bahan nyaman dan potongan yang mudah
+                        dipadupadankan.
                     </p>
                 </header>
 
@@ -204,7 +208,7 @@ export default function CatalogIndex({
 
                 <section
                     aria-label="Cari dan filter produk"
-                    className="space-y-3 rounded-2xl border bg-card p-3 shadow-card sm:p-4"
+                    className="space-y-3 rounded-3xl border bg-card p-3 shadow-card sm:p-4"
                 >
                     <form onSubmit={submitSearch} className="flex gap-2">
                         <label htmlFor="catalog-search" className="sr-only">
@@ -326,14 +330,14 @@ export default function CatalogIndex({
                     {loading && products.length === 0 ? (
                         <ProductGridSkeleton />
                     ) : products.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed bg-card p-6 text-center sm:p-10">
+                        <div className="rounded-3xl border border-dashed bg-card p-6 text-center sm:p-10">
                             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                                 <SlidersHorizontal
                                     className="size-6"
                                     aria-hidden
                                 />
                             </div>
-                            <h2 className="mt-3 text-lg font-semibold">
+                            <h2 className="mt-3 text-lg font-normal">
                                 Produk tidak ditemukan
                             </h2>
                             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -370,7 +374,7 @@ export default function CatalogIndex({
                     {pagination.total > 0 && (
                         <nav
                             aria-label="Navigasi halaman katalog"
-                            className="flex flex-col items-center justify-between gap-2 rounded-2xl border bg-card p-3 text-sm shadow-card sm:flex-row"
+                            className="flex flex-col items-center justify-between gap-2 rounded-3xl border bg-card p-3 text-sm shadow-card sm:flex-row"
                         >
                             <p className="text-xs text-muted-foreground">
                                 Menampilkan {pagination.from ?? 0}–

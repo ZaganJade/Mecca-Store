@@ -1,6 +1,6 @@
 # Mecca Store Marketplace
 
-Website penjualan langsung milik **Danis Boutique (Butik Mecca Store)**. Website ini menggantikan ketergantungan pada Shopee, TikTok, dan Facebook supaya toko memegang sendiri margin dan data pelanggannya. Proyek mata kuliah Design Thinking, Kelompok 4.
+Website penjualan langsung **Mecca Store** (sebelumnya Danis Boutique). Website ini menggantikan ketergantungan pada Shopee, TikTok, dan Facebook supaya toko memegang sendiri margin dan data pelanggannya. Proyek mata kuliah Design Thinking, Kelompok 4.
 
 > **Status:** perencanaan selesai (readiness gate **PASS**, 2026-11-28). Kode aplikasi belum ada dan dimulai dari story **0.1 Scaffold Proyek dan CI** di Sprint 7.
 

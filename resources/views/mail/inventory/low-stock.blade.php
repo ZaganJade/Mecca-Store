@@ -16,5 +16,5 @@ Buka daftar stok menipis
 </x-mail::button>
 
 Salam,<br>
-Danis Boutique
+Mecca Store
 </x-mail::message>
