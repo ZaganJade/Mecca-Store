@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 // Katalog publik dapat diakses guest (AC-2.7); hanya produk aktif yang disajikan.
-Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
+// Pencarian dibatasi per user/IP (SEC-05, AppServiceProvider::configureRateLimiting).
+Route::get('catalog', [CatalogController::class, 'index'])->middleware('throttle:catalog-search')->name('catalog.index');
 Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->name('products.show');
 
 Route::get('checkout/cod', [CodEligibilityController::class, 'show'])->name('checkout.cod');
