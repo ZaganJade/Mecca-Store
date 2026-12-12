@@ -1,6 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowUpRight, Home, LayoutGrid, ShoppingBag, UserRound } from 'lucide-react';
+import {
+    ArrowUpRight,
+    Home,
+    LayoutGrid,
+    ShoppingBag,
+    UserRound,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
