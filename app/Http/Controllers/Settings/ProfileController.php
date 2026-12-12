@@ -51,10 +51,11 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        // Logout dulu: listener Logout menulis audit dengan FK ke user.
+        // Logout sebelum hapus: logout menyimpan ulang remember token dan
+        // listener Logout menulis audit ber-FK ke baris user.
         Auth::logout();
 
-        $deleteOwnAccount->handle($user);
+        $deleteOwnAccount->handle($user, $request->ip());
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

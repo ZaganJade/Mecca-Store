@@ -48,10 +48,11 @@ export default function DeleteUser() {
                             Are you sure you want to delete your account?
                         </DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            Once your account is deleted, your personal data
+                            will be removed. Order history is kept in anonymized
+                            form for transaction records. Please enter your
+                            password to confirm you would like to permanently
+                            delete your account.
                         </DialogDescription>
 
                         <Form
