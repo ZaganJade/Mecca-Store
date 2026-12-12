@@ -30,9 +30,6 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
                         <p className="text-lg font-semibold text-primary">
                             Mecca Store
                         </p>
-                        <p className="text-sm text-muted-foreground">
-                            Mecca Store
-                        </p>
                     </div>
                     <div className="sm:text-right">
                         <p className="text-xs text-muted-foreground">Invoice</p>
