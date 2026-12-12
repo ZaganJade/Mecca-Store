@@ -3,9 +3,9 @@ import {
     ArrowRight,
     ArrowUpRight,
     ChevronDown,
-    PackageCheck,
-    RotateCcw,
-    Wallet,
+    Scissors,
+    Shirt,
+    Sparkles,
 } from 'lucide-react';
 import CollectionHero from '@/components/landing/collection-hero';
 import { Button } from '@/components/ui/button';
@@ -14,38 +14,38 @@ import { index as catalogIndex } from '@/routes/catalog';
 
 const highlights = [
     {
-        icon: Wallet,
-        title: 'Online atau COD',
-        body: 'Pilih bayar online atau bayar saat paket tiba jika pesanan memenuhi syarat COD.',
+        icon: Shirt,
+        title: 'Bahan yang nyaman',
+        body: 'Kain ringan dan adem, dipilih agar nyaman dipakai dari pagi sampai malam.',
     },
     {
-        icon: PackageCheck,
-        title: 'Status mudah dipantau',
-        body: 'Buka detail pesanan untuk melihat status pengiriman dan riwayatnya.',
+        icon: Scissors,
+        title: 'Jahitan rapi',
+        body: 'Potongan dan finishing diperiksa supaya jatuhnya pas dan tahan dipakai berulang.',
     },
     {
-        icon: RotateCcw,
-        title: 'Retur dengan bukti foto',
-        body: 'Ajukan retur dari detail pesanan, lalu pantau hasil peninjauannya dari akun.',
+        icon: Sparkles,
+        title: 'Mudah dipadupadankan',
+        body: 'Warna dan motif tenang yang cocok dipadukan untuk kerja, jalan, maupun acara.',
     },
 ];
 
 const edits = [
     {
         title: 'Untuk sehari-hari',
-        body: 'Temukan pilihan untuk aktivitas harian.',
+        body: 'Dress dan blouse berbahan ringan untuk aktivitas harian.',
         image: 'detail',
         alt: 'Deretan busana hijau pada gantungan',
     },
     {
         title: 'Untuk melengkapi gaya',
-        body: 'Cari pelengkap untuk padu padanmu.',
+        body: 'Aksesori kecil yang membuat padu padan terasa selesai.',
         image: 'accessory',
         alt: 'Ilustrasi padu padan pakaian, sepatu, dan tas',
     },
     {
         title: 'Untuk momen istimewa',
-        body: 'Jelajahi pilihan untuk acara yang kamu nantikan.',
+        body: 'Potongan elegan untuk acara yang kamu nantikan.',
         image: 'editorial',
         alt: 'Ilustrasi gaya dengan mantel marun',
     },
@@ -53,35 +53,35 @@ const edits = [
 
 const steps = [
     {
-        title: 'Pilih busana',
-        body: 'Cek warna, ukuran, harga, dan ketersediaan sebelum menambahkannya ke keranjang.',
+        title: 'Temukan potongan favorit',
+        body: 'Telusuri dress, blouse, dan outerwear yang paling sesuai dengan gayamu.',
     },
     {
-        title: 'Periksa ringkasan',
-        body: 'Lengkapi alamat, pilih pengiriman dan metode bayar, lalu cek total sebelum membuat pesanan.',
+        title: 'Kenali bahan dan ukuran',
+        body: 'Baca deskripsi bahan serta panduan ukuran sebelum memilih, agar jatuhnya pas di badan.',
     },
     {
-        title: 'Pantau paket',
-        body: 'Gunakan halaman pesanan untuk melihat status dan membuka invoice.',
+        title: 'Lengkapi padu padan',
+        body: 'Padukan warna dan aksesori untuk tampilan yang nyaman dan terasa milikmu.',
     },
 ];
 
 const faq = [
     {
-        question: 'Bisakah saya melihat katalog tanpa akun?',
-        answer: 'Bisa. Katalog dan detail produk terbuka untuk semua pengunjung. Masuk untuk melihat riwayat pesanan di akunmu.',
+        question: 'Bagaimana cara memilih ukuran yang tepat?',
+        answer: 'Setiap produk punya panduan ukuran. Ukur lingkar dada, pinggang, dan panjang badan, lalu cocokkan dengan tabel sebelum memilih.',
     },
     {
-        question: 'Kapan saya bisa bayar dengan COD?',
-        answer: 'Opsi COD tersedia bila alamat, nilai pesanan, produk, dan riwayat pengiriman memenuhi aturan toko. Cek ketersediaannya saat checkout.',
+        question: 'Bahan apa yang dipakai koleksi Mecca Store?',
+        answer: 'Koleksi memakai kain ringan yang adem dan tidak mudah kusut, dipilih agar nyaman untuk aktivitas harian maupun acara.',
     },
     {
-        question: 'Bagaimana kalau harga atau stok berubah?',
-        answer: 'Ringkasan diperiksa ulang sebelum pesanan dibuat. Periksa harga, stok, ongkir, dan promo yang tampil sebelum mengonfirmasi pesanan.',
+        question: 'Apakah warna produk sama dengan foto?',
+        answer: 'Kami berusaha menampilkan warna seakurat mungkin. Perbedaan kecil bisa muncul karena cahaya dan layar perangkatmu.',
     },
     {
-        question: 'Bagaimana cara mengajukan retur?',
-        answer: 'Buka detail pesanan yang sudah terkirim. Jika masih memenuhi syarat, pilih Ajukan retur dan lampirkan foto bukti.',
+        question: 'Bagaimana merawat busana agar awet?',
+        answer: 'Cuci dengan air dingin dan deterjen lembut, hindari pemutih, lalu jemur di tempat teduh agar warna tetap terjaga.',
     },
 ];
 
@@ -94,7 +94,7 @@ export default function Welcome() {
             <Head title="Beranda">
                 <meta
                     name="description"
-                    content="Jelajahi koleksi Mecca Store, cek varian dan stok, lalu pantau pesananmu dari satu tempat."
+                    content="Jelajahi koleksi dress, blouse, dan outerwear Mecca Store dengan bahan pilihan, jahitan rapi, dan motif yang mudah dipadupadankan."
                 />
             </Head>
             <CollectionHero />
@@ -116,14 +116,14 @@ export default function Welcome() {
                                 }
                             >
                                 {[
-                                    'Harga jelas',
-                                    'Stok terkini',
-                                    'Online atau COD',
-                                    'Lacak pesanan',
-                                    'Retur dengan bukti',
-                                    'Sehari-hari',
-                                    'Momen istimewa',
-                                    'Aksesori',
+                                    'Bahan pilihan',
+                                    'Jahitan rapi',
+                                    'Nyaman dipakai',
+                                    'Motif elegan',
+                                    'Dress',
+                                    'Blouse',
+                                    'Outerwear',
+                                    'Aksesoris',
                                 ].map((label) => (
                                     <li
                                         key={`${copy}-${label}`}
@@ -158,12 +158,12 @@ export default function Welcome() {
                         id="tentang-mecca"
                         className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                     >
-                        Lihat detail busananya sebelum menentukan pilihan.
+                        Dibuat nyaman, supaya kamu percaya diri sepanjang hari.
                     </h2>
                     <p className="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground">
-                        Mulai dari katalog, kamu bisa membandingkan ukuran,
-                        warna, harga, dan stok. Saat siap checkout, lihat ongkir
-                        dan total dalam satu ringkasan.
+                        Setiap potongan dipilih agar mudah dipadupadankan: kain
+                        yang adem, jahitan yang rapi, dan warna yang menenangkan
+                        untuk aktivitas harian maupun acara istimewa.
                     </p>
                 </div>
                 <img
@@ -193,8 +193,7 @@ export default function Welcome() {
                             Temukan gaya untuk rencanamu.
                         </h2>
                         <p className="text-pretty text-muted-foreground">
-                            Foto ilustrasi. Lihat katalog untuk produk dan stok
-                            terkini.
+                            Pilih potongan dan bahan yang paling terasa kamu.
                         </p>
                     </div>
                     <Button asChild variant="outline">
@@ -239,7 +238,7 @@ export default function Welcome() {
                         id="judul-langkah"
                         className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                     >
-                        Dari katalog sampai paket tiba.
+                        Dari pilihan pertama sampai favorit baru.
                     </h2>
                     <ol className="mt-8 grid gap-4 md:grid-cols-3">
                         {steps.map((step, index) => (
@@ -270,7 +269,7 @@ export default function Welcome() {
                     id="judul-fitur"
                     className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                 >
-                    Yang bisa kamu lakukan di Mecca Store.
+                    Kenapa memilih Mecca Store.
                 </h2>
                 <div className="mt-8 grid gap-4 md:grid-cols-3">
                     {highlights.map(({ icon: Icon, title, body }) => (
@@ -300,7 +299,7 @@ export default function Welcome() {
             >
                 <div className="space-y-3">
                     <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
-                        Bantuan
+                        Panduan
                     </p>
                     <h2
                         id="judul-faq"
@@ -337,11 +336,12 @@ export default function Welcome() {
                             id="judul-cta"
                             className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                         >
-                            Siap memilih favoritmu?
+                            Temukan busana favoritmu hari ini.
                         </h2>
                         <p className="text-pretty text-white/85">
-                            Bandingkan varian dan cek ketersediaan langsung di
-                            katalog.
+                            Jelajahi dress, blouse, dan outerwear dengan bahan
+                            pilihan, jahitan rapi, dan warna yang mudah
+                            dipadupadankan.
                         </p>
                         <div className="flex flex-wrap gap-3">
                             <Button
@@ -349,7 +349,7 @@ export default function Welcome() {
                                 className="bg-white text-maroon-deep hover:bg-white/90"
                             >
                                 <Link href={catalog}>
-                                    Buka katalog{' '}
+                                    Jelajahi koleksi{' '}
                                     <ArrowRight aria-hidden="true" />
                                 </Link>
                             </Button>

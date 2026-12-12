@@ -39,18 +39,18 @@ export default function CollectionHero() {
                         id="judul-beranda"
                         className="max-w-lg text-4xl leading-[1.08] font-bold text-balance sm:text-5xl xl:text-6xl"
                     >
-                        Anggun di setiap momen.
+                        Anggun di setiap momen, nyaman sepanjang hari.
                     </h1>
                     <p className="max-w-md text-base leading-relaxed text-pretty text-white/85 sm:text-lg">
-                        Temukan busana pilihan dengan harga jelas, stok terkini,
-                        dan pesanan yang mudah dipantau.
+                        Dress, blouse, dan outerwear dengan bahan pilihan,
+                        jahitan rapi, serta motif yang mudah dipadupadankan.
                     </p>
                     <Button
                         asChild
                         className="w-fit bg-white text-maroon-deep hover:bg-white/90"
                     >
                         <Link href={catalogIndex().url}>
-                            Jelajahi katalog <ArrowRight aria-hidden="true" />
+                            Jelajahi koleksi <ArrowRight aria-hidden="true" />
                         </Link>
                     </Button>
                     <form
@@ -66,7 +66,7 @@ export default function CollectionHero() {
                             id="cari-koleksi"
                             type="search"
                             name="q"
-                            placeholder="Cari produk"
+                            placeholder="Cari dress, blouse, outerwear..."
                             className="min-h-11 min-w-0 rounded-full border-0 bg-transparent pl-4 text-base text-white placeholder:text-white/75 dark:bg-transparent"
                         />
                         <Button
