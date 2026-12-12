@@ -41,7 +41,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Dress batik motif parang dengan potongan A-line.',
             'category_slug' => 'dress',
             'price' => 289000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-1.svg',
             'active' => true,
         ],
         [
@@ -51,7 +51,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Dress midi kain lurik nyaman untuk sehari-hari.',
             'category_slug' => 'dress',
             'price' => 315000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-2.svg',
             'active' => true,
         ],
         [
@@ -61,7 +61,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Dress satin untuk acara pesta dan formal.',
             'category_slug' => 'dress',
             'price' => 459000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-3.svg',
             'active' => true,
         ],
         [
@@ -71,7 +71,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Dress katun santai dengan saku samping.',
             'category_slug' => 'dress',
             'price' => 199000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-4.svg',
             'active' => true,
         ],
         [
@@ -81,7 +81,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Blouse voal polos yang ringan dan mudah dipadukan.',
             'category_slug' => 'blouse',
             'price' => 149000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-5.svg',
             'active' => true,
         ],
         [
@@ -91,7 +91,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Tunik brokat dengan detail bordir halus.',
             'category_slug' => 'blouse',
             'price' => 249000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-6.svg',
             'active' => true,
         ],
         [
@@ -101,7 +101,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Blouse linen lengan panjang, adem untuk kerja.',
             'category_slug' => 'blouse',
             'price' => 189000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-7.svg',
             'active' => true,
         ],
         [
@@ -111,7 +111,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Kimono outer dengan motif tenun tradisional.',
             'category_slug' => 'outerwear',
             'price' => 275000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-8.svg',
             'active' => true,
         ],
         [
@@ -121,7 +121,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Blazer kancing satu baris untuk tampilan rapi.',
             'category_slug' => 'outerwear',
             'price' => 389000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-9.svg',
             'active' => true,
         ],
         [
@@ -131,7 +131,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Cardigan rajut lembut dengan saku depan.',
             'category_slug' => 'outerwear',
             'price' => 229000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-10.svg',
             'active' => true,
         ],
         [
@@ -141,7 +141,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Pashmina warna netral dengan tekstur lembut.',
             'category_slug' => 'aksesoris',
             'price' => 99000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-11.svg',
             'active' => true,
         ],
         [
@@ -151,7 +151,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Hijab segi empat bahan voal mudah dibentuk.',
             'category_slug' => 'aksesoris',
             'price' => 79000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-12.svg',
             'active' => true,
         ],
         [
@@ -161,7 +161,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Bros mutiara sintetis untuk pelengkap hijab.',
             'category_slug' => 'aksesoris',
             'price' => 45000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-13.svg',
             'active' => true,
         ],
         [
@@ -171,7 +171,7 @@ final class FixtureProductCatalog implements ProductCatalog
             'description' => 'Kemeja oxford dengan kerah klasik.',
             'category_slug' => 'blouse',
             'price' => 209000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-14.svg',
             'active' => true,
         ],
         // Produk nonaktif: tidak boleh muncul di daftar, cari, filter, urutan, atau pagination (AC-2.3).
