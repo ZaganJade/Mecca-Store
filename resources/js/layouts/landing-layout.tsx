@@ -1,7 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Menu, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { BrandMark } from '@/components/brand-mark';
+import { WordmarkReveal } from '@/components/landing/wordmark-reveal';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -11,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { login, register } from '@/routes';
 import { index as catalogIndex } from '@/routes/catalog';
+import { cn } from '@/lib/utils';
 
 const sections = [
     { label: 'Koleksi', href: '#koleksi' },
@@ -18,14 +21,28 @@ const sections = [
     { label: 'Tanya jawab', href: '#tanya-jawab' },
 ];
 
+/** Tautan nav dengan garis bawah yang tumbuh dari kanan ke kiri saat disorot. */
+const NAV_LINK_CLASS =
+    'relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
 export default function LandingLayout({ children }: PropsWithChildren) {
     const { auth } = usePage().props;
+    const [scrolled, setScrolled] = useState(false);
     const account = auth.can.access_admin
         ? { href: '/admin', label: 'Dashboard' }
         : auth.user
           ? { href: '/settings/profile', label: 'Akun saya' }
           : { href: login().url, label: 'Masuk' };
     const catalog = catalogIndex().url;
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 24);
+
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     return (
         <div className="mecca-landing min-h-dvh bg-background">
@@ -35,30 +52,41 @@ export default function LandingLayout({ children }: PropsWithChildren) {
             >
                 Lewati ke konten
             </a>
-            <header className="landing-header sticky top-0 z-40 mx-auto max-w-7xl px-3 pb-3 sm:px-6">
-                <nav
-                    aria-label="Navigasi utama"
-                    className="flex min-h-16 items-center justify-between gap-2 rounded-full border bg-background/95 py-2 pr-2 pl-3 shadow-sm sm:pl-4"
-                >
-                    <Link
-                        href="/"
-                        className="inline-flex min-h-11 items-center rounded-full"
-                        aria-label="Mecca Store, beranda"
+            <header className="landing-header fixed inset-x-0 top-0 z-50 px-3 sm:px-6">
+                <div className="mx-auto max-w-7xl">
+                    <nav
+                        aria-label="Navigasi utama"
+                        className={cn(
+                            'flex min-h-16 items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3 backdrop-blur-xl transition-[background-color,box-shadow] duration-300 sm:pl-4',
+                            scrolled
+                                ? 'bg-background/95 shadow-sm ring-1 ring-border'
+                                : 'bg-background/70 ring-1 ring-border/60',
+                        )}
                     >
-                        <BrandMark />
-                    </Link>
-                    <ul className="hidden items-center divide-x divide-border lg:flex">
-                        {sections.map(({ href, label }) => (
-                            <li key={href} className="px-1">
-                                <a
-                                    href={href}
-                                    className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium hover:bg-muted"
-                                >
-                                    {label}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
+                        <Link
+                            href="/"
+                            className="inline-flex min-h-11 items-center rounded-full"
+                            aria-label="Mecca Store, beranda"
+                        >
+                            <BrandMark />
+                        </Link>
+                        <span
+                            aria-hidden="true"
+                            className="hidden h-px flex-1 bg-border lg:block"
+                        />
+                        <ul className="hidden items-center divide-x divide-border lg:flex">
+                            {sections.map(({ href, label }) => (
+                                <li key={href} className="px-1">
+                                    <a href={href} className={NAV_LINK_CLASS}>
+                                        {label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <span
+                            aria-hidden="true"
+                            className="hidden h-px flex-1 bg-border lg:block"
+                        />
                     <div className="flex items-center gap-1">
                         <Button
                             asChild
@@ -125,9 +153,10 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
-                </nav>
+                    </nav>
+                </div>
             </header>
-            <main id="konten" tabIndex={-1}>
+            <main id="konten" tabIndex={-1} className="pt-20 sm:pt-24">
                 {children}
             </main>
             <footer className="overflow-hidden bg-maroon-deep text-white">
@@ -212,14 +241,10 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                         beranda adalah ilustrasi.
                     </p>
                 </div>
-                <div
-                    aria-hidden="true"
-                    className="overflow-hidden pb-3 text-center"
-                >
-                    <p className="landing-wordmark text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20">
-                        Mecca Store
-                    </p>
-                </div>
+                <WordmarkReveal
+                    text="Mecca Store"
+                    className="pb-3 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20"
+                />
             </footer>
         </div>
     );
