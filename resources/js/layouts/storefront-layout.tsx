@@ -11,7 +11,7 @@ import { index as catalogIndex } from '@/routes/catalog';
 type NavLink = { label: string; href: string; icon: LucideIcon };
 
 const NAV_LINK_CLASS =
-    'relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:origin-left hover:after:scale-x-100';
+    'relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-normal text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-foreground hover:after:origin-left hover:after:scale-x-100';
 
 function useStoreNav(): {
     links: NavLink[];
@@ -65,7 +65,7 @@ export default function StorefrontLayout({
     return (
         <div className="flex min-h-svh flex-col bg-background text-foreground">
             <header className="fixed inset-x-0 top-0 z-40 px-3 sm:px-6">
-                <div className="mx-auto max-w-6xl">
+                <div className="mx-auto max-w-7xl">
                     <div
                         className={cn(
                             'flex min-h-16 items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3 backdrop-blur-xl transition-[background-color,box-shadow] duration-300 sm:pl-4',
@@ -124,7 +124,7 @@ export default function StorefrontLayout({
             <main
                 key={component}
                 className={cn(
-                    'mx-auto w-full max-w-6xl flex-1 animate-rise px-4 pt-24 pb-6 md:px-6 md:pt-28 md:pb-10',
+                    'mx-auto w-full max-w-7xl flex-1 animate-rise px-4 pt-24 pb-6 md:px-6 md:pt-28 md:pb-10',
                     showDock && 'pb-28 md:pb-10',
                 )}
             >
@@ -132,7 +132,7 @@ export default function StorefrontLayout({
             </main>
 
             <footer className="overflow-hidden bg-maroon-deep text-white">
-                <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-8">
+                <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-8">
                     <div>
                         <Link href="/" className="inline-flex rounded-lg">
                             <BrandMark tone="inverse" />
@@ -142,7 +142,7 @@ export default function StorefrontLayout({
                         </p>
                     </div>
                     <div>
-                        <h2 className="font-semibold">Jelajahi</h2>
+                        <h2 className="font-normal">Jelajahi</h2>
                         <ul className="mt-3 space-y-3 text-sm text-white/80">
                             <li>
                                 <Link href="/" className="hover:underline">
@@ -165,7 +165,7 @@ export default function StorefrontLayout({
                         </ul>
                     </div>
                     <div>
-                        <h2 className="font-semibold">Akun</h2>
+                        <h2 className="font-normal">Akun</h2>
                         <ul className="mt-3 space-y-3 text-sm text-white/80">
                             {links.slice(-1).map((link) => (
                                 <li key={link.href}>
@@ -185,7 +185,7 @@ export default function StorefrontLayout({
                 </div>
                 <WordmarkReveal
                     text="Mecca Store"
-                    className="pb-24 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20 md:pb-3"
+                    className="pb-24 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-normal whitespace-nowrap text-white/20 md:pb-3"
                 />
             </footer>
 
@@ -203,7 +203,7 @@ export default function StorefrontLayout({
                                 href={link.href}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium text-muted-foreground transition-all duration-300 ease-(--ease-out-expo) active:scale-95',
+                                    'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-normal text-muted-foreground transition-all duration-300 ease-(--ease-out-expo) active:scale-95',
                                     active &&
                                         'bg-primary text-primary-foreground shadow-glow',
                                 )}

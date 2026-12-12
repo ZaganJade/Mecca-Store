@@ -62,7 +62,7 @@ function ProductCard({ product }: { product: CatalogProduct }) {
                     <h2 className="line-clamp-2 text-sm font-medium">
                         {product.name}
                     </h2>
-                    <p className="mt-auto pt-1.5 text-[15px] font-semibold text-primary">
+                    <p className="mt-auto pt-1.5 text-[15px] font-normal text-primary">
                         {formatRupiah(product.price)}
                     </p>
                 </div>
@@ -189,7 +189,7 @@ export default function CatalogIndex({
                     <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
                         Koleksi Mecca Store
                     </p>
-                    <h1 className="reveal text-3xl font-semibold text-balance sm:text-4xl">
+                    <h1 className="reveal text-3xl font-normal text-balance sm:text-4xl">
                         Katalog Mecca Store
                     </h1>
                     <p className="max-w-2xl text-sm text-muted-foreground">
@@ -337,7 +337,7 @@ export default function CatalogIndex({
                                     aria-hidden
                                 />
                             </div>
-                            <h2 className="mt-3 text-lg font-semibold">
+                            <h2 className="mt-3 text-lg font-normal">
                                 Produk tidak ditemukan
                             </h2>
                             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
