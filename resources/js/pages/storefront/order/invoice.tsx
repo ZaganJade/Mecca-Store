@@ -28,7 +28,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
                 <header className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:justify-between">
                     <div>
                         <p className="text-lg font-semibold text-primary">
-                            Danis Boutique
+                            Mecca Store
                         </p>
                         <p className="text-sm text-muted-foreground">
                             Mecca Store

@@ -107,7 +107,7 @@ export default function StorefrontLayout({
             <footer className="hidden border-t border-border/60 md:block">
                 <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-6 py-8 text-sm text-muted-foreground">
                     <BrandMark />
-                    <p>© {new Date().getFullYear()} Danis Boutique</p>
+                    <p>© {new Date().getFullYear()} Mecca Store</p>
                 </div>
             </footer>
 

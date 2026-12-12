@@ -187,7 +187,7 @@ export default function CatalogIndex({
             <div className="space-y-5">
                 <header className="space-y-1">
                     <h1 className="text-3xl font-medium">
-                        Katalog Danis Boutique
+                        Katalog Mecca Store
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         Temukan dress, blouse, outerwear, dan aksesoris pilihan

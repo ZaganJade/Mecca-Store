@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     <SidebarTrigger className="-ml-1 rounded-full" />
                     <span className="h-5 w-px bg-border" aria-hidden />
                     <span className="text-sm font-medium text-muted-foreground">
-                        Admin Danis Boutique
+                        Admin Mecca Store
                     </span>
                 </header>
                 {/* key per halaman: animasi masuk diputar ulang saat pindah halaman, tidak saat filter. */}

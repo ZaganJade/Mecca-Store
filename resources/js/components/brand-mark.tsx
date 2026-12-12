@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** Monogram dan wordmark Danis Boutique; satu sumber untuk storefront, admin, dan auth. */
+/** Logo dan nama toko untuk storefront, admin, dan auth. */
 export function BrandMark({
     className,
     showName = true,
@@ -16,7 +16,7 @@ export function BrandMark({
         <span className={cn('inline-flex items-center gap-2.5', className)}>
             <img
                 src="/images/danis-boutique-logo.avif"
-                alt="Logo Danis Boutique"
+                alt={showName ? '' : 'Mecca Store'}
                 width={36}
                 height={36}
                 className={cn(
@@ -32,12 +32,12 @@ export function BrandMark({
                             tone === 'inverse' && 'text-white',
                         )}
                     >
-                        Danis Boutique
+                        Mecca Store
                     </span>
                     {tagline && (
                         <span
                             className={cn(
-                                'text-[11px] font-medium tracking-[0.14em] uppercase',
+                                'text-xs font-medium',
                                 tone === 'inverse'
                                     ? 'text-white/70'
                                     : 'text-muted-foreground',
