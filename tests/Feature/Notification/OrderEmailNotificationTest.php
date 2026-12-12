@@ -77,7 +77,7 @@ it('AC-7.7 renders the order email templates', function (string $template) {
         'url' => route('orders.show', $order),
     ]))->render();
 
-    expect($html)->toContain($order->order_number)->toContain('Danis Boutique');
+    expect($html)->toContain($order->order_number)->toContain('Mecca Store');
 })->with(['order.placed', 'order.paid', 'order.cancelled']);
 
 it('AC-7.7 emails the customer when the payment is verified', function () {
