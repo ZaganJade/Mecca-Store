@@ -14,17 +14,16 @@ export function BrandMark({
 }) {
     return (
         <span className={cn('inline-flex items-center gap-2.5', className)}>
-            <span
-                aria-hidden
+            <img
+                src="/images/danis-boutique-logo.avif"
+                alt={showName ? '' : 'Danis Boutique'}
+                width={36}
+                height={36}
                 className={cn(
-                    'grid size-9 shrink-0 place-items-center rounded-xl font-display text-lg leading-none italic shadow-sm',
-                    tone === 'inverse'
-                        ? 'bg-white/15 text-white ring-1 ring-white/25'
-                        : 'bg-primary text-primary-foreground',
+                    'size-9 shrink-0 rounded-xl object-cover shadow-sm',
+                    tone === 'inverse' && 'ring-1 ring-white/25',
                 )}
-            >
-                D
-            </span>
+            />
             {showName && (
                 <span className="grid text-left leading-tight">
                     <span

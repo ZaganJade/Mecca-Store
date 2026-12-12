@@ -2,6 +2,7 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
+import { BrandMark } from '@/components/brand-mark';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,13 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage<PageProps>().props;
+    const roleLabel =
+        {
+            customer: 'Pelanggan',
+            agent: 'Agen',
+            admin: 'Admin',
+            owner: 'Owner',
+        }[auth.user.role] ?? auth.user.role;
 
     return (
         <>
@@ -31,6 +39,13 @@ export default function Profile({
             <h1 className="sr-only">Profile settings</h1>
 
             <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
+                    <BrandMark tagline="Akun saya" />
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                        {roleLabel}
+                    </span>
+                </div>
+
                 <Heading
                     variant="small"
                     title="Profile"
