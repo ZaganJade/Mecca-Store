@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Modules\Identity\Contracts\IdentityAbilities;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,10 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // SEC-03: hanya pelanggan/agen; staf (termasuk owner terakhir) tidak menghapus akunnya sendiri.
+    Route::delete('settings/profile', [ProfileController::class, 'destroy'])
+        ->middleware('can:'.IdentityAbilities::SHOP)
+        ->name('profile.destroy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)

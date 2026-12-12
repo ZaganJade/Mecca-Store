@@ -157,7 +157,8 @@ export default function Profile({
                 </Form>
             </div>
 
-            <DeleteUser />
+            {/* Server menolak staf menghapus akunnya sendiri (SEC-03). */}
+            {auth.can.shop && <DeleteUser />}
         </>
     );
 }
