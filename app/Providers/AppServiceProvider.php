@@ -127,14 +127,18 @@ use App\Modules\Shipping\Infrastructure\MockShipping;
 use App\Modules\Shipping\Infrastructure\MockTrackingGateway;
 use App\Support\ProviderException;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -230,6 +234,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(JobFailed::class, RecordQueueJobFailure::class);
 
         $this->configureDefaults();
+        $this->configureRateLimiting();
         IdentityGates::register();
         Gate::define('publish-campaign', fn (User $user): bool => Gate::forUser($user)->allows(Permission::PromotionManage->value));
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
@@ -252,6 +257,20 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(ShipmentStatusChanged::class, UpdateOrderStatusOnShipmentStatusChanged::class);
         Event::listen(ShipmentStatusChanged::class, SendShipmentStatusNotification::class);
         Event::listen(ShipmentStatusChanged::class, OpenCodReconciliationOnDeliveryFailed::class);
+    }
+
+    /**
+     * SEC-05: rate limit endpoint publik, kunci per user bila login dan per IP untuk guest.
+     * Login tidak di sini: lockout SEC-01 ada di AuthenticateUserAction.
+     */
+    protected function configureRateLimiting(): void
+    {
+        $perMinute = fn (int $maxAttempts): Closure => fn (Request $request): Limit => Limit::perMinute($maxAttempts)
+            ->by($request->user()?->id ?: $request->ip());
+
+        RateLimiter::for('catalog-search', $perMinute(60));
+        RateLimiter::for('voucher', $perMinute(10));
+        RateLimiter::for('checkout', $perMinute(10));
     }
 
     /**
