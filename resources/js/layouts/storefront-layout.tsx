@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { WordmarkReveal } from '@/components/landing/wordmark-reveal';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 import { index as catalogIndex } from '@/routes/catalog';
 
@@ -124,6 +125,7 @@ export default function StorefrontLayout({
                             className="hidden h-px flex-1 bg-border md:block"
                         />
                         <div className="flex items-center gap-1">
+                            <ThemeToggle />
                             <Button
                                 asChild
                                 variant="ghost"

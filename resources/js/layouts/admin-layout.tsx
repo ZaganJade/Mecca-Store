@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { AdminSidebar } from '@/components/admin-sidebar';
 import { AppShell } from '@/components/app-shell';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -17,6 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     <span className="text-sm font-medium text-muted-foreground">
                         Admin Mecca Store
                     </span>
+                    <ThemeToggle className="ml-auto size-9" />
                 </header>
                 {/* key per halaman: animasi masuk diputar ulang saat pindah halaman, tidak saat filter. */}
                 <main

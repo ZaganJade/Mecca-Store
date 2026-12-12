@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { WordmarkReveal } from '@/components/landing/wordmark-reveal';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -88,6 +89,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                             className="hidden h-px flex-1 bg-border lg:block"
                         />
                         <div className="flex items-center gap-1">
+                            <ThemeToggle />
                             <Button
                                 asChild
                                 variant="ghost"
