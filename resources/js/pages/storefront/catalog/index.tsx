@@ -56,7 +56,7 @@ function ProductCard({ product }: { product: CatalogProduct }) {
                     )}
                 </div>
                 <div className="flex flex-1 flex-col gap-1 px-3 pt-2 pb-3.5">
-                    <p className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                    <p className="text-xs font-medium text-muted-foreground">
                         {product.category_name}
                     </p>
                     <h2 className="line-clamp-2 text-sm font-medium">

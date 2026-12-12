@@ -108,7 +108,7 @@ export default function ProductDetail({
                 <section className="space-y-5">
                     <div className="space-y-1">
                         {product.category && (
-                            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                            <p className="text-xs font-semibold text-muted-foreground">
                                 {product.category}
                             </p>
                         )}

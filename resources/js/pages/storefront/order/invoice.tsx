@@ -35,9 +35,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
                         </p>
                     </div>
                     <div className="sm:text-right">
-                        <p className="text-xs text-muted-foreground uppercase">
-                            Invoice
-                        </p>
+                        <p className="text-xs text-muted-foreground">Invoice</p>
                         <p className="font-semibold">{order.invoice_number}</p>
                         <p className="text-sm text-muted-foreground">
                             Order {order.order_number}
@@ -50,7 +48,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
 
                 <section className="grid gap-4 text-sm sm:grid-cols-2">
                     <div>
-                        <p className="text-xs text-muted-foreground uppercase">
+                        <p className="text-xs text-muted-foreground">
                             Ditagihkan kepada
                         </p>
                         <p className="font-medium">{order.customer_name}</p>
@@ -59,9 +57,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
                         {address && <p>{address}</p>}
                     </div>
                     <div className="sm:text-right">
-                        <p className="text-xs text-muted-foreground uppercase">
-                            Status
-                        </p>
+                        <p className="text-xs text-muted-foreground">Status</p>
                         <OrderStatusBadge
                             status={order.status}
                             label={order.status_label}
@@ -75,7 +71,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
                 </section>
 
                 <table className="w-full text-sm">
-                    <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                    <thead className="border-b text-left text-xs text-muted-foreground">
                         <tr>
                             <th className="py-2 font-medium">Produk</th>
                             <th className="py-2 text-right font-medium">Qty</th>
