@@ -5,6 +5,7 @@ import {
     ChevronDown,
     Scissors,
     Shirt,
+    Sparkle,
     Sparkles,
 } from 'lucide-react';
 import CollectionHero from '@/components/landing/collection-hero';
@@ -111,8 +112,8 @@ export default function Welcome() {
                                 aria-hidden={copy === 1 ? true : undefined}
                                 className={
                                     copy === 1
-                                        ? 'marquee-copy flex shrink-0 items-center'
-                                        : 'flex shrink-0 items-center'
+                                        ? 'marquee-copy flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16'
+                                        : 'flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16'
                                 }
                             >
                                 {[
@@ -127,17 +128,15 @@ export default function Welcome() {
                                 ].map((label) => (
                                     <li
                                         key={`${copy}-${label}`}
-                                        className="px-1"
+                                        className="flex items-center gap-10 text-foreground/40 sm:gap-16"
                                     >
-                                        <span className="flex items-center gap-4 px-5 py-2 text-foreground/40 sm:gap-6 sm:px-8">
-                                            <span
-                                                aria-hidden="true"
-                                                className="size-2 shrink-0 rounded-full bg-primary/50"
-                                            />
-                                            <span className="text-[clamp(3rem,9vw,9rem)] leading-[0.92] font-normal tracking-[-0.045em] whitespace-nowrap">
-                                                {label}
-                                            </span>
+                                        <span className="text-[clamp(3rem,9vw,9rem)] leading-[0.92] font-normal tracking-[-0.045em] whitespace-nowrap">
+                                            {label}
                                         </span>
+                                        <Sparkle
+                                            aria-hidden="true"
+                                            className="size-6 shrink-0 fill-current text-primary/60 sm:size-10"
+                                        />
                                     </li>
                                 ))}
                             </ul>
