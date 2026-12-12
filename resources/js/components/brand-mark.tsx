@@ -15,7 +15,7 @@ export function BrandMark({
     return (
         <span className={cn('inline-flex items-center gap-2.5', className)}>
             <img
-                src="/images/danis-boutique-logo.avif"
+                src="/images/mecca-store-logo.avif"
                 alt={showName ? '' : 'Mecca Store'}
                 width={36}
                 height={36}
