@@ -253,7 +253,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                 </div>
                 <WordmarkReveal
                     text="Mecca Store"
-                    className="pb-3 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-normal whitespace-nowrap text-white/20"
+                    className="pb-3 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20"
                 />
             </footer>
         </div>

@@ -1,10 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
-import { Home, LayoutGrid, ShoppingBag, UserRound } from 'lucide-react';
+import { ArrowUpRight, Home, LayoutGrid, ShoppingBag, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BrandMark } from '@/components/brand-mark';
 import { WordmarkReveal } from '@/components/landing/wordmark-reveal';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { index as catalogIndex } from '@/routes/catalog';
 
@@ -15,6 +16,8 @@ const NAV_LINK_CLASS =
 
 function useStoreNav(): {
     links: NavLink[];
+    cart: NavLink;
+    account: NavLink;
     isActive: (href: string) => boolean;
 } {
     const {
@@ -32,9 +35,9 @@ function useStoreNav(): {
         links: [
             { label: 'Beranda', href: '/', icon: Home },
             { label: 'Katalog', href: catalogIndex().url, icon: LayoutGrid },
-            { label: 'Keranjang', href: '/cart', icon: ShoppingBag },
-            account,
         ],
+        cart: { label: 'Keranjang', href: '/cart', icon: ShoppingBag },
+        account,
         isActive: (href) =>
             href === '/'
                 ? path === '/'
@@ -48,10 +51,14 @@ export default function StorefrontLayout({
     children: ReactNode;
 }) {
     const { component } = usePage();
-    const { links, isActive } = useStoreNav();
+    const { links, cart, account, isActive } = useStoreNav();
     const [scrolled, setScrolled] = useState(false);
     // Checkout punya tombol aksi sendiri di bawah; navigasi mengambang disembunyikan.
     const showDock = !component.startsWith('storefront/checkout');
+    const cta =
+        component === 'storefront/catalog/index'
+            ? { href: '/cart', label: 'Keranjang' }
+            : { href: catalogIndex().url, label: 'Buka katalog' };
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 24);
@@ -63,8 +70,8 @@ export default function StorefrontLayout({
     }, []);
 
     return (
-        <div className="flex min-h-svh flex-col bg-background text-foreground">
-            <header className="fixed inset-x-0 top-0 z-40 px-3 sm:px-6">
+        <div className="storefront flex min-h-svh flex-col bg-background text-foreground">
+            <header className="landing-header fixed inset-x-0 top-0 z-50 px-3 sm:px-6">
                 <div className="mx-auto max-w-7xl">
                     <div
                         className={cn(
@@ -110,13 +117,41 @@ export default function StorefrontLayout({
                             aria-hidden="true"
                             className="hidden h-px flex-1 bg-border md:block"
                         />
-                        <Link
-                            href="/cart"
-                            aria-label="Keranjang"
-                            className="grid size-10 shrink-0 place-items-center rounded-full border bg-card transition hover:-translate-y-0.5 hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
-                        >
-                            <ShoppingBag className="size-[18px]" />
-                        </Link>
+                        <div className="flex items-center gap-1">
+                            <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="hidden size-11 sm:inline-flex"
+                            >
+                                <Link href="/cart" aria-label="Keranjang">
+                                    <ShoppingBag aria-hidden="true" />
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                variant="ghost"
+                                className="hidden min-h-11 sm:inline-flex"
+                            >
+                                <Link href={account.href}>{account.label}</Link>
+                            </Button>
+                            <Button
+                                asChild
+                                className="hidden min-h-11 lg:inline-flex"
+                            >
+                                <Link href={cta.href}>
+                                    {cta.label}{' '}
+                                    <ArrowUpRight aria-hidden="true" />
+                                </Link>
+                            </Button>
+                            <Link
+                                href="/cart"
+                                aria-label="Keranjang"
+                                className="grid size-10 shrink-0 place-items-center rounded-full border bg-card transition hover:-translate-y-0.5 hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:hidden"
+                            >
+                                <ShoppingBag className="size-[18px]" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -167,16 +202,14 @@ export default function StorefrontLayout({
                     <div>
                         <h2 className="font-normal">Akun</h2>
                         <ul className="mt-3 space-y-3 text-sm text-white/80">
-                            {links.slice(-1).map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="hover:underline"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
+                            <li>
+                                <Link
+                                    href={account.href}
+                                    className="hover:underline"
+                                >
+                                    {account.label}
+                                </Link>
+                            </li>
                         </ul>
                     </div>
                     <p className="border-t border-white/20 pt-5 text-sm text-white/80 sm:col-span-3">
@@ -185,7 +218,7 @@ export default function StorefrontLayout({
                 </div>
                 <WordmarkReveal
                     text="Mecca Store"
-                    className="pb-24 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-normal whitespace-nowrap text-white/20 md:pb-3"
+                    className="pb-24 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20 md:pb-3"
                 />
             </footer>
 
@@ -194,7 +227,7 @@ export default function StorefrontLayout({
                     aria-label="Navigasi toko"
                     className="glass fixed inset-x-4 bottom-4 z-40 flex items-center justify-between rounded-full border border-border/70 p-1.5 shadow-lift md:hidden"
                 >
-                    {links.map((link) => {
+                    {[...links, cart, account].map((link) => {
                         const active = isActive(link.href);
 
                         return (
