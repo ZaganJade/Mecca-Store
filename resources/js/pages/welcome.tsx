@@ -99,24 +99,49 @@ export default function Welcome() {
             </Head>
             <CollectionHero />
 
-            <ul
-                aria-label="Fitur belanja"
-                className="mx-auto my-6 flex max-w-7xl flex-wrap justify-center gap-2 px-4 sm:px-6"
+            <section
+                aria-label="Yang tersedia di Mecca Store"
+                className="py-8 sm:py-10"
             >
-                {[
-                    'Harga dan stok terlihat',
-                    'Pembayaran online atau COD',
-                    'Lacak pesanan',
-                    'Retur dengan bukti',
-                ].map((label) => (
-                    <li
-                        key={label}
-                        className="rounded-full border bg-card px-4 py-2 text-sm font-medium"
-                    >
-                        {label}
-                    </li>
-                ))}
-            </ul>
+                <div className="marquee-mask overflow-hidden">
+                    <div className="marquee-track flex w-max">
+                        {[0, 1].map((copy) => (
+                            <ul
+                                key={copy}
+                                aria-hidden={copy === 1 ? true : undefined}
+                                className={
+                                    copy === 1
+                                        ? 'marquee-copy flex shrink-0 items-center'
+                                        : 'flex shrink-0 items-center'
+                                }
+                            >
+                                {[
+                                    'Harga jelas',
+                                    'Stok terkini',
+                                    'Online atau COD',
+                                    'Lacak pesanan',
+                                    'Retur dengan bukti',
+                                    'Sehari-hari',
+                                    'Momen istimewa',
+                                    'Aksesori',
+                                ].map((label) => (
+                                    <li key={`${copy}-${label}`} className="px-2">
+                                        <span className="flex items-center gap-3 px-6 py-2 text-foreground/40 sm:px-9">
+                                            <span
+                                                aria-hidden="true"
+                                                className="size-1.5 rounded-full bg-primary/50"
+                                            />
+                                            <span className="text-2xl font-semibold tracking-tight whitespace-nowrap">
+                                                {label}
+                                            </span>
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        ))}
+                    </div>
+                </div>
+            </section>
 
             <section
                 aria-labelledby="tentang-mecca"
@@ -128,7 +153,7 @@ export default function Welcome() {
                     </p>
                     <h2
                         id="tentang-mecca"
-                        className="text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                     >
                         Lihat detail busananya sebelum menentukan pilihan.
                     </h2>
@@ -160,7 +185,7 @@ export default function Welcome() {
                         </p>
                         <h2
                             id="judul-koleksi"
-                            className="text-3xl font-semibold text-balance sm:text-5xl"
+                            className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                         >
                             Temukan gaya untuk rencanamu.
                         </h2>
@@ -209,7 +234,7 @@ export default function Welcome() {
                 <div className="mx-auto max-w-6xl">
                     <h2
                         id="judul-langkah"
-                        className="text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                     >
                         Dari katalog sampai paket tiba.
                     </h2>
@@ -240,7 +265,7 @@ export default function Welcome() {
             >
                 <h2
                     id="judul-fitur"
-                    className="text-3xl font-semibold text-balance sm:text-5xl"
+                    className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                 >
                     Yang bisa kamu lakukan di Mecca Store.
                 </h2>
@@ -276,7 +301,7 @@ export default function Welcome() {
                     </p>
                     <h2
                         id="judul-faq"
-                        className="text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                     >
                         Tanya jawab
                     </h2>
@@ -307,7 +332,7 @@ export default function Welcome() {
                     <div className="flex flex-col items-start justify-center gap-4 p-6 sm:p-10">
                         <h2
                             id="judul-cta"
-                            className="text-3xl font-semibold text-balance sm:text-5xl"
+                            className="reveal text-3xl font-semibold text-balance sm:text-5xl"
                         >
                             Siap memilih favoritmu?
                         </h2>
