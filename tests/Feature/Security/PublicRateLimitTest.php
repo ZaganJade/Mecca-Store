@@ -61,6 +61,22 @@ it('SEC-05 penerapan voucher ditolak 429 setelah batas per user terlampaui', fun
     $this->actingAs($other)->post(route('checkout.shipping'), $guess('TEBAK0'))->assertRedirect();
 });
 
+it('SEC-05 satu request berisi banyak kode voucher hanya membuka kode pertama yang tidak dikenal', function () {
+    CheckoutFixtures::cart($this);
+    $this->post(route('checkout.address'), CheckoutFixtures::address())->assertSessionHasNoErrors();
+
+    $this->post(route('checkout.shipping'), [
+        'courier' => 'MOCK-REG', 'service' => 'REG', 'payment_method' => 'online',
+        'voucher_codes' => ['TEBAK1', 'TEBAK2', 'TEBAK3'],
+    ])->assertSessionHasErrors('voucher_code');
+
+    // Batas voucher dihitung per request: bila semua kode dinilai sekaligus, laju tebakan ikut berlipat.
+    expect(session('errors')->first('voucher_code'))
+        ->toContain('TEBAK1')
+        ->not->toContain('TEBAK2')
+        ->not->toContain('TEBAK3');
+});
+
 it('SEC-05 langkah checkout berbagi batas dan halaman checkout tetap terbuka', function () {
     $max = publicRateLimit('checkout');
     CheckoutFixtures::cart($this);
