@@ -87,72 +87,82 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                             aria-hidden="true"
                             className="hidden h-px flex-1 bg-border lg:block"
                         />
-                    <div className="flex items-center gap-1">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            size="icon"
-                            className="hidden size-11 sm:inline-flex"
-                        >
-                            <Link href="/cart" aria-label="Keranjang">
-                                <ShoppingBag aria-hidden="true" />
-                            </Link>
-                        </Button>
-                        <Button
-                            asChild
-                            variant="ghost"
-                            className="hidden min-h-11 sm:inline-flex"
-                        >
-                            <Link href={account.href}>{account.label}</Link>
-                        </Button>
-                        <Button
-                            asChild
-                            className="hidden min-h-11 lg:inline-flex"
-                        >
-                            <Link href={catalog}>
-                                Buka katalog <ArrowUpRight aria-hidden="true" />
-                            </Link>
-                        </Button>
-                        <DropdownMenu modal={false}>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="size-11 lg:hidden"
-                                    aria-label="Menu navigasi"
-                                >
-                                    <Menu aria-hidden="true" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                sideOffset={10}
-                                aria-label="Navigasi Mecca Store"
-                                className="landing-menu w-56 max-w-[calc(100vw-1.5rem)] overscroll-contain rounded-2xl lg:hidden"
+                        <div className="flex items-center gap-1">
+                            <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="hidden size-11 sm:inline-flex"
                             >
-                                {sections.map(({ href, label }) => (
+                                <Link href="/cart" aria-label="Keranjang">
+                                    <ShoppingBag aria-hidden="true" />
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                variant="ghost"
+                                className="hidden min-h-11 sm:inline-flex"
+                            >
+                                <Link href={account.href}>{account.label}</Link>
+                            </Button>
+                            <Button
+                                asChild
+                                className="hidden min-h-11 lg:inline-flex"
+                            >
+                                <Link href={catalog}>
+                                    Buka katalog{' '}
+                                    <ArrowUpRight aria-hidden="true" />
+                                </Link>
+                            </Button>
+                            <DropdownMenu modal={false}>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="size-11 lg:hidden"
+                                        aria-label="Menu navigasi"
+                                    >
+                                        <Menu aria-hidden="true" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    sideOffset={10}
+                                    aria-label="Navigasi Mecca Store"
+                                    className="landing-menu w-56 max-w-[calc(100vw-1.5rem)] overscroll-contain rounded-2xl lg:hidden"
+                                >
+                                    {sections.map(({ href, label }) => (
+                                        <DropdownMenuItem
+                                            key={href}
+                                            asChild
+                                            className="min-h-11"
+                                        >
+                                            <a href={href}>{label}</a>
+                                        </DropdownMenuItem>
+                                    ))}
                                     <DropdownMenuItem
-                                        key={href}
                                         asChild
                                         className="min-h-11"
                                     >
-                                        <a href={href}>{label}</a>
+                                        <Link href={catalog}>Buka katalog</Link>
                                     </DropdownMenuItem>
-                                ))}
-                                <DropdownMenuItem asChild className="min-h-11">
-                                    <Link href={catalog}>Buka katalog</Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild className="min-h-11">
-                                    <Link href="/cart">Keranjang</Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild className="min-h-11">
-                                    <Link href={account.href}>
-                                        {account.label}
-                                    </Link>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </div>
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="min-h-11"
+                                    >
+                                        <Link href="/cart">Keranjang</Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="min-h-11"
+                                    >
+                                        <Link href={account.href}>
+                                            {account.label}
+                                        </Link>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                     </nav>
                 </div>
             </header>

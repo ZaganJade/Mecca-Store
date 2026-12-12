@@ -125,7 +125,10 @@ export default function Welcome() {
                                     'Momen istimewa',
                                     'Aksesori',
                                 ].map((label) => (
-                                    <li key={`${copy}-${label}`} className="px-2">
+                                    <li
+                                        key={`${copy}-${label}`}
+                                        className="px-2"
+                                    >
                                         <span className="flex items-center gap-3 px-6 py-2 text-foreground/40 sm:px-9">
                                             <span
                                                 aria-hidden="true"

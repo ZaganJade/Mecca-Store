@@ -517,6 +517,12 @@
         justify-content: center;
     }
 
+    .marquee-track ul {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
     .marquee-copy[aria-hidden='true'] {
         display: none;
     }

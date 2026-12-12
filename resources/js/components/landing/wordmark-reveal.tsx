@@ -51,7 +51,7 @@ export function WordmarkReveal({
             ref={ref}
             aria-hidden="true"
             className={cn(
-                'pointer-events-none flex select-none justify-center overflow-hidden',
+                'pointer-events-none flex justify-center overflow-hidden select-none',
                 className,
             )}
         >
