@@ -127,14 +127,14 @@ export default function Welcome() {
                                 ].map((label) => (
                                     <li
                                         key={`${copy}-${label}`}
-                                        className="px-2"
+                                        className="px-1"
                                     >
-                                        <span className="flex items-center gap-3 px-6 py-2 text-foreground/40 sm:px-9">
+                                        <span className="flex items-center gap-4 px-5 py-2 text-foreground/40 sm:gap-6 sm:px-8">
                                             <span
                                                 aria-hidden="true"
-                                                className="size-1.5 rounded-full bg-primary/50"
+                                                className="size-2 shrink-0 rounded-full bg-primary/50"
                                             />
-                                            <span className="text-2xl font-semibold tracking-tight whitespace-nowrap">
+                                            <span className="text-[clamp(3rem,9vw,9rem)] leading-[0.92] font-normal tracking-[-0.045em] whitespace-nowrap">
                                                 {label}
                                             </span>
                                         </span>
@@ -151,12 +151,12 @@ export default function Welcome() {
                 className="mx-auto grid max-w-7xl gap-7 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12"
             >
                 <div className="space-y-5">
-                    <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+                    <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-normal text-secondary-foreground">
                         Tentang Mecca Store
                     </p>
                     <h2
                         id="tentang-mecca"
-                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-normal text-balance sm:text-5xl"
                     >
                         Dibuat nyaman, supaya kamu percaya diri sepanjang hari.
                     </h2>
@@ -183,12 +183,12 @@ export default function Welcome() {
             >
                 <div className="flex flex-wrap items-end justify-between gap-5">
                     <div className="space-y-3">
-                        <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+                        <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-normal text-secondary-foreground">
                             Inspirasi koleksi
                         </p>
                         <h2
                             id="judul-koleksi"
-                            className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                            className="reveal text-3xl font-normal text-balance sm:text-5xl"
                         >
                             Temukan gaya untuk rencanamu.
                         </h2>
@@ -216,7 +216,7 @@ export default function Welcome() {
                                 className="aspect-square w-full object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                             />
                             <div className="space-y-2 p-5">
-                                <h3 className="text-lg font-semibold text-balance">
+                                <h3 className="text-lg font-normal text-balance">
                                     {edit.title}
                                 </h3>
                                 <p className="text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -236,7 +236,7 @@ export default function Welcome() {
                 <div className="mx-auto max-w-6xl">
                     <h2
                         id="judul-langkah"
-                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-normal text-balance sm:text-5xl"
                     >
                         Dari pilihan pertama sampai favorit baru.
                     </h2>
@@ -246,10 +246,10 @@ export default function Welcome() {
                                 key={step.title}
                                 className="rounded-3xl bg-card p-6 text-card-foreground"
                             >
-                                <span className="grid size-10 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground tabular-nums">
+                                <span className="grid size-10 place-items-center rounded-full bg-secondary font-normal text-secondary-foreground tabular-nums">
                                     {index + 1}
                                 </span>
-                                <h3 className="mt-4 text-lg font-semibold text-balance">
+                                <h3 className="mt-4 text-lg font-normal text-balance">
                                     {step.title}
                                 </h3>
                                 <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -267,7 +267,7 @@ export default function Welcome() {
             >
                 <h2
                     id="judul-fitur"
-                    className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                    className="reveal text-3xl font-normal text-balance sm:text-5xl"
                 >
                     Kenapa memilih Mecca Store.
                 </h2>
@@ -281,7 +281,7 @@ export default function Welcome() {
                                 aria-hidden="true"
                                 className="size-6 text-primary"
                             />
-                            <h3 className="mt-4 text-lg font-semibold text-balance">
+                            <h3 className="mt-4 text-lg font-normal text-balance">
                                 {title}
                             </h3>
                             <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
@@ -298,12 +298,12 @@ export default function Welcome() {
                 className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.35fr]"
             >
                 <div className="space-y-3">
-                    <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+                    <p className="w-fit rounded-full bg-secondary px-4 py-2 text-sm font-normal text-secondary-foreground">
                         Panduan
                     </p>
                     <h2
                         id="judul-faq"
-                        className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                        className="reveal text-3xl font-normal text-balance sm:text-5xl"
                     >
                         Tanya jawab
                     </h2>
@@ -311,7 +311,7 @@ export default function Welcome() {
                 <div className="divide-y rounded-3xl border bg-card px-4 sm:px-6">
                     {faq.map(({ question, answer }) => (
                         <details key={question} className="group">
-                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 font-medium">
+                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 font-normal">
                                 {question}
                                 <ChevronDown
                                     aria-hidden="true"
@@ -334,7 +334,7 @@ export default function Welcome() {
                     <div className="flex flex-col items-start justify-center gap-4 p-6 sm:p-10">
                         <h2
                             id="judul-cta"
-                            className="reveal text-3xl font-semibold text-balance sm:text-5xl"
+                            className="reveal text-3xl font-normal text-balance sm:text-5xl"
                         >
                             Temukan busana favoritmu hari ini.
                         </h2>

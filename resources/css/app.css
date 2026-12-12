@@ -11,6 +11,12 @@
     padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
+/* Beranda dan katalog tidak memakai teks tebal; hierarki lewat ukuran, warna, dan jarak. */
+.mecca-landing [data-slot='button'],
+.storefront [data-slot='button'] {
+    font-weight: 400;
+}
+
 .mecca-landing :is(section[id], main[id]) {
     scroll-margin-top: calc(6rem + env(safe-area-inset-top));
 }

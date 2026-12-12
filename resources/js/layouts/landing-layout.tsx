@@ -23,7 +23,7 @@ const sections = [
 
 /** Tautan nav dengan garis bawah yang tumbuh dari kanan ke kiri saat disorot. */
 const NAV_LINK_CLASS =
-    'relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-normal transition-colors duration-200 after:absolute after:inset-x-4 after:bottom-2 after:h-px after:origin-right after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export default function LandingLayout({ children }: PropsWithChildren) {
     const { auth } = usePage().props;
@@ -180,7 +180,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                         </p>
                     </div>
                     <div>
-                        <h2 className="font-semibold">Jelajahi</h2>
+                        <h2 className="font-normal">Jelajahi</h2>
                         <ul className="mt-3 space-y-3 text-sm text-white/80">
                             <li>
                                 <Link
@@ -206,7 +206,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                         </ul>
                     </div>
                     <div>
-                        <h2 className="font-semibold">Bantuan dan akun</h2>
+                        <h2 className="font-normal">Bantuan dan akun</h2>
                         <ul className="mt-3 space-y-3 text-sm text-white/80">
                             <li>
                                 <a
@@ -253,7 +253,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
                 </div>
                 <WordmarkReveal
                     text="Mecca Store"
-                    className="pb-3 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-bold whitespace-nowrap text-white/20"
+                    className="pb-3 font-display text-[clamp(2.75rem,14vw,12rem)] leading-none font-normal whitespace-nowrap text-white/20"
                 />
             </footer>
         </div>

@@ -37,7 +37,7 @@ export default function CollectionHero() {
                     </p>
                     <h1
                         id="judul-beranda"
-                        className="max-w-lg text-4xl leading-[1.08] font-bold text-balance sm:text-5xl xl:text-6xl"
+                        className="max-w-xl text-5xl leading-[1.02] font-normal tracking-[-0.03em] text-balance sm:text-6xl xl:text-7xl"
                     >
                         Anggun di setiap momen, nyaman sepanjang hari.
                     </h1>
@@ -109,9 +109,6 @@ export default function CollectionHero() {
                                 </Button>
                             ))}
                         </div>
-                        <span className="rounded-full bg-background px-3 py-1.5 text-xs text-foreground">
-                            Foto ilustrasi
-                        </span>
                     </figcaption>
                 </figure>
             </div>
