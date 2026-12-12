@@ -300,9 +300,7 @@ export default function CodSettlementsPage({
                                             <dt className="text-muted-foreground">
                                                 Status Payment
                                             </dt>
-                                            <dd className="uppercase">
-                                                {item.payment_status}
-                                            </dd>
+                                            <dd>{item.payment_status}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">
@@ -391,7 +389,7 @@ export default function CodSettlementsPage({
                         {/* Tampilan tabel desktop (>=768px) */}
                         <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3">
                                             Order / Ref
@@ -437,7 +435,7 @@ export default function CodSettlementsPage({
                                                     {STATUS_LABELS[item.status]}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-xs text-foreground/80 uppercase">
+                                            <td className="px-4 py-3 text-xs text-foreground/80">
                                                 {item.payment_status}
                                             </td>
                                             <td className="px-4 py-3 text-right font-medium">

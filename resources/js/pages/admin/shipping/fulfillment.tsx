@@ -371,7 +371,7 @@ export default function FulfillmentPage({
                                             <dt className="text-muted-foreground">
                                                 Pembayaran
                                             </dt>
-                                            <dd className="font-medium uppercase">
+                                            <dd className="font-medium">
                                                 {order.payment_method} (
                                                 {order.payment_status ??
                                                     'pending'}
@@ -407,7 +407,7 @@ export default function FulfillmentPage({
                         {/* Tabel Desktop (>=768px) */}
                         <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3">Order</th>
                                         <th className="px-4 py-3">
@@ -441,7 +441,7 @@ export default function FulfillmentPage({
                                                     {order.customer_name}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 text-xs uppercase">
+                                            <td className="px-4 py-3 text-xs">
                                                 <span className="font-semibold">
                                                     {order.payment_method}
                                                 </span>

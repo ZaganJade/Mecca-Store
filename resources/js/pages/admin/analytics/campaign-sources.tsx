@@ -92,7 +92,7 @@ export default function CampaignSourceReport({
                     className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2"
                 >
                     <div className="rounded-2xl border bg-card p-4 shadow-card">
-                        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Order diakui
                         </p>
                         <p className="mt-1 text-xl font-semibold [overflow-wrap:anywhere] tabular-nums">
@@ -100,7 +100,7 @@ export default function CampaignSourceReport({
                         </p>
                     </div>
                     <div className="rounded-2xl border bg-card p-4 shadow-card">
-                        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Omzet
                         </p>
                         <p className="mt-1 text-xl font-semibold [overflow-wrap:anywhere] tabular-nums">
