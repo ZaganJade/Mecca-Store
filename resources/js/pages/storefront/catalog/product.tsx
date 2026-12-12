@@ -106,13 +106,15 @@ export default function ProductDetail({
                 </section>
 
                 <section className="space-y-5">
-                    <div className="space-y-1">
+                    <div className="space-y-3">
                         {product.category && (
-                            <p className="text-xs font-semibold text-muted-foreground">
+                            <p className="w-fit rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
                                 {product.category}
                             </p>
                         )}
-                        <h1 className="text-3xl font-medium">{product.name}</h1>
+                        <h1 className="text-3xl font-semibold text-balance">
+                            {product.name}
+                        </h1>
                         {selected && (
                             <p className="text-2xl font-semibold text-primary">
                                 {rupiah.format(selected.price)}
