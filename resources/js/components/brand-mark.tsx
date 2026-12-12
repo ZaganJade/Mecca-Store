@@ -16,7 +16,7 @@ export function BrandMark({
         <span className={cn('inline-flex items-center gap-2.5', className)}>
             <img
                 src="/images/danis-boutique-logo.avif"
-                alt="Logo Danis Boutique"
+                alt={showName ? '' : 'Danis Boutique'}
                 width={36}
                 height={36}
                 className={cn(
