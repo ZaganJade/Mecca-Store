@@ -44,7 +44,7 @@ final class FixtureSkuCatalog implements SkuCatalog
             'size' => 'M',
             'color' => 'Maroon',
             'price' => 289000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-1.webp',
             'active' => true,
         ],
         [
@@ -55,7 +55,7 @@ final class FixtureSkuCatalog implements SkuCatalog
             'size' => 'L',
             'color' => 'Cokelat',
             'price' => 315000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-2.webp',
             'active' => true,
         ],
         [
@@ -66,7 +66,7 @@ final class FixtureSkuCatalog implements SkuCatalog
             'size' => 'S',
             'color' => 'Krem',
             'price' => 149000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-5.webp',
             'active' => true,
         ],
         [
@@ -77,7 +77,7 @@ final class FixtureSkuCatalog implements SkuCatalog
             'size' => 'All Size',
             'color' => 'Hitam',
             'price' => 275000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-8.webp',
             'active' => true,
         ],
         [
@@ -88,7 +88,7 @@ final class FixtureSkuCatalog implements SkuCatalog
             'size' => 'One Size',
             'color' => 'Navy',
             'price' => 99000,
-            'image_url' => null,
+            'image_url' => '/images/products/product-11.webp',
             'active' => true,
         ],
         [

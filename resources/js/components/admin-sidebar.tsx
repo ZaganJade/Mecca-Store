@@ -256,7 +256,7 @@ export function AdminSidebar() {
             <SidebarContent className="gap-0">
                 {groups.map((group) => (
                     <SidebarGroup key={group.label} className="py-1.5">
-                        <SidebarGroupLabel className="text-[11px] tracking-[0.12em] uppercase">
+                        <SidebarGroupLabel className="text-xs">
                             {group.label}
                         </SidebarGroupLabel>
                         <SidebarMenu className="gap-0.5">

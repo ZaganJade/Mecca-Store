@@ -30,7 +30,7 @@ export default function AuthSimpleLayout({
                     </p>
                 </div>
                 <p className="relative text-sm text-white/70">
-                    © {new Date().getFullYear()} Danis Boutique
+                    © {new Date().getFullYear()} Mecca Store
                 </p>
             </aside>
 

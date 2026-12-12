@@ -28,7 +28,7 @@ export default function OrderConfirmation({
                         className="mx-auto size-10 text-primary"
                         aria-hidden
                     />
-                    <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+                    <p className="text-xs font-semibold text-primary">
                         Order dibuat
                     </p>
                     <h1 className="text-3xl font-medium">

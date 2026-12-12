@@ -18,7 +18,7 @@ export default function CustomerTrackingPage({
 
             <main className="mx-auto max-w-2xl space-y-5">
                 <header className="rounded-xl border border-border bg-card p-5 shadow-sm">
-                    <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+                    <p className="text-xs font-semibold text-primary">
                         Pelacakan Pengiriman
                     </p>
                     <h1 className="mt-1 text-2xl font-medium text-foreground md:text-3xl">

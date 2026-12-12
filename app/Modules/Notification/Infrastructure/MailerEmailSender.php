@@ -16,7 +16,7 @@ final class MailerEmailSender implements EmailPort
             throw new ProviderException('email_rejected', retryable: false);
         }
 
-        $subject = (string) ($message->data['subject'] ?? 'Danis Boutique');
+        $subject = (string) ($message->data['subject'] ?? 'Mecca Store');
 
         Mail::to($message->to)->send(new TemplatedEmail($message->template, $subject, $message->data));
 

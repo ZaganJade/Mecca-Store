@@ -29,7 +29,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
     const up = (kpi.change_bps ?? 0) >= 0;
     const body = (
         <>
-            <p className="pr-5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <p className="pr-5 text-xs font-medium text-muted-foreground">
                 {kpi.label}
             </p>
             <p className="mt-2 text-xl font-semibold tracking-tight [overflow-wrap:anywhere] tabular-nums lg:text-2xl">

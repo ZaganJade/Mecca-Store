@@ -191,7 +191,7 @@ export default function Addresses({
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 text-sm">
-                                        <p className="font-semibold uppercase">
+                                        <p className="font-semibold">
                                             {address.label}
                                             {address.is_default && (
                                                 <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary normal-case">

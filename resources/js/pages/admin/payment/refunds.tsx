@@ -544,7 +544,7 @@ export default function RefundsPage({
                         {/* Tampilan tabel desktop (>=768px) */}
                         <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
                             <table className="w-full text-left text-sm">
-                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground uppercase">
+                                <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3">
                                             Refund / Order

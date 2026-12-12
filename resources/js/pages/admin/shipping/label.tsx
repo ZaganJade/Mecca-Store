@@ -23,14 +23,14 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
             <div className="mx-auto max-w-md space-y-4 rounded-xl border-2 border-neutral-900 p-5">
                 <div className="flex items-center justify-between border-b border-input pb-3">
                     <div>
-                        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+                        <p className="text-xs font-semibold text-primary">
                             Mecca Store
                         </p>
                         <p className="text-lg font-bold">
                             {shipment.courier} ({shipment.service})
                         </p>
                     </div>
-                    <span className="rounded border border-neutral-900 px-2 py-1 text-xs font-bold uppercase">
+                    <span className="rounded border border-neutral-900 px-2 py-1 text-xs font-bold">
                         {shipment.payment_method}
                     </span>
                 </div>
@@ -48,7 +48,7 @@ export default function ShippingLabelPage({ shipment }: LabelProps) {
                 </div>
 
                 <div className="space-y-1 text-sm">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    <p className="text-xs font-semibold text-muted-foreground">
                         Penerima
                     </p>
                     <p className="font-semibold">{shipment.customer_name}</p>
