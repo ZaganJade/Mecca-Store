@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Modules\Identity\Actions\DeleteOwnAccount;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,13 +47,15 @@ class ProfileController extends Controller
     /**
      * Delete the user's profile.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    public function destroy(ProfileDeleteRequest $request, DeleteOwnAccount $deleteOwnAccount): RedirectResponse
     {
         $user = $request->user();
 
+        // Logout sebelum hapus: logout menyimpan ulang remember token dan
+        // listener Logout menulis audit ber-FK ke baris user.
         Auth::logout();
 
-        $user->delete();
+        $deleteOwnAccount->handle($user, $request->ip());
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
