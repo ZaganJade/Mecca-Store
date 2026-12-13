@@ -25,7 +25,7 @@ final class EloquentProductCatalog implements ProductCatalog
 {
     public function categories(): array
     {
-        return Category::query()
+        $categories = Category::query()
             ->active()
             ->withCount(['products as public_products_count' => fn (Builder $query) => $this->onlyListable($query)])
             ->orderBy('sort_order')
@@ -37,8 +37,9 @@ final class EloquentProductCatalog implements ProductCatalog
                 slug: $category->slug,
                 productCount: (int) $category->getAttribute('public_products_count'),
             ))
-            ->values()
             ->all();
+
+        return array_values($categories);
     }
 
     public function search(CatalogSearch $search): CatalogPage
@@ -81,11 +82,10 @@ final class EloquentProductCatalog implements ProductCatalog
             ->limit($perPage)
             ->get()
             ->map(fn (Product $product): CatalogProduct => $this->toCatalogProduct($product))
-            ->values()
             ->all();
 
         return new CatalogPage(
-            items: $items,
+            items: array_values($items),
             total: $total,
             page: $page,
             perPage: $perPage,
@@ -127,8 +127,8 @@ final class EloquentProductCatalog implements ProductCatalog
             slug: $product->slug,
             description: $product->description,
             categoryId: $product->category_id,
-            categoryName: $product->category?->name ?? '',
-            categorySlug: $product->category?->slug ?? '',
+            categoryName: $product->category->name,
+            categorySlug: $product->category->slug,
             price: (int) $product->getAttribute('catalog_price'),
             imageUrl: $media === null ? null : Storage::disk('public')->url($media->path),
         );
