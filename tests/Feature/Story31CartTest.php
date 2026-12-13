@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Checkout\Domain\Cart;
 use App\Modules\Checkout\Domain\CartItem;
+use App\Modules\Checkout\Domain\CheckoutAttempt;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\CartCatalogFixtures;
@@ -216,4 +217,29 @@ it('AC-3.6 menggabungkan qty SKU yang sama saat cart tamu dihubungkan ke akun', 
         ->and($items[3]->qty)->toBe(1)
         ->and($items[3]->unit_price)->toBe(149_000)
         ->and(Cart::query()->where('guest_token', 'guest-token-merge')->exists())->toBeFalse();
+});
+
+it('AC-3.6 tetap login dan menggabungkan cart bila cart tamu punya percobaan checkout', function () {
+    // Tamu sudah pernah review/checkout (checkout_attempts menahan cart lewat FK
+    // restrict), lalu login ke akun yang sudah punya cart.
+    $user = User::factory()->create();
+    $userCart = Cart::factory()->forUser($user->id)->create();
+    CartItem::factory()->for($userCart)->create(['product_variant_id' => 1, 'qty' => 1]);
+
+    $this->withSession(['cart_token' => 'guest-token-attempt']);
+
+    $guestCart = Cart::factory()->create(['guest_token' => 'guest-token-attempt']);
+    CartItem::factory()->for($guestCart)->create(['product_variant_id' => 1, 'qty' => 2]);
+    CheckoutAttempt::factory()->create(['cart_id' => $guestCart->id]);
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect();
+
+    $this->assertAuthenticatedAs($user);
+
+    expect($userCart->items()->sole()->qty)->toBe(3)
+        ->and(Cart::query()->whereKey($guestCart->id)->exists())->toBeFalse()
+        ->and(CheckoutAttempt::query()->where('cart_id', $guestCart->id)->exists())->toBeFalse();
 });

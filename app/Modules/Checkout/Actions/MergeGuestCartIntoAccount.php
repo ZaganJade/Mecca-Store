@@ -4,6 +4,7 @@ namespace App\Modules\Checkout\Actions;
 
 use App\Modules\Checkout\Domain\Cart;
 use App\Modules\Checkout\Domain\CartItem;
+use App\Modules\Checkout\Domain\CheckoutAttempt;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -11,6 +12,11 @@ use Illuminate\Support\Facades\DB;
  *
  * SKU yang sama digabung jumlahnya; SKU yang belum ada dipindahkan tanpa
  * mengubah snapshot harga. Operasi atomic dan mengunci kedua cart.
+ *
+ * Percobaan checkout tamu menahan cart lewat FK restrict, jadi dihapus sebelum
+ * cart tamu dihapus. Token-nya sudah tidak berlaku: listener login membuang
+ * `checkout.token` dari sesi, dan order yang sudah terbentuk tidak bergantung
+ * pada baris percobaan (preseden: Contracts/CustomerCarts).
  */
 final class MergeGuestCartIntoAccount
 {
@@ -69,6 +75,7 @@ final class MergeGuestCartIntoAccount
                 $guestItem->save();
             }
 
+            CheckoutAttempt::query()->where('cart_id', $guest->id)->delete();
             $guest->delete();
         });
     }
