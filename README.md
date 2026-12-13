@@ -66,9 +66,11 @@ Hanya tersedia saat `APP_ENV=local` atau `testing`.
 |---|---|---|---|
 | Owner | `owner@meccastore.test` | `password` | `/admin/analytics` |
 | Admin | `admin@meccastore.test` | `password` | `/admin/analytics` (atau halaman admin pertama yang diizinkan permission) |
-| Pelanggan | `customer.demo@meccastore.test` | `password` | storefront `/` |
-| Agen | `agent.demo@meccastore.test` | `password` | storefront `/` |
-| Pelanggan lama | `test@example.com` | `password` | storefront `/` |
+| Pelanggan | `customer.demo@meccastore.test` | `password` | dashboard akun `/account` |
+| Agen (aktif, level Silver) | `agent.demo@meccastore.test` | `password` | dashboard akun `/account` |
+| Pelanggan lama | `test@example.com` | `password` | dashboard akun `/account` |
+
+Setelah login, halaman yang diminta sebelumnya (mis. `/orders`) didahulukan; tanpa itu pengguna diarahkan ke landing perannya.
 
 Catatan: role owner/admin sebenarnya diwajibkan TOTP (`security.totp_roles`). Untuk demo lokal, kosongkan setelan itu agar tidak dialihkan ke `/settings/security`.
 
@@ -98,12 +100,13 @@ Katalog (publik) → Detail produk → Keranjang → Checkout → Bayar online /
 ```
 
 1. **Pengunjung** membuka katalog dan detail produk tanpa login (`/catalog`, `/products/{slug}`).
-2. Menambah ke keranjang (`/cart`). Cart bisa dipakai guest maupun pelanggan.
-3. **Checkout** (`/checkout`): pilih alamat, pengiriman, metode bayar; total dihitung server.
-4. **Pembayaran**: online lewat mock gateway atau COD bila memenuhi syarat.
-5. **Pesanan** muncul di `/orders` (milik sendiri). Detail `/orders/{id}` memuat status, invoice, opsi batal.
-6. **Fulfillment** mengirim paket; pelanggan memantau tracking.
-7. **Retur**: ajukan dari detail pesanan dengan bukti foto, lalu ditinjau admin/owner.
+2. Tombol **Tambah ke Cart** di detail produk menyimpan SKU terpilih ke keranjang di server (`/cart`). Cart bisa dipakai guest maupun pelanggan; cart guest digabung ke akun saat login/daftar.
+3. **Checkout** (`/checkout`): alamat → kurir & metode bayar → ringkasan; total dihitung server.
+4. **Konfirmasi** (`/orders/{nomor}/confirmation`) lalu **pembayaran** (`/orders/{nomor}/payment`): online lewat mock gateway atau COD bila memenuhi syarat. Status lunas hanya dari webhook terverifikasi.
+5. **Dashboard akun** (`/account`) merangkum pesanan berjalan, pesanan terbaru, dan pintasan ke pesanan, retur, alamat, program agen, profil, keamanan.
+6. **Pesanan** di `/orders`; detail `/orders/{nomor}` memuat status, tombol bayar (bila menunggu pembayaran), lacak pengiriman, invoice, opsi batal.
+7. **Tracking** (`/orders/{nomor}/tracking`) menampilkan kurir, resi, dan riwayat perjalanan paket.
+8. **Retur**: setelah paket terkirim, ajukan dari detail pesanan (`/orders/{nomor}/returns/create`) dengan bukti foto, lalu ditinjau admin/owner.
 
 ## Alur operasional admin/owner
 
@@ -128,6 +131,9 @@ Katalog & stok → Pesanan masuk → Pembayaran/rekonsiliasi → Fulfillment
 | Katalog filter kategori | `/catalog?category=dress` | `docs/screenshots/katalog-dress.png` |
 | Detail produk | `/products/{slug}` | `docs/screenshots/detail-produk.png` |
 | Keranjang (kosong) | `/cart` | `docs/screenshots/keranjang-kosong.png` |
+| Keranjang (berisi) | `/cart` | `docs/screenshots/keranjang-berisi.png` |
+| Checkout: pengiriman & bayar | `/checkout` | `docs/screenshots/checkout-pengiriman.png` |
+| Checkout: ringkasan | `/checkout` | `docs/screenshots/checkout-ringkasan.png` |
 | Masuk | `/login` | `docs/screenshots/masuk.png` |
 | Daftar | `/register` | `docs/screenshots/daftar.png` |
 | Lupa kata sandi | `/forgot-password` | `docs/screenshots/lupa-kata-sandi.png` |
@@ -136,7 +142,13 @@ Katalog & stok → Pesanan masuk → Pembayaran/rekonsiliasi → Fulfillment
 
 | Halaman | Route | Role | Screenshot |
 |---|---|---|---|
+| Akun saya (dashboard) | `/account` | customer, agent | `docs/screenshots/akun-saya.png` |
 | Pesanan saya | `/orders` | customer, agent | `docs/screenshots/pesanan-saya.png` |
+| Konfirmasi pesanan | `/orders/{nomor}/confirmation` | pemilik order / signed URL | `docs/screenshots/konfirmasi-pesanan.png` |
+| Pembayaran | `/orders/{nomor}/payment` | pemilik order / signed URL | `docs/screenshots/pembayaran.png` |
+| Detail pesanan | `/orders/{nomor}` | pemilik order | `docs/screenshots/detail-pesanan.png` |
+| Lacak pengiriman | `/orders/{nomor}/tracking` | pemilik order / signed URL | `docs/screenshots/tracking.png` |
+| Ajukan retur | `/orders/{nomor}/returns/create` | customer, agent | `docs/screenshots/form-retur.png` |
 | Alamat pengiriman | `/account/addresses` | customer, agent | `docs/screenshots/alamat-pengiriman.png` |
 | Profil | `/settings/profile` | semua login | `docs/screenshots/profil.png` |
 | Keamanan akun (konfirmasi sandi) | `/settings/security` | semua login | `docs/screenshots/keamanan-akun.png` |
@@ -198,6 +210,15 @@ Diambil pada viewport desktop 1440×900, full page, memakai data demo. Semua gam
 **Keranjang kosong** — `/cart`
 <img src="docs/screenshots/keranjang-kosong.png" alt="Keranjang kosong" width="820" />
 
+**Keranjang berisi** — `/cart`
+<img src="docs/screenshots/keranjang-berisi.png" alt="Keranjang berisi dua produk" width="820" />
+
+**Checkout: pengiriman & pembayaran** — `/checkout`
+<img src="docs/screenshots/checkout-pengiriman.png" alt="Checkout langkah pengiriman dan pembayaran" width="820" />
+
+**Checkout: ringkasan** — `/checkout`
+<img src="docs/screenshots/checkout-ringkasan.png" alt="Checkout langkah ringkasan" width="820" />
+
 **Masuk** — `/login`
 <img src="docs/screenshots/masuk.png" alt="Halaman masuk" width="820" />
 
@@ -209,8 +230,26 @@ Diambil pada viewport desktop 1440×900, full page, memakai data demo. Semua gam
 
 ### Pelanggan
 
+**Akun saya** — `/account`
+<img src="docs/screenshots/akun-saya.png" alt="Dashboard akun pelanggan" width="820" />
+
+**Konfirmasi pesanan** — `/orders/{nomor}/confirmation`
+<img src="docs/screenshots/konfirmasi-pesanan.png" alt="Konfirmasi pesanan" width="820" />
+
+**Pembayaran** — `/orders/{nomor}/payment`
+<img src="docs/screenshots/pembayaran.png" alt="Instruksi pembayaran virtual account" width="820" />
+
 **Pesanan saya** — `/orders`
 <img src="docs/screenshots/pesanan-saya.png" alt="Pesanan saya" width="820" />
+
+**Detail pesanan** — `/orders/{nomor}`
+<img src="docs/screenshots/detail-pesanan.png" alt="Detail pesanan terkirim" width="820" />
+
+**Lacak pengiriman** — `/orders/{nomor}/tracking`
+<img src="docs/screenshots/tracking.png" alt="Lacak pengiriman" width="820" />
+
+**Ajukan retur** — `/orders/{nomor}/returns/create`
+<img src="docs/screenshots/form-retur.png" alt="Form pengajuan retur" width="820" />
 
 **Alamat pengiriman** — `/account/addresses`
 <img src="docs/screenshots/alamat-pengiriman.png" alt="Alamat pengiriman" width="820" />

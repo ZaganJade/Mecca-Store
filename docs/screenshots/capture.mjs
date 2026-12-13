@@ -16,6 +16,7 @@ const PUBLIC = [
 ];
 
 const CUSTOMER = [
+    ['akun-saya', '/account'],
     ['pesanan-saya', '/orders'],
     ['alamat-pengiriman', '/account/addresses'],
     ['profil', '/settings/profile'],
@@ -111,6 +112,53 @@ async function shoot(page, [name, url]) {
     };
 }
 
+// Flow belanja pelanggan: isi cart lewat tombol Tambah ke Cart, checkout, lalu buat
+// instruksi pembayaran. Membuat 1 order baru setiap dijalankan.
+async function customerFlow(page) {
+    const shot = async (name) => {
+        await page.waitForTimeout(700);
+        await page.screenshot({
+            path: path.join(OUT, `${name}.png`),
+            fullPage: true,
+        });
+        return { name, url: page.url(), file: `docs/screenshots/${name}.png` };
+    };
+    const report = [];
+    for (const slug of ['dress-batik-parang', 'blouse-shirt-oxford']) {
+        await page.goto(`${BASE}/products/${slug}`, {
+            waitUntil: 'networkidle',
+        });
+        await page.getByRole('button', { name: 'Tambah ke Cart' }).click();
+        await page.waitForURL('**/cart');
+    }
+    report.push(await shot('keranjang-berisi'));
+
+    await page.goto(`${BASE}/checkout`, { waitUntil: 'networkidle' });
+    await page.fill('#phone', '081234567890');
+    await page.fill('#address_line', 'Jl. Melati No. 12, RT 03/RW 05');
+    await page.fill('#city', 'Bandung');
+    await page.fill('#province', 'Jawa Barat');
+    await page.fill('#postal_code', '40115');
+    await page.getByRole('button', { name: 'Lanjut ke pengiriman' }).click();
+    await page.getByText('MOCK-REG').click();
+    report.push(await shot('checkout-pengiriman'));
+    await page.getByRole('button', { name: 'Periksa ringkasan' }).click();
+    await page.getByText('Saya sudah memeriksa').click();
+    report.push(await shot('checkout-ringkasan'));
+    await page.getByRole('button', { name: 'Konfirmasi pesanan' }).click();
+    await page.waitForURL('**/confirmation');
+    report.push(await shot('konfirmasi-pesanan'));
+
+    await page.getByRole('link', { name: 'Bayar sekarang' }).click();
+    await page
+        .getByRole('button', { name: 'Buat instruksi pembayaran' })
+        .click();
+    await page.getByText('Nomor virtual account').waitFor();
+    report.push(await shot('pembayaran'));
+
+    return report;
+}
+
 export default async function run(page) {
     fs.mkdirSync(OUT, { recursive: true });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -132,6 +180,13 @@ export default async function run(page) {
                 report.push(await shoot(page, job));
             } catch (e) {
                 report.push({ name: job[0], url: job[1], error: e.message });
+            }
+        }
+        if (role === 'customer') {
+            try {
+                report.push(...(await customerFlow(page)));
+            } catch (e) {
+                report.push({ name: 'customer-flow', error: e.message });
             }
         }
     }
