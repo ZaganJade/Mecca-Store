@@ -9,10 +9,9 @@ use App\Modules\Catalog\Domain\CatalogSearch;
 /**
  * Kontrak baca katalog publik (AD-14).
  *
- * Implementasi default saat ini adalah fixture in-memory di
- * `Infrastructure/FixtureProductCatalog`. Saat Story 2.1/2.2/2.4 masuk,
- * ganti binding container ke implementasi Eloquent tanpa mengubah signature:
- * hanya produk aktif (dan kategori aktif) yang boleh keluar dari kontrak ini.
+ * Implementasinya `Infrastructure/EloquentProductCatalog`, yang membaca tabel
+ * Catalog. Hanya produk aktif dengan kategori aktif dan minimal satu SKU aktif
+ * yang boleh keluar dari kontrak ini.
  */
 interface ProductCatalog
 {
