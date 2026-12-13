@@ -22,10 +22,10 @@ use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentCatalogRetailPrices;
 use App\Modules\Catalog\Infrastructure\EloquentCheckoutCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentCodProducts;
+use App\Modules\Catalog\Infrastructure\EloquentProductCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentProductCategories;
 use App\Modules\Catalog\Infrastructure\EloquentPromotionTargetCatalog;
 use App\Modules\Catalog\Infrastructure\EloquentSkuCatalog;
-use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Checkout\Contracts\CodEligibilityCheck;
 use App\Modules\Checkout\Infrastructure\SettingsCodEligibility;
 use App\Modules\Checkout\Listeners\MergeGuestCartOnLogin;
@@ -205,9 +205,8 @@ class AppServiceProvider extends ServiceProvider
 
             return $this->app->make(UnavailableEvidenceScanner::class);
         });
-        // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
-        // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
-        $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
+        // Katalog publik membaca tabel Catalog (Story 2.1/2.2/2.4 sudah tersedia).
+        $this->app->bind(ProductCatalog::class, EloquentProductCatalog::class);
         $this->app->bind(SkuCatalog::class, EloquentSkuCatalog::class);
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
