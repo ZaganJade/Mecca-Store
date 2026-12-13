@@ -1,103 +1,370 @@
 # Mecca Store Marketplace
 
-Website penjualan langsung **Mecca Store** (sebelumnya Danis Boutique). Website ini menggantikan ketergantungan pada Shopee, TikTok, dan Facebook supaya toko memegang sendiri margin dan data pelanggannya. Proyek mata kuliah Design Thinking, Kelompok 4.
+Website penjualan langsung **Mecca Store** (sebelumnya Danis Boutique). Menggantikan ketergantungan pada Shopee, TikTok, dan Facebook supaya toko memegang sendiri margin dan data pelanggan. Proyek mata kuliah Design Thinking, Kelompok 4.
 
-> **Status:** perencanaan selesai (readiness gate **PASS**, 2026-11-28). Kode aplikasi belum ada dan dimulai dari story **0.1 Scaffold Proyek dan CI** di Sprint 7.
+Dokumen ini pintu masuk proyek: cara menjalankan, akun demo, daftar role, alur belanja, dan **galeri screenshot semua halaman** per role.
 
-## Fitur
+---
 
-Storefront dan dashboard operasional dibuat **mobile-first** dengan identitas warna maroon.
+## Status
 
-| Modul | Cakupan |
-|---|---|
-| Identitas & Akses | Registrasi, login, reset password, TOTP owner/admin, profil dan alamat, role dan permission |
-| Katalog | Kategori, produk, SKU varian, media, pencarian, filter, ketersediaan per SKU |
-| Transaksi | Cart, checkout, ongkir, COD, pembayaran online, webhook, rekonsiliasi |
-| Pesanan | State machine order, invoice, pembatalan, notifikasi email, fulfillment, tracking |
-| Stok | Saldo dan reservasi stok, movement, stock opname, low stock alert |
-| HPP & Harga | Komponen dan versi HPP, pricing simulator, margin guard, price list retail dan agen, profit per order |
-| Pelanggan & Agen | Admin pelanggan, pengajuan dan level agen, aturan order agen |
-| Retur | Pengajuan dengan bukti, review, inspeksi, refund, replacement |
-| Promosi & Laporan | Voucher, atribusi campaign (UTM), dashboard KPI, laporan, ekspor CSV, publikasi sosial |
-| Platform | Queue dan scheduler, settings kebijakan, activity log, security baseline dan backup |
+Aplikasi sudah berjalan: katalog Eloquent, cart, checkout, order, payment mock, fulfillment, retur, stok, HPP, pricing, agen, promosi, analytics, settings, dan audit log. Perencanaan lengkap tetap menjadi acuan di `_bmad-output/`.
+
+- Readiness gate perencanaan: **PASS** (2026-11-28)
+- Implementasi: story Sprint 7–12
+- UI: identitas maroon "Maroon Atelier", mobile-first, Plus Jakarta Sans
+
+---
 
 ## Stack
 
-Laravel 13 dengan starter kit React (Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui), PHP 8.4, MySQL 8.4 LTS. Queue dan scheduler memakai driver database, testing memakai Pest. Payment, ongkir, dan tracking memakai **adapter mock** dulu (AD-11), jadi tidak butuh akun provider untuk development.
+Laravel 13 + starter kit React (Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui), PHP 8.4, MySQL 8.4 LTS. Queue dan scheduler memakai driver `database`; testing memakai Pest. Payment, ongkir, dan tracking memakai **adapter mock** (AD-11), jadi development tidak butuh akun provider.
 
-Semua aturan arsitektur ada di [ARCHITECTURE-SPINE.md](_bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/ARCHITECTURE-SPINE.md). Yang paling sering dipakai:
+Aturan arsitektur utama (lengkap di [ARCHITECTURE-SPINE.md](_bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/ARCHITECTURE-SPINE.md)):
+
 - satu folder per modul di `app/Modules/<Modul>/` (AD-9);
-- uang disimpan sebagai rupiah integer dan waktu dalam UTC (AD-10);
-- antar-modul berkomunikasi lewat event (AD-12);
-- minimal satu Feature test untuk setiap AC (AD-13).
+- uang disimpan sebagai rupiah integer, waktu UTC (AD-10);
+- antar-modul berkomunikasi lewat domain event (AD-12);
+- minimal satu Feature test Pest untuk setiap AC (AD-13).
+
+---
+
+## Menjalankan lokal
+
+Prasyarat: PHP 8.4, Composer, Node 20+, MySQL 8.4.
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# sesuaikan DB_* di .env (contoh memakai port 3307)
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Terminal lain untuk aset development:
+
+```bash
+npm install
+npm run dev        # atau: npm run build
+```
+
+Buka `http://localhost:8000`.
+
+### Data demo katalog
+
+`php artisan db:seed --class="Database\Seeders\CatalogDemoSeeder"` mengisi 4 kategori, 14 produk, 34 varian, gambar, dan stok awal.
+
+---
+
+## Akun demo (lokal)
+
+Hanya tersedia saat `APP_ENV=local` atau `testing`.
+
+| Role | Email | Password | Masuk ke |
+|---|---|---|---|
+| Owner | `owner@meccastore.test` | `password` | `/admin/analytics` |
+| Admin | `admin@meccastore.test` | `password` | `/admin` (menu sesuai permission) |
+| Pelanggan | `customer.demo@meccastore.test` | `password` | storefront `/` |
+| Agen | `agent.demo@meccastore.test` | `password` | storefront `/` |
+| Pelanggan lama | `test@example.com` | `password` | storefront `/` |
+
+Catatan: role owner/admin sebenarnya diwajibkan TOTP (`security.totp_roles`). Untuk demo lokal, kosongkan setelan itu agar tidak dialihkan ke `/settings/security`.
+
+---
+
+## Role dan batas akses
+
+| Aktor | Akses utama | Batas |
+|---|---|---|
+| Pengunjung | Katalog, pencarian, detail produk | Tidak melihat data pribadi, order, atau harga agen |
+| Pelanggan | Profil, alamat, cart, checkout, payment, order, invoice, tracking, retur milik sendiri | Tidak melihat order pengguna lain atau fungsi admin |
+| Agen | Fungsi pelanggan + harga dan minimum order khusus saat status aktif | Status selain active tidak memperoleh harga agen |
+| Admin | Produk, inventory, order, fulfillment, retur, promo, pelanggan sesuai permission | Tidak otomatis dapat mengubah role, secret, atau kebijakan owner |
+| Owner | Seluruh fungsi bisnis, HPP, pricing, approval agen, analytics, permission, settings, audit | Aksi tetap tunduk pada validasi dan audit |
+
+Sumber: FSD §2.4 dan enum `App\Modules\Identity\Domain\Enums\UserRole` (`customer`, `agent`, `admin`, `owner`).
+
+<!--PART2-->
+
+---
+
+## Alur belanja pelanggan
+
+```text
+Katalog (publik) → Detail produk → Keranjang → Checkout → Bayar online / COD
+   → Pesanan dibuat → Pantau status → Invoice → Terima paket → Retur bila perlu
+```
+
+1. **Pengunjung** membuka katalog dan detail produk tanpa login (`/catalog`, `/products/{slug}`).
+2. Menambah ke keranjang (`/cart`). Cart bisa dipakai guest maupun pelanggan.
+3. **Checkout** (`/checkout`): pilih alamat, pengiriman, metode bayar; total dihitung server.
+4. **Pembayaran**: online lewat mock gateway atau COD bila memenuhi syarat.
+5. **Pesanan** muncul di `/orders` (milik sendiri). Detail `/orders/{id}` memuat status, invoice, opsi batal.
+6. **Fulfillment** mengirim paket; pelanggan memantau tracking.
+7. **Retur**: ajukan dari detail pesanan dengan bukti foto, lalu ditinjau admin/owner.
+
+## Alur operasional admin/owner
+
+```text
+Katalog & stok → Pesanan masuk → Pembayaran/rekonsiliasi → Fulfillment
+   → Retur/refund → Promosi → Analytics & audit
+```
+
+- Admin mengerjakan modul sesuai permission yang diberikan owner.
+- Owner memegang harga/HPP, margin guard, approval agen, level agen, permission, settings, activity log, dan keputusan opname.
+
+---
+
+## Daftar halaman (route)
+
+### Publik — tanpa login
+
+| Halaman | Route | Screenshot |
+|---|---|---|
+| Beranda | `/` | `docs/screenshots/beranda.png` |
+| Katalog | `/catalog` | `docs/screenshots/katalog.png` |
+| Katalog filter kategori | `/catalog?category=dress` | `docs/screenshots/katalog-dress.png` |
+| Detail produk | `/products/{slug}` | `docs/screenshots/detail-produk.png` |
+| Keranjang (kosong) | `/cart` | `docs/screenshots/keranjang-kosong.png` |
+| Masuk | `/login` | `docs/screenshots/masuk.png` |
+| Daftar | `/register` | `docs/screenshots/daftar.png` |
+| Lupa kata sandi | `/forgot-password` | `docs/screenshots/lupa-kata-sandi.png` |
+
+### Pelanggan & agen — login
+
+| Halaman | Route | Role | Screenshot |
+|---|---|---|---|
+| Pesanan saya | `/orders` | customer, agent | `docs/screenshots/pesanan-saya.png` |
+| Alamat pengiriman | `/account/addresses` | customer, agent | `docs/screenshots/alamat-pengiriman.png` |
+| Profil | `/settings/profile` | semua login | `docs/screenshots/profil.png` |
+| Keamanan akun (konfirmasi sandi) | `/settings/security` | semua login | `docs/screenshots/keamanan-akun.png` |
+| Program agen / pengajuan | `/account/agent` | customer, agent | `docs/screenshots/program-agen.png` |
+
+### Admin & owner — `/admin`
+
+| Halaman | Route | Permission | Screenshot |
+|---|---|---|---|
+| Dashboard analitik | `/admin/analytics` | `analytics.view` | `docs/screenshots/admin-dashboard.png` |
+| Sumber campaign | `/admin/analytics/campaign-sources` | `analytics.view` | `docs/screenshots/admin-sumber-campaign.png` |
+| Pesanan | `/admin/orders` | `order.manage` | `docs/screenshots/admin-pesanan.png` |
+| Retur | `/admin/returns` | `order.manage` | `docs/screenshots/admin-retur.png` |
+| Pengiriman | `/admin/fulfillment` | `fulfillment.manage` | `docs/screenshots/admin-pengiriman.png` |
+| Pembayaran & rekonsiliasi | `/admin/payments` | `payment.manage` | `docs/screenshots/admin-pembayaran.png` |
+| Setoran COD | `/admin/payments/cod-settlements` | `payment.manage` | `docs/screenshots/admin-setoran-cod.png` |
+| Refund | `/admin/payments/refunds` | `payment.manage` | `docs/screenshots/admin-refund.png` |
+| Produk | `/admin/products` | `catalog.manage` | `docs/screenshots/admin-produk.png` |
+| Kategori | `/admin/categories` | `catalog.manage` | `docs/screenshots/admin-kategori.png` |
+| Stok | `/admin/inventory` | `inventory.manage` | `docs/screenshots/admin-stok.png` |
+| Stok menipis | `/admin/inventory/low-stock` | `inventory.manage` | `docs/screenshots/admin-stok-menipis.png` |
+| Mutasi stok | `/admin/inventory/movements` | `inventory.manage` | `docs/screenshots/admin-mutasi-stok.png` |
+| Stock opname | `/admin/inventory/opnames` | `inventory.manage` | `docs/screenshots/admin-stock-opname.png` |
+| Pelanggan | `/admin/customers` | `customer.manage` | `docs/screenshots/admin-pelanggan.png` |
+| Agen | `/admin/agents` | `customer.manage` | `docs/screenshots/admin-agen.png` |
+| Level agen | `/admin/agent-levels` | `customer.manage` + owner | `docs/screenshots/admin-level-agen.png` |
+| Campaign | `/admin/campaigns` | `promotion.manage` | `docs/screenshots/admin-campaign.png` |
+| Voucher | `/admin/vouchers` | `promotion.manage` | `docs/screenshots/admin-voucher.png` |
+| Harga retail & agen | `/admin/pricing/prices` | owner | `docs/screenshots/admin-harga.png` |
+| Simulator margin | `/admin/pricing/simulator` | owner | `docs/screenshots/admin-simulator-margin.png` |
+| HPP per SKU | `/admin/hpp` | owner | `docs/screenshots/admin-hpp.png` |
+| Pengaturan toko | `/admin/settings` | owner | `docs/screenshots/admin-pengaturan.png` |
+| Permission admin | `/admin/permissions` | owner | `docs/screenshots/admin-permission.png` |
+| Activity log | `/admin/activity-log` | owner | `docs/screenshots/admin-activity-log.png` |
+| Kegagalan job | `/admin/job-failures` | owner | `docs/screenshots/admin-job-failures.png` |
+
+<!--PART3-->
+
+---
+
+## Galeri screenshot
+
+Diambil pada viewport desktop 1440×900, full page, memakai data demo. Semua gambar ada di `docs/screenshots/`.
+
+### Publik
+
+**Beranda** — `/`
+<img src="docs/screenshots/beranda.png" alt="Beranda Mecca Store" width="820" />
+
+**Katalog** — `/catalog`
+<img src="docs/screenshots/katalog.png" alt="Katalog Mecca Store" width="820" />
+
+**Katalog filter Dress** — `/catalog?category=dress`
+<img src="docs/screenshots/katalog-dress.png" alt="Katalog filter kategori Dress" width="820" />
+
+**Detail produk** — `/products/dress-batik-parang`
+<img src="docs/screenshots/detail-produk.png" alt="Detail produk Dress Batik Parang" width="820" />
+
+**Keranjang kosong** — `/cart`
+<img src="docs/screenshots/keranjang-kosong.png" alt="Keranjang kosong" width="820" />
+
+**Masuk** — `/login`
+<img src="docs/screenshots/masuk.png" alt="Halaman masuk" width="820" />
+
+**Daftar** — `/register`
+<img src="docs/screenshots/daftar.png" alt="Halaman daftar akun" width="820" />
+
+**Lupa kata sandi** — `/forgot-password`
+<img src="docs/screenshots/lupa-kata-sandi.png" alt="Lupa kata sandi" width="820" />
+
+### Pelanggan
+
+**Pesanan saya** — `/orders`
+<img src="docs/screenshots/pesanan-saya.png" alt="Pesanan saya" width="820" />
+
+**Alamat pengiriman** — `/account/addresses`
+<img src="docs/screenshots/alamat-pengiriman.png" alt="Alamat pengiriman" width="820" />
+
+**Profil** — `/settings/profile`
+<img src="docs/screenshots/profil.png" alt="Profil pengguna" width="820" />
+
+**Keamanan akun** — `/settings/security` (meminta konfirmasi sandi)
+<img src="docs/screenshots/keamanan-akun.png" alt="Keamanan akun" width="820" />
+
+### Agen
+
+**Program agen** — `/account/agent`
+<img src="docs/screenshots/program-agen.png" alt="Program agen" width="820" />
+
+<!--PART4-->
+
+### Admin & Owner
+
+**Dashboard analitik** — `/admin/analytics`
+<img src="docs/screenshots/admin-dashboard.png" alt="Dashboard analitik" width="820" />
+
+**Sumber campaign** — `/admin/analytics/campaign-sources`
+<img src="docs/screenshots/admin-sumber-campaign.png" alt="Sumber campaign" width="820" />
+
+**Pesanan** — `/admin/orders`
+<img src="docs/screenshots/admin-pesanan.png" alt="Pesanan admin" width="820" />
+
+**Retur** — `/admin/returns`
+<img src="docs/screenshots/admin-retur.png" alt="Review retur" width="820" />
+
+**Pengiriman** — `/admin/fulfillment`
+<img src="docs/screenshots/admin-pengiriman.png" alt="Fulfillment pengiriman" width="820" />
+
+**Pembayaran & rekonsiliasi** — `/admin/payments`
+<img src="docs/screenshots/admin-pembayaran.png" alt="Pembayaran dan rekonsiliasi" width="820" />
+
+**Setoran COD** — `/admin/payments/cod-settlements`
+<img src="docs/screenshots/admin-setoran-cod.png" alt="Setoran COD" width="820" />
+
+**Refund** — `/admin/payments/refunds`
+<img src="docs/screenshots/admin-refund.png" alt="Refund" width="820" />
+
+**Produk** — `/admin/products`
+<img src="docs/screenshots/admin-produk.png" alt="Produk admin" width="820" />
+
+**Kategori** — `/admin/categories`
+<img src="docs/screenshots/admin-kategori.png" alt="Kategori admin" width="820" />
+
+**Stok** — `/admin/inventory`
+<img src="docs/screenshots/admin-stok.png" alt="Stok per SKU" width="820" />
+
+**Stok menipis** — `/admin/inventory/low-stock`
+<img src="docs/screenshots/admin-stok-menipis.png" alt="Stok menipis" width="820" />
+
+**Mutasi stok** — `/admin/inventory/movements`
+<img src="docs/screenshots/admin-mutasi-stok.png" alt="Mutasi stok" width="820" />
+
+**Stock opname** — `/admin/inventory/opnames`
+<img src="docs/screenshots/admin-stock-opname.png" alt="Stock opname" width="820" />
+
+**Pelanggan** — `/admin/customers`
+<img src="docs/screenshots/admin-pelanggan.png" alt="Pelanggan admin" width="820" />
+
+**Agen** — `/admin/agents`
+<img src="docs/screenshots/admin-agen.png" alt="Agen admin" width="820" />
+
+**Level agen** — `/admin/agent-levels`
+<img src="docs/screenshots/admin-level-agen.png" alt="Level agen" width="820" />
+
+**Campaign** — `/admin/campaigns`
+<img src="docs/screenshots/admin-campaign.png" alt="Campaign" width="820" />
+
+**Voucher** — `/admin/vouchers`
+<img src="docs/screenshots/admin-voucher.png" alt="Voucher" width="820" />
+
+**Harga retail & agen** — `/admin/pricing/prices`
+<img src="docs/screenshots/admin-harga.png" alt="Harga retail dan agen" width="820" />
+
+**Simulator margin** — `/admin/pricing/simulator`
+<img src="docs/screenshots/admin-simulator-margin.png" alt="Simulator margin" width="820" />
+
+**HPP per SKU** — `/admin/hpp`
+<img src="docs/screenshots/admin-hpp.png" alt="HPP per SKU" width="820" />
+
+**Pengaturan toko** — `/admin/settings`
+<img src="docs/screenshots/admin-pengaturan.png" alt="Pengaturan toko" width="820" />
+
+**Permission admin** — `/admin/permissions`
+<img src="docs/screenshots/admin-permission.png" alt="Permission admin" width="820" />
+
+**Activity log** — `/admin/activity-log`
+<img src="docs/screenshots/admin-activity-log.png" alt="Activity log" width="820" />
+
+**Kegagalan job** — `/admin/job-failures`
+<img src="docs/screenshots/admin-job-failures.png" alt="Kegagalan job" width="820" />
+
+<!--PART5-->
+
+---
+
+## Struktur modul
+
+```text
+app/Modules/
+  Administration/  settings, activity log, job failure, audit
+  Analytics/       dashboard KPI, campaign source, ekspor laporan
+  Catalog/         kategori, produk, varian/SKU, media, katalog publik
+  Checkout/        cart, checkout, ongkir, COD, payment inline
+  Customer/        alamat, pelanggan, agen, level agen
+  Identity/        auth, role, permission, TOTP, passkey, sesi
+  Inventory/       saldo, movement, opname, low stock
+  Order/           state machine order, invoice, pembatalan, retur
+  Payment/         gateway mock, webhook, rekonsiliasi, COD settlement, refund
+  Pricing/         HPP, price list, simulator, margin guard
+  Promotion/       voucher, campaign, atribusi
+  Shipping/        fulfillment, tracking
+```
+
+Storefront ada di `resources/js/pages/storefront/`, admin di `resources/js/pages/admin/`, layout di `resources/js/layouts/`.
+
+## Testing
+
+```bash
+php artisan test
+npm run types:check
+npm run check
+```
+
+Provider selalu lewat driver `mock` atau `Http::fake()`; tidak ada panggilan jaringan nyata di test.
+
+## Dokumen perencanaan
+
+- `FSD_Kelompok4.pdf` — requirement bisnis
+- `_bmad-output/planning-artifacts/prds/.../prd.md` — PRD + nilai kebijakan (§12A)
+- `_bmad-output/planning-artifacts/architecture/.../ARCHITECTURE-SPINE.md` — aturan AD-1..AD-14
+- `_bmad-output/implementation-artifacts/stories/` — AC, tasks, DoD per story
 
 ## Tim
 
-| Nama | Domain implementasi |
+| Nama | Domain |
 |---|---|
-| Alan | Tech lead & platform: scaffold, CI, queue, settings, ongkir, rekonsiliasi payment, security, deployment |
-| Vito | Catalog & inventory: admin produk/SKU, stok dan reservasi, COD, opname, inspeksi retur, ekspor |
-| Faza | Cart, checkout & promo: katalog publik, cart, checkout, pricing, voucher, settings |
-| Sukma | Auth, payment & fulfillment: login, TOTP, payment, webhook, fulfillment, tracking, refund, read model metrik |
+| Alan | Tech lead & platform: scaffold, CI, queue, settings, ongkir, rekonsiliasi, security, deployment |
+| Vito | Catalog & inventory: admin produk/SKU, stok, COD, opname, inspeksi retur, ekspor |
+| Faza | Cart, checkout & promo: katalog publik, cart, checkout, pricing, voucher |
+| Sukma | Auth, payment & fulfillment: login, TOTP, payment, webhook, fulfillment, tracking, refund |
 | Fernandito | Order, pricing & agen: profil, detail produk, order, invoice, HPP, profit, agen, dashboard |
 
-PR yang menyentuh UI direview oleh **desainer Figma** FR terkait. Namanya tercantum di setiap story pada baris "Desainer Figma (reviewer UI)".
+---
 
-## Jadwal
+## Regenerasi screenshot
 
-Nomor sprint melanjutkan papan proyek Notion tim. Sprint 1–4 berisi riset dan prototipe, Sprint 5 dokumentasi, dan Sprint 6 desain UI/UX Figma. Implementasi berjalan di Sprint 7–12:
+Galeri dibuat otomatis dengan Playwright memakai data demo. Lihat skrip di `docs/screenshots/README.md` untuk perintah dan daftar halaman.
 
-| Sprint | Fokus | SP |
-|---|---|---|
-| 7 | Fondasi, katalog & cart | 34 |
-| 8 | Checkout, payment & order | 39 |
-| 9 | Fulfillment, stok & HPP | 26 |
-| 10 | Agen, retur & promo | 29 |
-| 11 | Analytics, settings & keamanan | 21 |
-| 12 | Stabilisasi, UAT & rilis (+ PBI-16 bila kapasitas) | 5 |
 
-Urutan kerja dan PIC tiap story ada di [team-sprint-plan.md](_bmad-output/implementation-artifacts/team-sprint-plan.md).
 
-## Struktur repo
 
-```
-FSD_Kelompok4.pdf                    sumber requirement (acuan bisnis)
-docs/README.md                       indeks dokumen: buka apa untuk kebutuhan apa
-_bmad-output/
-  planning-artifacts/
-    prds/.../prd.md                  PRD + nilai kebijakan dev (§12A)
-    architecture/.../                spine (aturan AD-1..14) + kontrak modul dan event
-    epics.md                         daftar epic, story, dan semua AC
-    implementation-readiness.md      hasil gate kesiapan
-  implementation-artifacts/
-    stories/                         57 story (AC, tasks, DoR, DoD, PIC, reviewer UI)
-    team-sprint-plan.md              penugasan per sprint dan urutan kerja
-    sprint-status.yaml               status story (backlog → done)
-    pbi-source/                      detail PBI asli dari FSD (referensi)
-.sharrowkin/scripts/                 verifier konsistensi dokumen + test-nya
-```
-
-## Alur kerja
-
-1. Ambil story milik Anda sesuai urutan di `team-sprint-plan.md`. Pastikan story yang menjadi dependensinya sudah merge.
-2. Buka file story dan frame Figma FR terkait, lalu ubah status di `sprint-status.yaml` (dan board Notion) ke `in-progress`.
-3. Kerjakan di branch `story/<key>`, misalnya `story/1-1`. Untuk setiap AC, tulis Feature test Pest.
-4. Buka PR, minta review dari satu anggota lain (dan reviewer UI kalau ada tampilan), tunggu CI hijau, lalu merge dan ubah status ke `done`.
-
-Setup lokal Laravel (`composer install`, `.env`, `php artisan migrate --seed`) akan ditambahkan di bagian ini setelah story 0.1 merge.
-
-## Verifikasi dokumen
-
-Setiap kali story atau `sprint-status.yaml` berubah, jalankan:
-
-```bash
-python .sharrowkin/scripts/verify_bmad_readiness.py
-cd .sharrowkin/scripts && python -m unittest test_bmad_artifacts
-```
-
-Verifier mengecek bahwa:
-- file story, `epics.md`, dan `sprint-status.yaml` sinkron;
-- teks AC sama persis dengan yang di `epics.md`;
-- 133 AC dari FSD tercakup masing-masing tepat satu kali;
-- SP per sprint sesuai baseline FSD;
-- kelima anggota mendapat tugas.
