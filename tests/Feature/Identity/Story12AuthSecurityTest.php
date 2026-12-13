@@ -219,7 +219,7 @@ it('enforces mandatory TOTP for roles listed in security.totp_roles and allows s
 
     $this->actingAs($staffWithTotp)
         ->get(route('admin.dashboard'))
-        ->assertOk();
+        ->assertRedirect(route('admin.analytics'));
 
     $this->actingAs($staffWithTotp)
         ->withSession(['auth.password_confirmed_at' => time()])
@@ -236,7 +236,7 @@ it('does not force TOTP for non-configured roles and respects dynamic security.t
 
     $this->actingAs($customer)
         ->get(route('dashboard'))
-        ->assertOk();
+        ->assertRedirect('/');
 
     // Ubah kebijakan Settings untuk mewajibkan TOTP bagi agen
     DB::table('settings')
@@ -434,7 +434,7 @@ it('rejects a previously authenticated session after a password reset', function
     $this->assertAuthenticatedAs($user);
     $session = AuthSession::query()->where('user_id', $user->id)->firstOrFail();
     $this->withCookie(config('session.cookie'), $session->session_id);
-    $this->get(route('dashboard'))->assertOk();
+    $this->get(route('dashboard'))->assertRedirect('/');
 
     $token = app(RequestPasswordResetAction::class)->execute($user->email);
     expect($token)->not->toBeNull();

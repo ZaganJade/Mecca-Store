@@ -13,6 +13,7 @@ use App\Modules\Inventory\Http\Controllers\Admin\LowStockController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockOpnameController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -25,7 +26,32 @@ Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->n
 Route::get('checkout/cod', [CodEligibilityController::class, 'show'])->name('checkout.cod');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    // `fortify.home`: arahkan ke halaman sesuai peran (AC-1.4), sama dengan redirect setelah login.
+    Route::get('dashboard', fn (Request $request) => redirect($request->user()->role->defaultRedirectRoute()))
+        ->name('dashboard');
+
+    // Landing staf: halaman admin pertama yang boleh dibuka, urut menu sidebar (AC-1.4, AC-15.2).
+    Route::get('admin', function (Request $request) {
+        $landing = [
+            Permission::AnalyticsView->value => 'admin.analytics',
+            Permission::OrderManage->value => 'admin.orders.index',
+            Permission::FulfillmentManage->value => 'admin.fulfillment.index',
+            Permission::PaymentManage->value => 'admin.payments.index',
+            Permission::CatalogManage->value => 'admin.products.index',
+            Permission::InventoryManage->value => 'admin.stock.index',
+            Permission::CustomerManage->value => 'admin.customers.index',
+            Permission::PromotionManage->value => 'admin.vouchers.index',
+        ];
+
+        foreach ($landing as $permission => $route) {
+            if ($request->user()->can($permission)) {
+                return redirect()->route($route);
+            }
+        }
+
+        // Admin tanpa permission apa pun: tidak ada halaman admin yang boleh dibuka.
+        return redirect()->route('profile.edit');
+    })->middleware('can:'.IdentityGates::ACCESS_ADMIN)->name('admin.dashboard');
 
     // Katalog: staf dengan permission catalog.manage (AC-15.2).
     Route::middleware(['can:access-admin', 'can:'.Permission::CatalogManage->value])->prefix('admin')->name('admin.')->group(function () {
@@ -72,14 +98,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('inventory/opnames/{opname}/reject', [StockOpnameController::class, 'reject'])->name('stock.opnames.reject');
         });
     });
-});
-
-Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
-    Route::inertia('admin', 'dashboard')->name('admin.dashboard');
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::inertia('admin', 'dashboard')->name('admin.dashboard');
 });
 
 require __DIR__.'/settings.php';

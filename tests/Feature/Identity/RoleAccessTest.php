@@ -58,7 +58,7 @@ it('AC-1.6 keeps staff out of customer-only screens', function () {
 
 it('AC-1.6 shares the abilities so menus follow the role', function () {
     $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
+        ->get(route('home'))
         ->assertInertia(
             fn (Assert $page) => $page
                 ->where('auth.can.access_admin', false)
@@ -67,7 +67,7 @@ it('AC-1.6 shares the abilities so menus follow the role', function () {
         );
 
     $this->actingAs(User::factory()->owner()->create())
-        ->get(route('dashboard'))
+        ->get(route('home'))
         ->assertInertia(
             fn (Assert $page) => $page
                 ->where('auth.can.access_admin', true)
