@@ -22,7 +22,7 @@ it('registers a new customer with forced customer role, active status, session r
         ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect('/');
+    $response->assertRedirect('/account');
 
     $user = User::query()->where('email', 'pelanggan@example.com')->first();
 
@@ -109,7 +109,7 @@ it('AC-1.4 rotates session ID, masks IP in auth_sessions, and records auth.logge
         ]);
 
     $this->assertAuthenticatedAs($user);
-    $response->assertRedirect('/');
+    $response->assertRedirect('/account');
 
     $newSessionId = session()->getId();
 
@@ -144,8 +144,8 @@ it('AC-1.4 redirects each role to its designated landing route after login', fun
     $this->assertAuthenticatedAs($user);
     $response->assertRedirect($expectedPath);
 })->with([
-    'customer' => [UserRole::Customer, '/'],
-    'agent' => [UserRole::Agent, '/'],
+    'customer' => [UserRole::Customer, '/account'],
+    'agent' => [UserRole::Agent, '/account'],
     'admin' => [UserRole::Admin, '/admin'],
     'owner' => [UserRole::Owner, '/admin'],
 ]);
@@ -198,7 +198,7 @@ it('AC-1.8 enforces dynamic lockout settings from database and unlocks after loc
     $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'password',
-    ])->assertRedirect('/');
+    ])->assertRedirect('/account');
 
     $this->assertAuthenticatedAs($user);
 

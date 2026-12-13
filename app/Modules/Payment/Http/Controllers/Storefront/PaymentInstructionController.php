@@ -7,6 +7,7 @@ use App\Modules\Order\Contracts\PaymentOrderLookup;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Payment\Actions\CreatePaymentCharge;
 use App\Modules\Payment\Domain\Payment;
+use App\Support\JakartaTime;
 use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -34,12 +35,16 @@ final class PaymentInstructionController extends Controller
                 'payment_method' => $order->payment_method->value,
                 'total' => $order->total,
                 'expires_at' => $order->expires_at?->toIso8601String(),
+                'expires_at_display' => JakartaTime::format($order->expires_at),
+                // Order tamu dibuka lewat signed URL konfirmasi; hanya pemilik akun yang diberi tautan detail.
+                'detail_url' => $order->isOwnedBy($request->user()?->id) ? route('orders.show', $order) : null,
             ],
             'payment' => $payment !== null ? [
                 'id' => $payment->id,
                 'provider' => $payment->provider,
                 'method' => $payment->method,
                 'status' => $payment->status->value,
+                'status_label' => $payment->status->label(),
                 'amount' => $payment->amount,
                 'provider_ref' => $payment->provider_ref,
                 'payment_url' => $payment->payment_url,

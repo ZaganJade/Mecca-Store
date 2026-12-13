@@ -236,7 +236,7 @@ it('does not force TOTP for non-configured roles and respects dynamic security.t
 
     $this->actingAs($customer)
         ->get(route('dashboard'))
-        ->assertRedirect('/');
+        ->assertRedirect('/account');
 
     // Ubah kebijakan Settings untuk mewajibkan TOTP bagi agen
     DB::table('settings')
@@ -290,7 +290,7 @@ it('AC-1.5 prevents creating admin or owner via public registration', function (
         'role' => 'owner',
         'password' => 'secret-password-123',
         'password_confirmation' => 'secret-password-123',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('account.dashboard'));
 
     $user = User::query()->where('email', 'fake-admin@meccastore.test')->firstOrFail();
 
@@ -434,7 +434,7 @@ it('rejects a previously authenticated session after a password reset', function
     $this->assertAuthenticatedAs($user);
     $session = AuthSession::query()->where('user_id', $user->id)->firstOrFail();
     $this->withCookie(config('session.cookie'), $session->session_id);
-    $this->get(route('dashboard'))->assertRedirect('/');
+    $this->get(route('dashboard'))->assertRedirect('/account');
 
     $token = app(RequestPasswordResetAction::class)->execute($user->email);
     expect($token)->not->toBeNull();

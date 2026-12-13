@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Printer } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatRupiah } from '@/components/order/format';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
@@ -18,7 +18,14 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
             <Head title={`Invoice ${order.invoice_number}`} />
 
             <div className="mx-auto max-w-2xl space-y-6 bg-background p-4 print:max-w-none print:p-0">
-                <div className="flex justify-end print:hidden">
+                <div className="flex justify-between gap-2 print:hidden">
+                    <Button
+                        variant="ghost"
+                        onClick={() => window.history.back()}
+                    >
+                        <ArrowLeft className="size-4" aria-hidden />
+                        Kembali
+                    </Button>
                     <Button onClick={() => window.print()}>
                         <Printer className="size-4" aria-hidden />
                         Cetak invoice

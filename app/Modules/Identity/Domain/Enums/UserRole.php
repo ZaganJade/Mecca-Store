@@ -13,7 +13,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::Admin, self::Owner => '/admin',
-            self::Customer, self::Agent => '/',
+            self::Customer, self::Agent => '/account',
         };
     }
 

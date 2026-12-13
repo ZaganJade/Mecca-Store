@@ -9,6 +9,9 @@ use Carbon\CarbonInterface;
  */
 final class JakartaTime
 {
+    /**
+     * @return ($time is null ? null : string)
+     */
     public static function format(?CarbonInterface $time, string $format = 'd M Y, H.i'): ?string
     {
         return $time?->setTimezone('Asia/Jakarta')->settings(['locale' => 'id'])->translatedFormat($format);

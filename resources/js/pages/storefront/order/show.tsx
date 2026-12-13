@@ -8,7 +8,19 @@ import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTotals } from '@/components/order/order-totals';
 import { Button } from '@/components/ui/button';
 import StorefrontLayout from '@/layouts/storefront-layout';
-import type { OrderDetail } from '@/types/order';
+import type { OrderDetail, OrderStatus } from '@/types/order';
+
+/** Status saat pelanggan bisa memantau kemas/kirim (FR-019); sebelum itu belum ada resi. */
+const TRACKABLE: OrderStatus[] = [
+    'processing',
+    'packed',
+    'shipped',
+    'delivered',
+    'completed',
+    'delivery_failed',
+    'returning_to_sender',
+    'returned_to_sender',
+];
 
 export default function CustomerOrderShow({
     order,
@@ -60,7 +72,27 @@ export default function CustomerOrderShow({
                     <OrderHistory history={order.history} />
                 </section>
 
+                {order.status === 'pending_payment' &&
+                    order.payment_method === 'online' && (
+                        <Button asChild size="lg" className="w-full">
+                            <Link
+                                href={`/orders/${order.order_number}/payment`}
+                            >
+                                Bayar sekarang
+                            </Link>
+                        </Button>
+                    )}
+
                 <div className="flex flex-col gap-2 sm:flex-row">
+                    {TRACKABLE.includes(order.status) && (
+                        <Button asChild variant="outline" className="min-h-11">
+                            <Link
+                                href={`/orders/${order.order_number}/tracking`}
+                            >
+                                Lacak pengiriman
+                            </Link>
+                        </Button>
+                    )}
                     <Button asChild variant="outline" className="min-h-11">
                         <Link href="/returns">Retur saya</Link>
                     </Button>

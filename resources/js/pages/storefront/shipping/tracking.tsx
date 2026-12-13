@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import type { CustomerTrackingPageProps } from '@/types/shipping';
 
 function formatDateTime(iso: string): string {
@@ -11,12 +12,23 @@ function formatDateTime(iso: string): string {
 
 export default function CustomerTrackingPage({
     tracking,
+    detail_url,
 }: CustomerTrackingPageProps) {
     return (
-        <div className="min-h-screen bg-muted px-4 py-6 text-foreground">
+        <>
             <Head title={`Lacak Pesanan ${tracking.order_number}`} />
 
-            <main className="mx-auto max-w-2xl space-y-5">
+            <div className="mx-auto max-w-2xl space-y-5">
+                {detail_url && (
+                    <Link
+                        href={detail_url}
+                        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                        <ArrowLeft className="size-4" aria-hidden />
+                        Detail pesanan
+                    </Link>
+                )}
+
                 <header className="rounded-xl border border-border bg-card p-5 shadow-sm">
                     <p className="text-xs font-semibold text-primary">
                         Pelacakan Pengiriman
@@ -108,7 +120,7 @@ export default function CustomerTrackingPage({
                         </ol>
                     )}
                 </section>
-            </main>
-        </div>
+            </div>
+        </>
     );
 }

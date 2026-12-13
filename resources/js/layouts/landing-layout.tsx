@@ -32,7 +32,7 @@ export default function LandingLayout({ children }: PropsWithChildren) {
     const account = auth.can.access_admin
         ? { href: '/admin', label: 'Dashboard' }
         : auth.user
-          ? { href: '/settings/profile', label: 'Akun saya' }
+          ? { href: '/account', label: 'Akun saya' }
           : { href: login().url, label: 'Masuk' };
     const catalog = catalogIndex().url;
 

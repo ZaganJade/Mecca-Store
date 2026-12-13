@@ -14,6 +14,21 @@ enum PaymentStatus: string
     case PartiallyRefunded = 'partially_refunded';
     case Refunded = 'refunded';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Initiated => 'Disiapkan',
+            self::Pending => 'Menunggu pembayaran',
+            self::Paid => 'Lunas',
+            self::Failed => 'Gagal',
+            self::Expired => 'Kedaluwarsa',
+            self::Cancelled => 'Dibatalkan',
+            self::UnderReview => 'Sedang ditinjau',
+            self::PartiallyRefunded => 'Refund sebagian',
+            self::Refunded => 'Refund penuh',
+        };
+    }
+
     public function isTerminal(): bool
     {
         return $this === self::Refunded;

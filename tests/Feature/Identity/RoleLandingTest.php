@@ -32,8 +32,8 @@ it('AC-1.4 sends /dashboard to the landing page of each role', function (UserRol
 
     $this->actingAs($user)->get(route('dashboard'))->assertRedirect($landing);
 })->with([
-    'customer' => [UserRole::Customer, '/'],
-    'agent' => [UserRole::Agent, '/'],
+    'customer' => [UserRole::Customer, '/account'],
+    'agent' => [UserRole::Agent, '/account'],
     'admin' => [UserRole::Admin, '/admin'],
     'owner' => [UserRole::Owner, '/admin'],
 ]);
