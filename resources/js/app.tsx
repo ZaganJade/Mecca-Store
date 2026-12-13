@@ -2,8 +2,8 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import AccountLayout from '@/layouts/account-layout';
 import AdminLayout from '@/layouts/admin-layout';
-import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import LandingLayout from '@/layouts/landing-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -19,14 +19,12 @@ void createInertiaApp({
                 return LandingLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
-            case name.startsWith('storefront/'):
-                return StorefrontLayout;
             case name.startsWith('settings/'):
-                return [AppLayout, SettingsLayout];
+                return [AccountLayout, SettingsLayout];
             case name.startsWith('admin/'):
                 return AdminLayout;
             default:
-                return AppLayout;
+                return StorefrontLayout;
         }
     },
     strictMode: true,
