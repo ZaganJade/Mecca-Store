@@ -65,7 +65,7 @@ Hanya tersedia saat `APP_ENV=local` atau `testing`.
 | Role | Email | Password | Masuk ke |
 |---|---|---|---|
 | Owner | `owner@meccastore.test` | `password` | `/admin/analytics` |
-| Admin | `admin@meccastore.test` | `password` | `/admin` (menu sesuai permission) |
+| Admin | `admin@meccastore.test` | `password` | `/admin/analytics` (atau halaman admin pertama yang diizinkan permission) |
 | Pelanggan | `customer.demo@meccastore.test` | `password` | storefront `/` |
 | Agen | `agent.demo@meccastore.test` | `password` | storefront `/` |
 | Pelanggan lama | `test@example.com` | `password` | storefront `/` |
