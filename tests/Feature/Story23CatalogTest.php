@@ -70,6 +70,8 @@ it('AC-2.1 menampilkan kategori dan produk aktif dengan pagination', function ()
         ->where('pagination.per_page', 12)
         ->where('pagination.total', 14)
         ->where('filters.sort', 'newest')
+        // Terbaru = id terbesar, yaitu produk demo terakhir yang di-seed.
+        ->where('products.0.slug', 'blouse-shirt-oxford')
         ->has('sort_options', 5)
     );
 
@@ -93,6 +95,26 @@ it('AC-2.1 menerapkan pencarian kata kunci pada produk aktif', function () {
             ->where('filters.q', 'batik')
             ->where('pagination.total', 1)
         );
+
+    // Kata kunci juga dicocokkan ke deskripsi ("potongan A-line")...
+    $this->get('/catalog?q=a-line')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('products', 1)
+            ->where('products.0.slug', 'dress-batik-parang')
+        );
+
+    // ...dan ke nama kategori: produk ini tidak menyebut "aksesoris" di nama atau deskripsinya.
+    $aksesoris = Category::query()->where('slug', 'aksesoris')->firstOrFail();
+    ProductVariant::factory()->for(Product::factory()->for($aksesoris)->create([
+        'name' => 'Kalung Mutiara',
+        'slug' => 'kalung-mutiara',
+        'description' => 'Kalung mutiara air tawar.',
+    ]))->create();
+
+    $slugs = array_column(story23CatalogProps($this->get('/catalog?q=aksesoris'))['products'], 'slug');
+
+    expect($slugs)->toHaveCount(4)->toContain('kalung-mutiara');
 });
 
 it('AC-2.1 menerapkan filter kategori pada produk aktif', function () {
@@ -123,6 +145,23 @@ it('AC-2.1 menerapkan urutan harga pada produk aktif', function () {
         ->where('filters.sort', 'price_desc')
         ->where('products.0.price', 459000)
     );
+});
+
+it('AC-2.1 menerapkan urutan nama pada produk aktif', function () {
+    $this->get('/catalog?sort=name_asc')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'name_asc')
+            ->where('products.0.slug', 'aksesoris-bros-mutiara')
+            ->where('products.1.slug', 'aksesoris-hijab-segi-empat')
+        );
+
+    $this->get('/catalog?sort=name_desc')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'name_desc')
+            ->where('products.0.slug', 'outerwear-kimono')
+        );
 });
 
 it('AC-2.1 memaginasi daftar produk aktif', function () {
