@@ -41,7 +41,7 @@ export default function CustomerOrders({
                             Belum ada pesanan.
                         </p>
                         <Button asChild>
-                            <Link href="/">Mulai belanja</Link>
+                            <Link href="/catalog">Mulai belanja</Link>
                         </Button>
                     </div>
                 ) : (

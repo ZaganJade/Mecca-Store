@@ -1,3 +1,5 @@
+import type { OrderStatus } from '@/types/order';
+
 export type CustomerAddress = {
     id: number;
     label: string;
@@ -79,4 +81,26 @@ export type CustomerServiceNote = {
     order_number: string | null;
     author_name: string | null;
     created_at_display: string | null;
+};
+
+/** Props AccountDashboardController (landing pelanggan/agen, AC-1.4). */
+export type CustomerDashboardProps = {
+    account: {
+        name: string;
+        email: string;
+        role_label: string;
+        agent_level: string | null;
+    };
+    orders: {
+        active: number;
+        awaiting_payment: number;
+        recent: {
+            order_number: string;
+            status: OrderStatus;
+            status_label: string;
+            total: number;
+            items_count: number;
+            placed_at_display: string;
+        }[];
+    };
 };

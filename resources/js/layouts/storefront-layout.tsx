@@ -35,7 +35,7 @@ function useStoreNav(): {
     const account: NavLink = auth.user
         ? auth.can.access_admin
             ? { label: 'Admin', href: '/admin/analytics', icon: UserRound }
-            : { label: 'Pesanan', href: '/orders', icon: UserRound }
+            : { label: 'Akun', href: '/account', icon: UserRound }
         : { label: 'Masuk', href: '/login', icon: UserRound };
 
     return {
@@ -48,7 +48,13 @@ function useStoreNav(): {
         isActive: (href) =>
             href === '/'
                 ? path === '/'
-                : path === href || path.startsWith(`${href}/`),
+                : // Halaman turunan akun (pesanan, retur, pengaturan) tetap menyorot tab Akun.
+                  (href === '/account'
+                      ? ['/account', '/orders', '/returns', '/settings']
+                      : [href]
+                  ).some(
+                      (base) => path === base || path.startsWith(`${base}/`),
+                  ),
     };
 }
 

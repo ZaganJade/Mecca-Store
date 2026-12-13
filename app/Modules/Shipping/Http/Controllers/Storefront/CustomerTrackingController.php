@@ -24,6 +24,8 @@ final class CustomerTrackingController extends Controller
 
         return Inertia::render('storefront/shipping/tracking', [
             'tracking' => (new CustomerTrackingResource($order, $shipment))->resolve($request),
+            // Pembuka signed URL (order tamu) tidak diberi tautan detail yang butuh login.
+            'detail_url' => $order->isOwnedBy($request->user()?->id) ? route('orders.show', $order) : null,
         ]);
     }
 }

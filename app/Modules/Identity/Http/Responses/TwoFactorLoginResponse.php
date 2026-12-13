@@ -33,10 +33,11 @@ final class TwoFactorLoginResponse implements TwoFactorLoginResponseContract
             ipAddress: $request->ip(),
         );
 
-        $target = $user->role->defaultRedirectRoute();
+        // Halaman yang diminta sebelum login (mis. /orders) didahulukan; tanpa itu, landing peran (AC-1.4).
+        $redirect = redirect()->intended($user->role->defaultRedirectRoute());
 
         return $request->wantsJson()
-            ? new JsonResponse(['redirect' => $target], 200)
-            : redirect($target);
+            ? new JsonResponse(['redirect' => $redirect->getTargetUrl()], 200)
+            : $redirect;
     }
 }

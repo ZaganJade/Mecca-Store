@@ -1,8 +1,9 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { ImageOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import StorefrontLayout from '@/layouts/storefront-layout';
 import { cn } from '@/lib/utils';
 import type {
@@ -30,6 +31,8 @@ export default function ProductDetail({
 }) {
     const [selectedId, setSelectedId] = useState(default_variant_id);
     const [activeMedia, setActiveMedia] = useState(0);
+    const [adding, setAdding] = useState(false);
+    const [cartError, setCartError] = useState<string | null>(null);
 
     const sizes = [...new Set(variants.map((variant) => variant.size))];
     const colors = [...new Set(variants.map((variant) => variant.color))];
@@ -56,6 +59,29 @@ export default function ProductDetail({
     }
 
     const image = media[activeMedia];
+
+    function addToCart() {
+        if (!selected) {
+            return;
+        }
+
+        setCartError(null);
+        router.post(
+            '/cart/items',
+            { product_variant_id: selected.id, quantity: 1 },
+            {
+                preserveScroll: true,
+                onStart: () => setAdding(true),
+                onFinish: () => setAdding(false),
+                onError: (errors) =>
+                    setCartError(
+                        errors.product_variant_id ??
+                            errors.quantity ??
+                            'Gagal menambahkan ke keranjang.',
+                    ),
+            },
+        );
+    }
 
     return (
         <>
@@ -242,16 +268,25 @@ export default function ProductDetail({
                         )}
                     </div>
 
-                    {/* Penambahan ke cart ditangani Story 3.1; server tetap menolak SKU habis. */}
+                    {/* Server tetap menolak SKU habis/nonaktif (AC-3.1); qty diubah di halaman cart. */}
                     <Button
                         className="w-full"
                         size="lg"
-                        disabled={selected === null || selected.sold_out}
+                        disabled={
+                            selected === null || selected.sold_out || adding
+                        }
+                        onClick={addToCart}
                     >
+                        {adding && <Spinner />}
                         {selected?.sold_out || product.sold_out
                             ? 'Sold out'
                             : 'Tambah ke Cart'}
                     </Button>
+                    {cartError && (
+                        <p role="alert" className="text-sm text-destructive">
+                            {cartError}
+                        </p>
+                    )}
 
                     {product.description && (
                         <div className="space-y-2 border-t pt-4">
