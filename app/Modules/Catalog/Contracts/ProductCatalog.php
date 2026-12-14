@@ -26,4 +26,11 @@ interface ProductCatalog
      * Produk aktif yang cocok dengan pencarian/filter, terurut, dan terpaginasikan.
      */
     public function search(CatalogSearch $search): CatalogPage;
+
+    /**
+     * Nilai atribut SKU aktif untuk filter katalog (FR-007).
+     *
+     * @return array{sizes: list<string>, colors: list<string>}
+     */
+    public function attributeOptions(): array;
 }

@@ -20,8 +20,23 @@ use Inertia\Response;
  */
 class CatalogController extends Controller
 {
+    private const CRITERIA_KEYS = ['q', 'category', 'sort', 'size', 'color', 'min_price', 'max_price'];
+
     public function index(CatalogSearchRequest $request, ProductCatalog $catalog): Response
     {
+        // Kriteria terakhir disimpan selama sesi (UC-002 pascakondisi) dan ditawarkan
+        // kembali saat katalog dibuka tanpa filter; `reset` melupakannya.
+        $criteria = array_filter(
+            $request->safe()->only(self::CRITERIA_KEYS),
+            fn (mixed $value): bool => $value !== null && $value !== '',
+        );
+        if ($request->has('reset')) {
+            $request->session()->forget('catalog.criteria');
+        } elseif ($criteria !== []) {
+            $request->session()->put('catalog.criteria', $criteria);
+        }
+        $saved = $criteria === [] ? $request->session()->get('catalog.criteria') : null;
+
         $perPage = max(1, min(48, (int) config('catalog.per_page', 12)));
 
         $keyword = $this->nullableString($request->validated('q'));
@@ -35,6 +50,10 @@ class CatalogController extends Controller
             sort: $sort,
             page: $page,
             perPage: $perPage,
+            size: $this->nullableString($request->validated('size')),
+            color: $this->nullableString($request->validated('color')),
+            minPrice: $this->nullableInt($request->validated('min_price')),
+            maxPrice: $this->nullableInt($request->validated('max_price')),
         );
 
         $result = $catalog->search($search);
@@ -46,7 +65,13 @@ class CatalogController extends Controller
                 'q' => $search->keyword,
                 'category' => $search->categorySlug,
                 'sort' => $search->sort->value,
+                'size' => $search->size,
+                'color' => $search->color,
+                'min_price' => $search->minPrice,
+                'max_price' => $search->maxPrice,
             ],
+            'attribute_options' => $catalog->attributeOptions(),
+            'saved_criteria' => is_array($saved) ? $saved : null,
             'sort_options' => CatalogSort::options(),
             'pagination' => [
                 'current_page' => $result->page,
@@ -59,6 +84,11 @@ class CatalogController extends Controller
                 'has_next' => $result->hasNextPage(),
             ],
         ]);
+    }
+
+    private function nullableInt(mixed $value): ?int
+    {
+        return is_numeric($value) ? (int) $value : null;
     }
 
     private function nullableString(mixed $value): ?string

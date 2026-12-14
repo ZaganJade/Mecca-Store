@@ -35,6 +35,10 @@ export type CatalogFilters = {
     q: string | null;
     category: string | null;
     sort: CatalogSort;
+    size: string | null;
+    color: string | null;
+    min_price: number | null;
+    max_price: number | null;
 };
 
 export type CatalogPagination = {
@@ -52,6 +56,8 @@ export type CatalogPageProps = {
     categories: CatalogCategory[];
     products: CatalogProduct[];
     filters: CatalogFilters;
+    attribute_options: { sizes: string[]; colors: string[] };
+    saved_criteria: Record<string, string | number> | null;
     sort_options: CatalogSortOption[];
     pagination: CatalogPagination;
 };
