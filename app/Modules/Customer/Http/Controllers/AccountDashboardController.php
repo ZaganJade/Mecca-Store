@@ -25,7 +25,7 @@ class AccountDashboardController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role_label' => $user->role->label(),
-                'agent_level' => $agent?->level,
+                'agent_level' => $agent?->levelLabel,
             ],
             'orders' => $orders->overview($user->id),
         ]);

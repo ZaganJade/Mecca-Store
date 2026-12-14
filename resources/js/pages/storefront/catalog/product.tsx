@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { ImageOff } from 'lucide-react';
+import { ImageOff, Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ export default function ProductDetail({
     const [activeMedia, setActiveMedia] = useState(0);
     const [adding, setAdding] = useState(false);
     const [cartError, setCartError] = useState<string | null>(null);
+    const [quantity, setQuantity] = useState(1);
 
     const sizes = [...new Set(variants.map((variant) => variant.size))];
     const colors = [...new Set(variants.map((variant) => variant.color))];
@@ -42,6 +43,17 @@ export default function ProductDetail({
         variants.find((variant) => variant.id === selectedId) ??
         variants.find((variant) => variant.id === default_variant_id) ??
         null;
+    // Batas tampilan saja; server tetap membatasi qty ke stok tersedia (AC-3.2).
+    const maxQuantity = selected?.available ?? 99;
+
+    function selectVariant(id: number) {
+        setSelectedId(id);
+        setQuantity(1);
+    }
+
+    function changeQuantity(next: number) {
+        setQuantity(Math.min(maxQuantity, Math.max(1, Math.trunc(next) || 1)));
+    }
 
     function variantForOption(kind: 'size' | 'color', value: string | null) {
         if (selected?.[kind] === value) {
@@ -68,7 +80,7 @@ export default function ProductDetail({
         setCartError(null);
         router.post(
             '/cart/items',
-            { product_variant_id: selected.id, quantity: 1 },
+            { product_variant_id: selected.id, quantity },
             {
                 preserveScroll: true,
                 onStart: () => setAdding(true),
@@ -173,7 +185,7 @@ export default function ProductDetail({
                                             key={JSON.stringify(value)}
                                             type="button"
                                             onClick={() =>
-                                                setSelectedId(option.id)
+                                                selectVariant(option.id)
                                             }
                                             aria-pressed={
                                                 selected?.size === value
@@ -217,7 +229,7 @@ export default function ProductDetail({
                                             key={JSON.stringify(value)}
                                             type="button"
                                             onClick={() =>
-                                                setSelectedId(option.id)
+                                                selectVariant(option.id)
                                             }
                                             aria-pressed={
                                                 selected?.color === value
@@ -253,7 +265,10 @@ export default function ProductDetail({
                             </p>
                         ) : (
                             <p>
-                                Stok tersisa {selected.available} untuk{' '}
+                                {selected.available === null
+                                    ? `Stok ${selected.stock_status === 'low' ? 'menipis' : 'tersedia'}`
+                                    : `Stok tersisa ${selected.available}`}{' '}
+                                untuk{' '}
                                 {[selected.color, selected.size]
                                     .filter(Boolean)
                                     .join(' · ') || selected.sku}
@@ -268,7 +283,58 @@ export default function ProductDetail({
                         )}
                     </div>
 
-                    {/* Server tetap menolak SKU habis/nonaktif (AC-3.1); qty diubah di halaman cart. */}
+                    {selected && !selected.sold_out && (
+                        <div className="flex items-center gap-3">
+                            <span
+                                id="quantity-label"
+                                className="text-sm font-medium"
+                            >
+                                Jumlah
+                            </span>
+                            <div
+                                role="group"
+                                aria-labelledby="quantity-label"
+                                className="flex items-center rounded-full border"
+                            >
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Kurangi jumlah"
+                                    disabled={quantity <= 1 || adding}
+                                    onClick={() => changeQuantity(quantity - 1)}
+                                >
+                                    <Minus aria-hidden />
+                                </Button>
+                                <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={1}
+                                    max={maxQuantity}
+                                    value={quantity}
+                                    aria-label="Jumlah pembelian"
+                                    onChange={(event) =>
+                                        changeQuantity(
+                                            Number(event.target.value),
+                                        )
+                                    }
+                                    className="w-12 [appearance:textfield] bg-transparent text-center text-sm focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Tambah jumlah"
+                                    disabled={quantity >= maxQuantity || adding}
+                                    onClick={() => changeQuantity(quantity + 1)}
+                                >
+                                    <Plus aria-hidden />
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Server tetap menolak SKU habis/nonaktif (AC-3.1) dan membatasi qty ke stok. */}
                     <Button
                         className="w-full"
                         size="lg"

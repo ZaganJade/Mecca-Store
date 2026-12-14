@@ -42,7 +42,7 @@ function CartLineRow({
     onRemove: (line: CartLine) => void;
 }) {
     const [quantity, setQuantity] = useState(line.qty);
-    const quantityLimit = Math.min(maxQty, line.stock_available);
+    const quantityLimit = Math.min(maxQty, line.stock_available ?? maxQty);
     const canEdit =
         line.available && line.in_stock && quantityLimit >= 1 && !processing;
 
@@ -100,7 +100,15 @@ function CartLineRow({
                         </p>
                     ) : line.over_stock ? (
                         <p className="text-xs font-medium text-destructive">
-                            Jumlah melebihi stok tersisa {line.stock_available}
+                            {line.stock_available === null
+                                ? 'Jumlah melebihi stok tersedia'
+                                : `Jumlah melebihi stok tersisa ${line.stock_available}`}
+                        </p>
+                    ) : line.stock_available === null ? (
+                        <p className="text-xs text-muted-foreground">
+                            {line.stock_status === 'low'
+                                ? 'Stok menipis'
+                                : 'Stok tersedia'}
                         </p>
                     ) : (
                         <p className="text-xs text-muted-foreground">
@@ -183,7 +191,20 @@ function CartLineRow({
                 </form>
 
                 <div className="text-right">
-                    {line.price_changed ? (
+                    {line.agent_price ? (
+                        <p className="text-xs text-muted-foreground">
+                            <span className="mr-1 rounded-full bg-primary/10 px-1.5 py-0.5 font-medium text-primary">
+                                Harga agen
+                            </span>
+                            <span className="line-through">
+                                {formatRupiah(line.retail_unit_price)}
+                            </span>{' '}
+                            <span className="font-medium text-foreground">
+                                {formatRupiah(line.current_unit_price)}
+                            </span>{' '}
+                            / item
+                        </p>
+                    ) : line.price_changed ? (
                         <p className="text-xs text-muted-foreground">
                             <span className="line-through">
                                 {formatRupiah(line.unit_price)}
@@ -254,7 +275,7 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
 
                 {errorMessages.length > 0 && (
                     <AlertError
-                        title="Keranjang belum bisa diperbarui"
+                        title="Periksa keranjang"
                         errors={errorMessages}
                     />
                 )}
@@ -314,6 +335,26 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                         <AlertDescription>
                             Turunkan jumlah atau hapus produk yang stoknya
                             habis. Stok baru dikurangi saat checkout.
+                        </AlertDescription>
+                    </Alert>
+                )}
+
+                {cart.agent && (
+                    <Alert
+                        variant={
+                            cart.agent.violations.length > 0
+                                ? 'destructive'
+                                : 'default'
+                        }
+                    >
+                        <BadgePercent aria-hidden />
+                        <AlertTitle>
+                            Harga agen level {cart.agent.level_label}
+                        </AlertTitle>
+                        <AlertDescription>
+                            {cart.agent.violations.length > 0
+                                ? cart.agent.violations.join(' ')
+                                : `Minimum order ${cart.agent.min_order_qty} pcs per order terpenuhi (${cart.agent.total_qty} pcs). Voucher retail tidak berlaku untuk harga agen.`}
                         </AlertDescription>
                     </Alert>
                 )}
@@ -390,7 +431,8 @@ export default function CartIndex({ cart, max_qty }: CartPageProps) {
                             dibuat.
                         </p>
                         {!cart.has_unavailable_items &&
-                            !cart.has_stock_issues && (
+                            !cart.has_stock_issues &&
+                            (cart.agent?.violations.length ?? 0) === 0 && (
                                 <Button asChild className="min-h-11 w-full">
                                     <Link href="/checkout">
                                         Lanjut checkout

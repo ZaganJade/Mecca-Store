@@ -14,6 +14,7 @@ final readonly class AgentOrderCheck
         public int $totalQty,
         public bool $retailVouchersAllowed,
         public array $violations,
+        public ?string $levelLabel = null,
     ) {}
 
     public function passes(): bool

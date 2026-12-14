@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Customer\Domain\AgentProfile;
 use App\Modules\Customer\Domain\AgentStatus;
+use App\Modules\Customer\Domain\AgentStatusHistory;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
 use Illuminate\Support\Facades\DB;
 
@@ -38,6 +39,8 @@ final class SubmitAgentApplication
                 'status_reason' => null,
                 'status_changed_at' => now(),
             ])->save();
+
+            AgentStatusHistory::record($profile, $before, AgentStatus::Pending, $user);
 
             $this->auditLog->record(
                 actorRole: $user->role->value,

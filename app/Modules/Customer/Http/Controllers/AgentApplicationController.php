@@ -20,7 +20,7 @@ class AgentApplicationController extends Controller
 {
     public function show(Request $request): Response
     {
-        $profile = AgentProfile::query()->where('user_id', $request->user()->id)->first();
+        $profile = AgentProfile::query()->with('agentLevel')->where('user_id', $request->user()->id)->first();
 
         return Inertia::render('storefront/customer/agent-application', [
             'application' => $profile !== null ? (new AgentProfileResource($profile))->resolve() : null,

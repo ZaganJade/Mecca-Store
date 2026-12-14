@@ -13,9 +13,22 @@ export type CartLine = {
     subtotal: number;
     available: boolean;
     in_stock: boolean;
-    stock_available: number;
+    /** Null bila level agen hanya boleh melihat status stok (PRD §12A). */
+    stock_available: number | null;
     over_stock: boolean;
     price_changed: boolean;
+    stock_status: 'in_stock' | 'low' | 'sold_out';
+    /** Harga retail aktif; dicoret bila harga agen berlaku. */
+    retail_unit_price: number;
+    agent_price: boolean;
+};
+
+export type CartAgent = {
+    level_label: string;
+    min_order_qty: number;
+    total_qty: number;
+    /** Pesan minimum order dari server; kosong bila terpenuhi. */
+    violations: string[];
 };
 
 export type CartAdjustment = {
@@ -41,6 +54,8 @@ export type CartSummary = {
     has_price_changes: boolean;
     promotion: CartPromotion | null;
     adjustments: CartAdjustment[];
+    /** Aturan agen active; null untuk pelanggan biasa. */
+    agent: CartAgent | null;
 };
 
 export type CartPageProps = {

@@ -34,10 +34,24 @@ export type AgentApplication = {
     status_label: string;
     allowed_next: AgentStatusOption[];
     level: string | null;
+    level_label: string | null;
     min_order_qty: number | null;
+    /** Tanggal Y-m-d (Asia/Jakarta) untuk input form. */
     effective_from: string | null;
+    effective_from_display: string | null;
     status_reason: string | null;
     applied_at_display: string;
+    /** Riwayat status DAT-09; hanya dikirim di detail admin. */
+    status_history?: AgentStatusHistoryEntry[];
+};
+
+export type AgentStatusHistoryEntry = {
+    id: number;
+    from_label: string | null;
+    to_label: string;
+    actor_name: string;
+    reason: string | null;
+    at_display: string;
 };
 
 /** Baris `agent_levels` (fixture PRD 12A: Silver, Gold). */
@@ -70,6 +84,8 @@ export type Customer = {
     phone: string | null;
     role: 'customer' | 'agent';
     role_label: string;
+    status: 'active' | 'inactive' | 'locked';
+    status_label: string;
     orders_count: number;
     registered_at_display: string | null;
 };

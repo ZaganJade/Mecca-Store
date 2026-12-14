@@ -29,7 +29,7 @@ class AgentController extends Controller
         $status = $request->validate(['status' => ['nullable', Rule::enum(AgentStatus::class)]])['status'] ?? null;
 
         $agents = AgentProfile::query()
-            ->with('user')
+            ->with(['user', 'agentLevel'])
             ->when($status, fn ($query, string $value) => $query->where('status', $value))
             ->latest('id')
             ->get();
@@ -44,7 +44,7 @@ class AgentController extends Controller
     public function show(Request $request, AgentProfile $agent, AgentLevels $levels): Response
     {
         return Inertia::render('admin/customer/agents/show', [
-            'agent' => (new AgentProfileResource($agent->load('user')))->resolve(),
+            'agent' => (new AgentProfileResource($agent->load(['user', 'agentLevel', 'statusHistories.actor'])))->resolve(),
             'levels' => $levels->all(),
             'can_decide' => $request->user()->role === UserRole::Owner,
         ]);

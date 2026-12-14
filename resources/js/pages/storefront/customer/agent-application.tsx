@@ -60,10 +60,10 @@ export default function AgentApplicationPage({
                             <p>
                                 Level{' '}
                                 <strong className="capitalize">
-                                    {application.level}
+                                    {application.level_label}
                                 </strong>{' '}
                                 · minimum order {application.min_order_qty} pcs
-                                · berlaku {application.effective_from}
+                                · berlaku {application.effective_from_display}
                             </p>
                         )}
                         {application.status_reason && (
