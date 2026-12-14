@@ -14,15 +14,17 @@ php artisan storage:link
 ```
 
 - Akun demo aktif: `owner@meccastore.test`, `admin@meccastore.test`, `customer.demo@meccastore.test`, `agent.demo@meccastore.test` (semua password `password`; dibuat `DatabaseSeeder` saat `APP_ENV=local`).
-- Untuk screenshot halaman admin/pelanggan, setelan `security.totp_roles` dikosongkan agar owner tidak dialihkan ke `/settings/security`.
+- Gunakan database demo lokal terpisah. Capture tidak memakai data pelanggan asli. Jika kebijakan TOTP mengalihkan owner ke pengaturan keamanan, ambil gambar admin dari sesi browser yang sudah menyelesaikan verifikasi; skrip tidak menangani TOTP.
 
 ## Regenerasi
 
+Jalankan dari root repo. Skrip ini mengekspor fungsi untuk runner `browser.mjs` dari skill `browser-automation`; ganti `<folder-skill>` dengan lokasi skill di mesinmu.
+
 ```bash
-node capture.mjs
+node "<folder-skill>/browser.mjs" http://localhost:8000/ --script docs/screenshots/capture.mjs
 ```
 
-Skrip `capture.mjs` ada di folder ini dan memakai `browser.mjs` dari skill browser-automation. Login dilakukan lewat `fetch('/login')` dengan header `X-XSRF-TOKEN` supaya tidak terkena rate limit form.
+Skrip menggunakan akun `customer.demo` untuk mengisi keranjang, checkout, membuka konfirmasi, dan membuat instruksi pembayaran mock. Setiap alur yang berhasil menambah satu pesanan demo. Periksa judul dan heading hasil capture agar halaman login atau konfirmasi sandi tidak keliru dianggap sebagai halaman tujuan.
 
 ## Daftar file
 
@@ -52,6 +54,10 @@ Skrip `capture.mjs` ada di folder ini dan memakai `browser.mjs` dari skill brows
 | `program-agen.png` | `/account/agent` | agen |
 | `admin-*.png` | `/admin/*` | owner |
 
-`capture.mjs` menjalankan flow belanja `customer.demo` (Tambah ke Cart → checkout → konfirmasi → instruksi pembayaran) dan membuat satu order baru setiap dijalankan.
+## Screenshot setelah pengiriman
 
-`detail-pesanan.png`, `tracking.png`, dan `form-retur.png` butuh order yang sudah lunas dan terkirim, jadi diambil manual: kirim webhook mock bertanda tangan (`X-Mock-Signature` = HMAC-SHA256 `timestamp.body` dengan `PAYMENT_MOCK_WEBHOOK_SECRET`) ke `POST /webhooks/payments/mock`, lalu proses → kemas → kirim → terkirim dari `/admin/fulfillment`, kemudian buka halaman tersebut sebagai pemilik order.
+`detail-pesanan.png`, `tracking.png`, dan `form-retur.png` menunjukkan satu pesanan demo online yang sudah lunas dan terkirim. Ketiganya diambil manual:
+
+1. Untuk pesanan demo online, gunakan webhook mock bertanda tangan yang valid agar pembayaran tercatat lunas. Gunakan konfigurasi mock lokal.
+2. Masuk sebagai owner atau admin yang punya akses pengiriman. Dari `/admin/fulfillment`, proses, kemas, kirim, lalu tandai paket terkirim.
+3. Buka detail pesanan dan tracking sebagai pelanggan yang membuat pesanan. Buka form **Ajukan retur** dari detail jika pesanan masih memenuhi syarat retur.

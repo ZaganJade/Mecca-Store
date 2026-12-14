@@ -60,7 +60,7 @@ Buka `http://localhost:8000`.
 
 ## Akun demo (lokal)
 
-Hanya tersedia saat `APP_ENV=local` atau `testing`.
+Untuk mencoba semua akun di bawah, jalankan `php artisan migrate --seed` dengan `APP_ENV=local`.
 
 | Role | Email | Password | Masuk ke |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Hanya tersedia saat `APP_ENV=local` atau `testing`.
 
 Setelah login, halaman yang diminta sebelumnya (mis. `/orders`) didahulukan; tanpa itu pengguna diarahkan ke landing perannya.
 
-Catatan: role owner/admin sebenarnya diwajibkan TOTP (`security.totp_roles`). Untuk demo lokal, kosongkan setelan itu agar tidak dialihkan ke `/settings/security`.
+Jika akun owner atau admin diarahkan ke `/settings/security`, selesaikan aktivasi autentikasi dua faktor sebelum membuka panel.
 
 ---
 
@@ -88,25 +88,31 @@ Catatan: role owner/admin sebenarnya diwajibkan TOTP (`security.totp_roles`). Un
 
 Sumber: FSD §2.4 dan enum `App\Modules\Identity\Domain\Enums\UserRole` (`customer`, `agent`, `admin`, `owner`).
 
-<!--PART2-->
-
 ---
 
 ## Alur belanja pelanggan
 
 ```text
-Katalog (publik) → Detail produk → Keranjang → Checkout → Bayar online / COD
-   → Pesanan dibuat → Pantau status → Invoice → Terima paket → Retur bila perlu
+Katalog → Detail produk → Keranjang → Checkout → Konfirmasi pesanan
+   → Instruksi bayar online / pemenuhan COD → Lacak kiriman → Paket diterima
+   → Ajukan retur bila memenuhi syarat
 ```
 
 1. **Pengunjung** membuka katalog dan detail produk tanpa login (`/catalog`, `/products/{slug}`).
 2. Tombol **Tambah ke Cart** di detail produk menyimpan SKU terpilih ke keranjang di server (`/cart`). Cart bisa dipakai guest maupun pelanggan; cart guest digabung ke akun saat login/daftar.
 3. **Checkout** (`/checkout`): alamat → kurir & metode bayar → ringkasan; total dihitung server.
-4. **Konfirmasi** (`/orders/{nomor}/confirmation`) lalu **pembayaran** (`/orders/{nomor}/payment`): online lewat mock gateway atau COD bila memenuhi syarat. Status lunas hanya dari webhook terverifikasi.
+4. **Konfirmasi** (`/orders/{nomor}/confirmation`): pesanan sudah terbentuk. Untuk pembayaran online, pilih **Bayar sekarang** untuk membuka instruksi pembayaran (`/orders/{nomor}/payment`). Gateway mock menghasilkan nomor virtual account; status lunas diperbarui melalui webhook terverifikasi. Jika memilih COD dan memenuhi syarat, bayar saat paket diterima.
 5. **Dashboard akun** (`/account`) merangkum pesanan berjalan, pesanan terbaru, dan pintasan ke pesanan, retur, alamat, program agen, profil, keamanan.
 6. **Pesanan** di `/orders`; detail `/orders/{nomor}` memuat status, tombol bayar (bila menunggu pembayaran), lacak pengiriman, invoice, opsi batal.
 7. **Tracking** (`/orders/{nomor}/tracking`) menampilkan kurir, resi, dan riwayat perjalanan paket.
 8. **Retur**: setelah paket terkirim, ajukan dari detail pesanan (`/orders/{nomor}/returns/create`) dengan bukti foto, lalu ditinjau admin/owner.
+
+### Coba alur dengan data demo
+
+1. Masuk sebagai **Pelanggan Demo**, buka [Dress Batik Parang](http://localhost:8000/products/dress-batik-parang), pilih varian yang tersedia, lalu klik **Tambah ke Cart**. Pastikan produk dan jumlahnya tampil di [keranjang](http://localhost:8000/cart).
+2. Buka [checkout](http://localhost:8000/checkout), isi alamat contoh dengan kode pos `40115`, pilih kurir **MOCK-REG** dan pembayaran online. Periksa ringkasan sebelum mengonfirmasi pesanan.
+3. Dari konfirmasi, klik **Bayar sekarang** → **Buat instruksi pembayaran**. Ini menampilkan nomor virtual account demo; tidak perlu transfer sungguhan.
+4. Untuk melihat tracking dan form retur, lanjutkan pesanan demo mengikuti [panduan status pengiriman](docs/screenshots/README.md#screenshot-setelah-pengiriman), lalu buka kembali pesanan sebagai pelanggan yang membuatnya.
 
 ## Alur operasional admin/owner
 
