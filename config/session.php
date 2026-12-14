@@ -37,6 +37,13 @@ return [
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*
+    | Absolute timeout (SEC-02): sesi login berakhir setelah sekian menit sejak
+    | login, walau aktif terus. Idle timeout tetap memakai `lifetime`.
+    */
+
+    'absolute_lifetime' => (int) env('SESSION_ABSOLUTE_LIFETIME', 720),
+
+    /*
     |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------

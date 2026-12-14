@@ -46,12 +46,20 @@ final class EnsureTotpEnabled
             return $next($request);
         }
 
-        // Enforce revocation even when the session driver is not database-backed.
-        if (AuthSession::query()
+        // Sesi dicabut (logout/reset/perubahan role) atau melewati absolute timeout (SEC-02).
+        // Idle timeout ditangani SESSION_LIFETIME.
+        $authSession = AuthSession::query()
             ->where('user_id', $user->id)
             ->where('session_id', $request->session()->getId())
-            ->whereNotNull('revoked_at')
-            ->exists()) {
+            ->latest('logged_in_at')
+            ->first();
+        $absoluteExpired = $authSession !== null && $authSession->revoked_at === null
+            && $authSession->logged_in_at->lt(now()->subMinutes(config()->integer('session.absolute_lifetime', 720)));
+        if ($absoluteExpired) {
+            $authSession->forceFill(['revoked_at' => now()])->save();
+        }
+
+        if ($authSession?->revoked_at !== null) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

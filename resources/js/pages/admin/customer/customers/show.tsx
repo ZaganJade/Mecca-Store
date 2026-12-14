@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,14 +21,81 @@ type OrderRow = {
     placed_at_display: string | null;
 };
 
+type ServiceSummary = {
+    returns: { total: number; open: number };
+    cod_failed: number;
+    cod_window_days: number;
+};
+
+/** Ubah status akun (UC-017): konfirmasi objek + dampak, alasan wajib saat menonaktifkan. */
+function StatusForm({ customer }: { customer: Customer }) {
+    const deactivate = customer.status === 'active';
+    const form = useForm({
+        status: deactivate ? 'inactive' : 'active',
+        reason: '',
+    });
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        const message = deactivate
+            ? `Nonaktifkan akun ${customer.name}? Pelanggan tidak bisa login dan sesi aktifnya dicabut.`
+            : `Aktifkan kembali akun ${customer.name}? Kunci login juga dibuka.`;
+        if (!window.confirm(message)) {
+            return;
+        }
+        form.patch(`/admin/customers/${customer.id}/status`, {
+            preserveScroll: true,
+            onSuccess: () => form.reset('reason'),
+        });
+    };
+
+    return (
+        <form
+            onSubmit={submit}
+            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
+        >
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="font-medium">Status akun</h2>
+                <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium">
+                    {customer.status_label}
+                </span>
+            </div>
+            {deactivate && (
+                <div className="space-y-1">
+                    <Label htmlFor="status_reason">Alasan menonaktifkan</Label>
+                    <Input
+                        id="status_reason"
+                        value={form.data.reason}
+                        onChange={(event) =>
+                            form.setData('reason', event.target.value)
+                        }
+                        required
+                    />
+                    <InputError message={form.errors.reason} />
+                </div>
+            )}
+            <InputError message={form.errors.status} />
+            <Button
+                type="submit"
+                variant={deactivate ? 'destructive' : 'default'}
+                disabled={form.processing}
+            >
+                {deactivate ? 'Nonaktifkan akun' : 'Aktifkan akun'}
+            </Button>
+        </form>
+    );
+}
+
 export default function AdminCustomerShow({
     customer,
     orders,
     notes,
+    service_summary,
 }: {
     customer: Customer;
     orders: OrderRow[];
     notes: Paginated<CustomerServiceNote>;
+    service_summary: ServiceSummary;
 }) {
     const form = useForm({ note: '', order_number: '' });
     const errors = form.errors as Record<string, string | undefined>;
@@ -62,6 +130,39 @@ export default function AdminCustomerShow({
                         {customer.phone ? ` · ${customer.phone}` : ''} ·{' '}
                         {customer.role_label}
                     </p>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <StatusForm key={customer.status} customer={customer} />
+                    <section className="space-y-2 rounded-2xl border bg-card p-4 text-sm shadow-card">
+                        <h2 className="font-medium">Ringkasan layanan</h2>
+                        <dl className="grid grid-cols-2 gap-2">
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    Retur berjalan
+                                </dt>
+                                <dd className="font-medium">
+                                    {service_summary.returns.open} dari{' '}
+                                    {service_summary.returns.total}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    COD gagal ({service_summary.cod_window_days}{' '}
+                                    hari)
+                                </dt>
+                                <dd
+                                    className={
+                                        service_summary.cod_failed > 0
+                                            ? 'font-medium text-destructive'
+                                            : 'font-medium'
+                                    }
+                                >
+                                    {service_summary.cod_failed}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
                 </div>
 
                 <section className="space-y-2">

@@ -4,16 +4,23 @@ namespace App\Modules\Customer\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Customer\Actions\RecordCustomerServiceNote;
 use App\Modules\Customer\Domain\CustomerServiceNote;
 use App\Modules\Customer\Http\Requests\StoreCustomerNoteRequest;
 use App\Modules\Customer\Http\Resources\CustomerResource;
+use App\Modules\Identity\Contracts\CustomerAccounts;
 use App\Modules\Identity\Domain\Enums\UserRole;
+use App\Modules\Identity\Domain\Enums\UserStatus;
+use App\Modules\Order\Contracts\CodDeliveryHistory;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Http\Resources\OrderSummaryResource;
+use App\Modules\Return\Contracts\OpenReturns;
 use App\Support\JakartaTime;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,7 +63,7 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function show(Request $request, User $customer): Response
+    public function show(Request $request, User $customer, OpenReturns $returns, CodDeliveryHistory $codHistory, Settings $settings): Response
     {
         abort_unless(
             in_array($customer->role, [UserRole::Customer, UserRole::Agent], true),
@@ -93,6 +100,11 @@ class CustomerController extends Controller
             ],
             'orders' => OrderSummaryResource::collection($orders)->resolve(),
             'notes' => $notes,
+            'service_summary' => [
+                'returns' => $returns->summaryForCustomer($customer->id),
+                'cod_failed' => $codHistory->failedCount($customer->id, now()->subDays($codWindow = (int) $settings->get('cod.failed_window_days', 90))),
+                'cod_window_days' => $codWindow,
+            ],
         ]);
     }
 
@@ -111,5 +123,22 @@ class CustomerController extends Controller
         );
 
         return back()->with('status', 'Catatan layanan tersimpan.');
+    }
+
+    public function updateStatus(Request $request, User $customer, CustomerAccounts $accounts): RedirectResponse
+    {
+        /** @var array{status: string, reason?: string|null} $data */
+        $data = $request->validate([
+            'status' => ['required', Rule::in([UserStatus::Active->value, UserStatus::Inactive->value])],
+            'reason' => ['nullable', 'required_if:status,inactive', 'string', 'max:500'],
+        ], ['reason.required_if' => 'Alasan wajib diisi untuk menonaktifkan akun.']);
+
+        try {
+            $accounts->changeStatus($request->user(), $customer, UserStatus::from($data['status']), $data['reason'] ?? null, $request->ip());
+        } catch (DomainException $e) {
+            return back()->withErrors(['status' => $e->getMessage()]);
+        }
+
+        return back()->with('success', $data['status'] === 'active' ? 'Akun diaktifkan.' : 'Akun dinonaktifkan dan sesinya dicabut.');
     }
 }

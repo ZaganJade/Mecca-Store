@@ -6,7 +6,18 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property int $user_id
+ * @property string $session_id
+ * @property string|null $ip_address_masked
+ * @property string|null $user_agent
+ * @property Carbon $logged_in_at
+ * @property Carbon|null $last_active_at
+ * @property Carbon|null $revoked_at
+ */
 class AuthSession extends Model
 {
     use HasUlids;
