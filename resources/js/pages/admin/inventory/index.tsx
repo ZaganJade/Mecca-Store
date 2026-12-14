@@ -1,17 +1,119 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { StockBalance } from '@/types/inventory';
 
 const number = new Intl.NumberFormat('id-ID');
 
+type ReceiptOption = { id: number; label: string };
+
+function ReceiptForm({ options }: { options: ReceiptOption[] }) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        product_variant_id: '',
+        quantity: '',
+        document_ref: '',
+        note: '',
+    });
+
+    const submit = (event: React.FormEvent) => {
+        event.preventDefault();
+        post('/admin/inventory/receipts', {
+            preserveScroll: true,
+            onSuccess: () => reset(),
+        });
+    };
+
+    return (
+        <form
+            onSubmit={submit}
+            className="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
+        >
+            <div>
+                <h2 className="font-medium">Catat penerimaan barang</h2>
+                <p className="text-xs text-muted-foreground">
+                    Menambah stok on hand (movement IN) dengan nomor dokumen
+                    sebagai referensi. Koreksi selisih tetap lewat stock opname.
+                </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="receipt_sku">SKU</Label>
+                    <select
+                        id="receipt_sku"
+                        value={data.product_variant_id}
+                        onChange={(event) =>
+                            setData('product_variant_id', event.target.value)
+                        }
+                        className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                        required
+                    >
+                        <option value="">Pilih SKU</option>
+                        {options.map((option) => (
+                            <option key={option.id} value={option.id}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                    <InputError message={errors.product_variant_id} />
+                </div>
+                <div className="space-y-1">
+                    <Label htmlFor="receipt_qty">Jumlah diterima (pcs)</Label>
+                    <Input
+                        id="receipt_qty"
+                        type="number"
+                        min={1}
+                        inputMode="numeric"
+                        value={data.quantity}
+                        onChange={(event) =>
+                            setData('quantity', event.target.value)
+                        }
+                        required
+                    />
+                    <InputError message={errors.quantity} />
+                </div>
+                <div className="space-y-1">
+                    <Label htmlFor="receipt_ref">Nomor dokumen</Label>
+                    <Input
+                        id="receipt_ref"
+                        value={data.document_ref}
+                        onChange={(event) =>
+                            setData('document_ref', event.target.value)
+                        }
+                        placeholder="Mis. nota supplier / surat jalan"
+                        required
+                    />
+                    <InputError message={errors.document_ref} />
+                </div>
+                <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="receipt_note">Catatan (opsional)</Label>
+                    <Input
+                        id="receipt_note"
+                        value={data.note}
+                        onChange={(event) =>
+                            setData('note', event.target.value)
+                        }
+                    />
+                    <InputError message={errors.note} />
+                </div>
+            </div>
+            <Button type="submit" disabled={processing}>
+                {processing ? 'Menyimpan…' : 'Catat penerimaan'}
+            </Button>
+        </form>
+    );
+}
+
 export default function InventoryIndex({
     balances,
     filters,
+    receiptOptions,
 }: {
     balances: StockBalance[];
     filters: { q: string };
+    receiptOptions: ReceiptOption[];
 }) {
     const [search, setSearch] = useState(filters.q);
 
@@ -48,6 +150,8 @@ export default function InventoryIndex({
                         </Button>
                     </div>
                 </div>
+
+                <ReceiptForm options={receiptOptions} />
 
                 <form
                     onSubmit={submit}

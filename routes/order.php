@@ -21,5 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('orders/{order}/hold', [OrderController::class, 'hold'])->name('orders.hold');
+        Route::post('orders/{order}/release', [OrderController::class, 'release'])->name('orders.release');
     });
 });

@@ -13,6 +13,7 @@ use App\Modules\Inventory\Http\Controllers\Admin\LowStockController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use App\Modules\Inventory\Http\Controllers\Admin\StockOpnameController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockReceiptController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware(['can:access-admin', 'can:'.Permission::InventoryManage->value])->group(function () {
         Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
+        Route::post('inventory/receipts', [StockReceiptController::class, 'store'])->name('stock.receipts.store');
         Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
         Route::get('inventory/low-stock', [LowStockController::class, 'index'])->name('stock.low');
         Route::patch('inventory/{stockBalance}/low-stock-threshold', [LowStockController::class, 'updateThreshold'])->name('stock.low.threshold');
