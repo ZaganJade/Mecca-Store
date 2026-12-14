@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Administration\Domain\Setting;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Order;
@@ -273,4 +274,30 @@ it('applies shipment terminal transitions through an idempotent Order listener',
 
     expect($order->fresh()->status)->toBe(OrderStatus::Delivered);
     $this->assertDatabaseCount('order_status_histories', 1);
+});
+
+it('UC-009 shows a manual courier tracking link from settings as fallback', function () {
+    $customer = User::factory()->create(['email_verified_at' => now()]);
+    $order = Order::factory()->create(['customer_id' => $customer->id, 'status' => OrderStatus::Shipped]);
+    Shipment::query()->create([
+        'order_id' => $order->id,
+        'courier' => 'jne',
+        'service' => 'REG',
+        'awb' => 'AWB 123',
+        'status' => ShipmentStatus::PickedUp,
+        'idempotency_key' => 'manual-link-'.$order->id,
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('orders.tracking.show', $order))
+        ->assertInertia(fn ($page) => $page->where('manual_tracking_url', null));
+
+    Setting::query()->updateOrCreate(
+        ['key' => 'shipping.tracking_urls'],
+        ['value' => ['JNE' => 'https://kurir.example/lacak?resi={awb}', 'EVIL' => 'javascript:alert(1)']],
+    );
+
+    $this->actingAs($customer)
+        ->get(route('orders.tracking.show', $order))
+        ->assertInertia(fn ($page) => $page->where('manual_tracking_url', 'https://kurir.example/lacak?resi=AWB%20123'));
 });

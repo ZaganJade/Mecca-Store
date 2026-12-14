@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Administration\Domain\ContentPage;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -43,6 +44,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'can' => IdentityGates::abilitiesFor($request->user()),
             ],
+            // Tautan konten toko untuk footer storefront (DAT-38).
+            'contentPages' => fn (): array => ContentPage::query()->published()->get(['slug', 'title'])
+                ->map(fn (ContentPage $page): array => ['slug' => $page->slug, 'title' => $page->title])->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'status' => function () use ($request): ?string {
@@ -50,6 +54,9 @@ class HandleInertiaRequests extends Middleware
 
                     return is_string($status) ? $status : null;
                 },
+                // Pesan `->with('success'|'warning', ...)` dari controller; ditampilkan sebagai toast global.
+                'success' => fn (): ?string => is_string($value = $request->session()->get('success')) ? $value : null,
+                'warning' => fn (): ?string => is_string($value = $request->session()->get('warning')) ? $value : null,
             ],
         ];
     }

@@ -37,6 +37,8 @@ class SettingsSeeder extends Seeder
                 'regular_etd_days' => '2–3',
                 'express_etd_days' => '1',
             ],
+            // Tautan lacak manual per kurir (UC-009 fallback); kurir mock tidak punya situs lacak, jadi kosong.
+            'shipping.tracking_urls' => [],
             // FIXTURE DEV — contoh pemetaan kode pos → area tujuan (PRD §12A; ganti via Settings).
             'shipping.postal_code_areas' => ['00000' => 'AREA-ORIGIN', '60243' => 'AREA-COD-1'],
             'hpp.required_components' => ['bahan', 'aksesori', 'tenaga_kerja', 'packaging'],

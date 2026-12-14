@@ -133,7 +133,8 @@ export default function CodSettlementsPage({
         );
     };
 
-    const flashSuccess = props.flash?.success ?? props.flash?.status;
+    // `success` tampil sebagai toast global; di sini hanya `status`.
+    const flashSuccess = props.flash?.status;
     const errorMessage =
         props.flash?.error ??
         props.errors?.status ??

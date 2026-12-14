@@ -13,6 +13,7 @@ function formatDateTime(iso: string): string {
 export default function CustomerTrackingPage({
     tracking,
     detail_url,
+    manual_tracking_url,
 }: CustomerTrackingPageProps) {
     return (
         <>
@@ -66,6 +67,18 @@ export default function CustomerTrackingPage({
                                 <dd className="font-mono font-semibold">
                                     {tracking.shipment.awb ?? 'Belum tersedia'}
                                 </dd>
+                                {manual_tracking_url && (
+                                    <dd className="mt-1">
+                                        <a
+                                            href={manual_tracking_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-xs text-primary underline"
+                                        >
+                                            Lacak di situs kurir
+                                        </a>
+                                    </dd>
+                                )}
                             </div>
                             <div className="col-span-2">
                                 <dt className="text-xs text-muted-foreground">

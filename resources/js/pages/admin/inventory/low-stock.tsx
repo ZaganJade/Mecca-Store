@@ -102,14 +102,6 @@ export default function LowStockIndex({
                     </div>
                 </div>
 
-                {props.flash?.success && (
-                    <div
-                        role="status"
-                        className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
-                    >
-                        {props.flash.success}
-                    </div>
-                )}
                 {error && (
                     <div
                         role="alert"

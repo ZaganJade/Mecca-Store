@@ -54,6 +54,7 @@ final class SettingsSchema
             new SettingDefinition('shipping.origin_area', 'shipping', 'Kode area asal', SettingDefinition::TYPE_TEXT, null, 'Kode area gudang asal untuk perhitungan ongkir.', 0, 0),
             new SettingDefinition('shipping.couriers', 'shipping', 'Kurir aktif', SettingDefinition::TYPE_LIST, null, 'Satu kode kurir per baris. Driver mock membaca daftar ini.', 0, 0),
             new SettingDefinition('shipping.mock_rates', 'shipping', 'Tarif mock (JSON)', SettingDefinition::TYPE_JSON, null, 'Objek JSON tarif driver mock: same_area_per_kg, other_area_per_kg, express_multiplier_bps, regular_etd_days, express_etd_days.', 0, 0),
+            new SettingDefinition('shipping.tracking_urls', 'shipping', 'Tautan lacak manual (JSON)', SettingDefinition::TYPE_JSON, null, 'Objek JSON kode kurir → URL lacak resmi (https) dengan {awb}. Ditampilkan ke pelanggan sebagai fallback bila status API kurir tidak tersedia.', 0, 0),
             new SettingDefinition('shipping.postal_code_areas', 'shipping', 'Pemetaan kode pos ke area (JSON)', SettingDefinition::TYPE_JSON, null, 'Objek JSON contoh: {"60243": "AREA-COD-1"}. Hanya untuk fixture pemetaan area.', 0, 0),
 
             new SettingDefinition('hpp.required_components', 'hpp', 'Komponen HPP wajib', SettingDefinition::TYPE_LIST, null, 'Satu komponen per baris. HPP tanpa salah satu komponen ditandai incomplete.', 0, 0),

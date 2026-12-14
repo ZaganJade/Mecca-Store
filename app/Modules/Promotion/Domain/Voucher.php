@@ -110,4 +110,35 @@ class Voucher extends Model
             default => 'active',
         };
     }
+
+    /**
+     * Kode voucher aktif lain bertipe sama yang periode dan targetnya tumpang tindih
+     * dengan voucher ini (UC-019: konfigurasi tumpang tindih diberi warning, tidak diblokir).
+     * Voucher tanpa target berlaku untuk semua produk.
+     *
+     * @return list<string>
+     */
+    public function overlappingCodes(): array
+    {
+        $this->loadMissing('targets');
+        $mine = $this->targets->map(fn (VoucherTarget $t): string => $t->target_type->value.':'.$t->target_id)->all();
+
+        return array_values(self::query()
+            ->with('targets')
+            ->enabled()
+            ->whereKeyNot($this->id)
+            ->where('type', $this->type)
+            ->where('starts_at', '<=', $this->ends_at)
+            ->where('ends_at', '>=', $this->starts_at)
+            ->orderBy('code')
+            ->get()
+            ->filter(function (Voucher $other) use ($mine): bool {
+                $theirs = $other->targets->map(fn (VoucherTarget $t): string => $t->target_type->value.':'.$t->target_id)->all();
+
+                // ponytail: target kategori vs produk di kategori itu tidak dibandingkan; cukup sama persis atau salah satu tanpa target.
+                return $mine === [] || $theirs === [] || array_intersect($mine, $theirs) !== [];
+            })
+            ->map(fn (Voucher $other): string => $other->code)
+            ->all());
+    }
 }
