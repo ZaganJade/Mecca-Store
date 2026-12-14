@@ -41,9 +41,10 @@ final class ChangeCustomerAccountStatus implements CustomerAccounts
             $customer = User::query()->whereKey($customer->id)->lockForUpdate()->firstOrFail();
             $before = $customer->status;
 
+            // Menonaktifkan juga mengganti remember_token agar cookie "Ingat saya" tidak bisa login ulang.
             $customer->forceFill($status === UserStatus::Active
                 ? ['status' => $status, 'failed_login_attempts' => 0, 'locked_until' => null]
-                : ['status' => $status])->save();
+                : ['status' => $status, 'remember_token' => Str::random(60)])->save();
 
             if ($status === UserStatus::Inactive) {
                 AuthSession::query()->where('user_id', $customer->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);

@@ -9,9 +9,13 @@ use Illuminate\Support\Str;
 
 final class RecordAuthSessionAction
 {
+    /** Waktu login (unix timestamp) di session; dasar absolute timeout SEC-02. */
+    public const LOGGED_IN_AT = 'auth.logged_in_at';
+
     public function execute(User $user, Request $request): AuthSession
     {
         $now = now();
+        $request->session()->put(self::LOGGED_IN_AT, $now->getTimestamp());
 
         return AuthSession::create([
             'user_id' => $user->id,

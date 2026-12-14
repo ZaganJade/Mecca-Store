@@ -27,6 +27,7 @@ it('shows the account status and service summary on the customer page', function
 it('deactivates a customer with a reason, revokes sessions, and logs the change', function () {
     $admin = User::factory()->admin()->create();
     $customer = User::factory()->create();
+    $rememberToken = $customer->remember_token;
     AuthSession::query()->create([
         'user_id' => $customer->id,
         'session_id' => 'sesi-pelanggan',
@@ -42,6 +43,7 @@ it('deactivates a customer with a reason, revokes sessions, and logs the change'
         ->assertSessionHasNoErrors();
 
     expect($customer->refresh()->status)->toBe(UserStatus::Inactive)
+        ->and($customer->remember_token)->not->toBe($rememberToken)
         ->and(AuthSession::query()->where('user_id', $customer->id)->whereNull('revoked_at')->exists())->toBeFalse();
 
     $log = ActivityLog::query()->sole();
