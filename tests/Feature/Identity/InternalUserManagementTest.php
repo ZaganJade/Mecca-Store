@@ -41,6 +41,7 @@ it('lets the owner list and create internal users with an audit log', function (
 it('changes role and status, revokes sessions, and logs before and after', function () {
     $owner = User::factory()->owner()->create();
     $admin = User::factory()->admin()->create();
+    $rememberToken = $admin->remember_token;
     AuthSession::query()->create(['user_id' => $admin->id, 'session_id' => 'sesi-admin', 'logged_in_at' => now()]);
 
     $this->actingAs($owner)
@@ -52,6 +53,7 @@ it('changes role and status, revokes sessions, and logs before and after', funct
         ->assertSessionHasNoErrors();
 
     expect($admin->refresh()->status)->toBe(UserStatus::Inactive)
+        ->and($admin->remember_token)->not->toBe($rememberToken)
         ->and(AuthSession::query()->where('user_id', $admin->id)->whereNull('revoked_at')->exists())->toBeFalse();
 
     $log = ActivityLog::query()->where('action', 'identity.internal_user_updated')->sole();

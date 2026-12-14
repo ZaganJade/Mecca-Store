@@ -11,6 +11,7 @@ use App\Modules\Identity\Domain\Models\AuthSession;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /**
  * Owner mengubah role/status pengguna internal (UC-023, AKS-09). Safeguard SEC-03:
@@ -58,9 +59,9 @@ final class UpdateInternalUser
                 throw new DomainException('Owner aktif terakhir tidak boleh diturunkan atau dinonaktifkan.');
             }
 
-            $target->forceFill($status === UserStatus::Active
-                ? ['role' => $role, 'status' => $status, 'failed_login_attempts' => 0, 'locked_until' => null]
-                : ['role' => $role, 'status' => $status])->save();
+            // Sesi dicabut di bawah; remember_token diganti agar cookie "Ingat saya" ikut batal.
+            $target->forceFill(['role' => $role, 'status' => $status, 'remember_token' => Str::random(60)]
+                + ($status === UserStatus::Active ? ['failed_login_attempts' => 0, 'locked_until' => null] : []))->save();
 
             AuthSession::query()->where('user_id', $target->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
             DB::table(config()->string('session.table', 'sessions'))->where('user_id', $target->id)->delete();

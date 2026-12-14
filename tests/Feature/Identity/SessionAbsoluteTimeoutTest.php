@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Identity\Domain\Enums\UserStatus;
 use App\Modules\Identity\Domain\Models\AuthSession;
 use Illuminate\Support\Str;
 
@@ -35,4 +36,30 @@ it('logs out a session older than the absolute lifetime and revokes it', functio
 
     $this->assertGuest();
     expect(AuthSession::query()->where('session_id', $id)->sole()->revoked_at)->not->toBeNull();
+});
+
+it('expires sessions without an auth session row, such as remember-me or passkey logins', function () {
+    config(['session.absolute_lifetime' => 1]);
+    $user = User::factory()->create();
+    $id = Str::random(40);
+
+    $this->actingAs($user)->withCookie(config('session.cookie'), $id)
+        ->get('/account')
+        ->assertOk();
+
+    $this->travel(2)->minutes();
+
+    $this->actingAs($user)->withCookie(config('session.cookie'), $id)
+        ->get('/account')
+        ->assertRedirect(route('login'));
+    $this->assertGuest();
+});
+
+it('signs out an account that was deactivated while still signed in', function () {
+    $user = User::factory()->create(['status' => UserStatus::Inactive]);
+
+    $this->actingAs($user)
+        ->get('/account')
+        ->assertRedirect(route('login'));
+    $this->assertGuest();
 });

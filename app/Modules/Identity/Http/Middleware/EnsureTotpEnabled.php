@@ -3,6 +3,8 @@
 namespace App\Modules\Identity\Http\Middleware;
 
 use App\Models\User;
+use App\Modules\Identity\Actions\RecordAuthSessionAction;
+use App\Modules\Identity\Domain\Enums\UserStatus;
 use App\Modules\Identity\Domain\Models\AuthSession;
 use App\Modules\Identity\Domain\TotpPolicy;
 use Closure;
@@ -46,23 +48,33 @@ final class EnsureTotpEnabled
             return $next($request);
         }
 
-        // Sesi dicabut (logout/reset/perubahan role) atau melewati absolute timeout (SEC-02).
-        // Idle timeout ditangani SESSION_LIFETIME.
+        // SEC-02: sesi dicabut (logout/reset/perubahan role), akun dinonaktifkan, atau melewati
+        // absolute timeout. Waktu login dibaca dari session, bukan dari ada/tidaknya baris
+        // auth_sessions: login via remember-me atau passkey tidak punya baris, tetapi tetap
+        // kedaluwarsa (fail-closed). Idle timeout ditangani SESSION_LIFETIME.
+        $session = $request->session();
         $authSession = AuthSession::query()
             ->where('user_id', $user->id)
-            ->where('session_id', $request->session()->getId())
+            ->where('session_id', $session->getId())
             ->latest('logged_in_at')
             ->first();
-        $absoluteExpired = $authSession !== null && $authSession->revoked_at === null
-            && $authSession->logged_in_at->lt(now()->subMinutes(config()->integer('session.absolute_lifetime', 720)));
-        if ($absoluteExpired) {
+
+        $loggedInAt = $session->get(RecordAuthSessionAction::LOGGED_IN_AT);
+        if (! is_int($loggedInAt)) {
+            $loggedInAt = $authSession?->logged_in_at->getTimestamp() ?? now()->getTimestamp();
+            $session->put(RecordAuthSessionAction::LOGGED_IN_AT, $loggedInAt);
+        }
+        $absoluteExpired = $loggedInAt < now()->subMinutes(config()->integer('session.absolute_lifetime', 720))->getTimestamp();
+        if ($absoluteExpired && $authSession !== null && $authSession->revoked_at === null) {
             $authSession->forceFill(['revoked_at' => now()])->save();
         }
 
-        if ($authSession?->revoked_at !== null) {
+        // Status nonaktif saja; kunci login sementara (locked) bisa dipicu penyerang dari luar.
+        if ($absoluteExpired || $authSession?->revoked_at !== null || $user->status === UserStatus::Inactive) {
+            // logout() juga mengganti remember_token, jadi cookie "Ingat saya" ikut batal.
             Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            $session->invalidate();
+            $session->regenerateToken();
 
             return $request->expectsJson()
                 ? response()->json(['message' => 'Unauthenticated.'], 401)
