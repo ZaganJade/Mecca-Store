@@ -1,7 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { CancelOrderDialog } from '@/components/order/cancel-order-dialog';
+import {
+    CancelOrderDialog,
+    HoldOrderDialog,
+} from '@/components/order/cancel-order-dialog';
 import { OrderHistory } from '@/components/order/order-history';
 import { OrderItemsList } from '@/components/order/order-items-list';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
@@ -12,9 +15,11 @@ import type { OrderDetail } from '@/types/order';
 export default function AdminOrderShow({
     order,
     cancellation,
+    hold,
 }: {
     order: OrderDetail;
     cancellation: { allowed: boolean; owner_exception: boolean };
+    hold: { can_hold: boolean; can_release: boolean };
 }) {
     const address = order.shipping_address
         ? Object.values(order.shipping_address).filter(Boolean).join(', ')
@@ -58,18 +63,27 @@ export default function AdminOrderShow({
                     />
                 </div>
 
-                {(cancellation.allowed || cancellation.owner_exception) && (
-                    <CancelOrderDialog
-                        action={`/admin/orders/${order.order_number}/cancel`}
-                        orderNumber={order.order_number}
-                        ownerException={cancellation.owner_exception}
-                        triggerLabel={
-                            cancellation.owner_exception
-                                ? 'Batalkan (pengecualian owner)'
-                                : 'Batalkan order'
-                        }
-                    />
-                )}
+                <div className="flex flex-col gap-2 sm:flex-row">
+                    {(hold.can_hold || hold.can_release) && (
+                        <HoldOrderDialog
+                            action={`/admin/orders/${order.order_number}/${hold.can_release ? 'release' : 'hold'}`}
+                            orderNumber={order.order_number}
+                            release={hold.can_release}
+                        />
+                    )}
+                    {(cancellation.allowed || cancellation.owner_exception) && (
+                        <CancelOrderDialog
+                            action={`/admin/orders/${order.order_number}/cancel`}
+                            orderNumber={order.order_number}
+                            ownerException={cancellation.owner_exception}
+                            triggerLabel={
+                                cancellation.owner_exception
+                                    ? 'Batalkan (pengecualian owner)'
+                                    : 'Batalkan order'
+                            }
+                        />
+                    )}
+                </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
                     <section className="rounded-2xl border bg-card p-4 shadow-card lg:col-span-2">

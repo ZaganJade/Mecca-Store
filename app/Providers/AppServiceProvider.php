@@ -37,6 +37,8 @@ use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
 use App\Modules\Customer\Infrastructure\EloquentShippingAddresses;
+use App\Modules\Identity\Actions\ChangeCustomerAccountStatus;
+use App\Modules\Identity\Contracts\CustomerAccounts;
 use App\Modules\Identity\Contracts\Permission;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Identity\Listeners\RecordTwoFactorAuditLog;
@@ -153,6 +155,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
+        $this->app->bind(CustomerAccounts::class, ChangeCustomerAccountStatus::class);
         $this->app->bind(Settings::class, DatabaseSettings::class);
         $this->app->bind(KpiReadModel::class, LiveKpiQuery::class);
         $this->app->bind(CampaignSourceReportReadModel::class, LiveCampaignSourceReport::class);

@@ -17,7 +17,6 @@ export function ReturnDetails({
     children?: ReactNode;
 }) {
     const page = usePage();
-    const flash = page.props.flash as { success?: string } | undefined;
     return (
         <>
             <h1 className="text-2xl font-medium break-words">
@@ -29,11 +28,6 @@ export function ReturnDetails({
             >
                 {item.status_label}
             </p>
-            {flash?.success && (
-                <p role="status" className="text-sm">
-                    {flash.success}
-                </p>
-            )}
             {Object.values(page.props.errors ?? {}).map((error, index) => (
                 <p
                     role="alert"

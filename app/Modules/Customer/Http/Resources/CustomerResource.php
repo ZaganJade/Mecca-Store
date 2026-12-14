@@ -3,6 +3,7 @@
 namespace App\Modules\Customer\Http\Resources;
 
 use App\Models\User;
+use App\Modules\Identity\Domain\Enums\UserStatus;
 use App\Support\JakartaTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,6 +27,12 @@ class CustomerResource extends JsonResource
             'phone' => $this->phone,
             'role' => $this->role->value,
             'role_label' => $this->role->label(),
+            'status' => $this->isCurrentlyLocked() ? 'locked' : $this->status->value,
+            'status_label' => $this->isCurrentlyLocked() ? 'Terkunci sementara' : match ($this->status) {
+                UserStatus::Active => 'Aktif',
+                UserStatus::Inactive => 'Nonaktif',
+                UserStatus::Locked => 'Terkunci',
+            },
             'orders_count' => (int) ($this->orders_count ?? 0),
             'registered_at_display' => JakartaTime::format($this->created_at),
         ];

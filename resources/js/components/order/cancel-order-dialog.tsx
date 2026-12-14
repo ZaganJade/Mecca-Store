@@ -103,3 +103,89 @@ export function CancelOrderDialog({
         </Dialog>
     );
 }
+
+/**
+ * Konfirmasi tahan/lepas order (AKS-06): objek, dampak, dan alasan wajib.
+ */
+export function HoldOrderDialog({
+    action,
+    orderNumber,
+    release = false,
+}: {
+    action: string;
+    orderNumber: string;
+    release?: boolean;
+}) {
+    const [open, setOpen] = useState(false);
+    const form = useForm<{ reason: string }>({ reason: '' });
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.post(action, {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                setOpen(false);
+            },
+        });
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" className="w-full sm:w-auto">
+                    {release ? 'Lepas tahanan' : 'Tahan order'}
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <form onSubmit={submit} className="space-y-4">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {release
+                                ? `Lepas tahanan order ${orderNumber}?`
+                                : `Tahan order ${orderNumber}?`}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {release
+                                ? 'Order kembali ke status sebelum ditahan dan fulfillment bisa dilanjutkan.'
+                                : 'Fulfillment dihentikan sampai tahanan dilepas. Stok tetap direservasi.'}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid gap-1.5">
+                        <Label htmlFor="hold-reason">Alasan</Label>
+                        <textarea
+                            id="hold-reason"
+                            rows={3}
+                            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            value={form.data.reason}
+                            onChange={(e) =>
+                                form.setData('reason', e.target.value)
+                            }
+                            aria-invalid={Boolean(form.errors.reason)}
+                            required
+                        />
+                        <InputError message={form.errors.reason} />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setOpen(false)}
+                        >
+                            Kembali
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {form.processing
+                                ? 'Menyimpan…'
+                                : release
+                                  ? 'Ya, lepas tahanan'
+                                  : 'Ya, tahan order'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

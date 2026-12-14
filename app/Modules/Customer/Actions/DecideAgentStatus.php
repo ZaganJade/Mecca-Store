@@ -7,6 +7,7 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Customer\Domain\AgentLevels;
 use App\Modules\Customer\Domain\AgentProfile;
 use App\Modules\Customer\Domain\AgentStatus;
+use App\Modules\Customer\Domain\AgentStatusHistory;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use Carbon\CarbonImmutable;
@@ -42,6 +43,7 @@ final class DecideAgentStatus
         return DB::transaction(function () use ($profile, $next, $owner, $reason, $level, $minOrderQty, $effectiveFrom): AgentProfile {
             $profile = AgentProfile::query()->lockForUpdate()->findOrFail($profile->id);
             $before = $this->snapshot($profile);
+            $from = $profile->status;
 
             if (! $profile->status->canMoveTo($next)) {
                 throw AgentRuleViolation::transition($profile->status, $next);
@@ -59,6 +61,7 @@ final class DecideAgentStatus
                 'status_changed_at' => now(),
             ])->save();
 
+            AgentStatusHistory::record($profile, $from, $next, $owner, $reason);
             $this->audit($owner, 'agent.status_changed', $profile, $before, $reason);
 
             return $profile->refresh();

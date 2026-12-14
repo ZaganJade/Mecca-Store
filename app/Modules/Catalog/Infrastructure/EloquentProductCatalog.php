@@ -52,6 +52,17 @@ final class EloquentProductCatalog implements ProductCatalog
             $query->whereHas('category', fn (Builder $category) => $category->where('slug', $search->categorySlug));
         }
 
+        if ($search->size !== null || $search->color !== null || $search->minPrice !== null || $search->maxPrice !== null) {
+            // Satu SKU aktif yang sama harus memenuhi semua kriteria atribut/harga.
+            $query->whereHas('variants', function (Builder $variant) use ($search): void {
+                $variant->active()
+                    ->when($search->size !== null, fn (Builder $q) => $q->where('size', $search->size))
+                    ->when($search->color !== null, fn (Builder $q) => $q->where('color', $search->color))
+                    ->when($search->minPrice !== null, fn (Builder $q) => $q->where('price_retail', '>=', $search->minPrice))
+                    ->when($search->maxPrice !== null, fn (Builder $q) => $q->where('price_retail', '<=', $search->maxPrice));
+            });
+        }
+
         if ($search->keyword !== null) {
             $pattern = '%'.$this->escapeLike(mb_strtolower($search->keyword)).'%';
 
@@ -90,6 +101,20 @@ final class EloquentProductCatalog implements ProductCatalog
             page: $page,
             perPage: $perPage,
         );
+    }
+
+    public function attributeOptions(): array
+    {
+        $variants = ProductVariant::query()
+            ->active()
+            ->whereHas('product', fn (Builder $product) => $this->onlyListable($product)->whereHas('category', fn (Builder $category) => $category->active()))
+            ->get(['size', 'color']);
+
+        $distinct = fn (string $column): array => array_values($variants->pluck($column)
+            ->filter(fn ($value): bool => is_string($value) && $value !== '')
+            ->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->all());
+
+        return ['sizes' => $distinct('size'), 'colors' => $distinct('color')];
     }
 
     /**

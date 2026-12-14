@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Http\Controllers\Admin\InternalUserController;
 use App\Modules\Identity\Http\Controllers\Admin\PermissionController;
 use App\Modules\Identity\Http\Controllers\PasswordResetController;
 use App\Modules\Identity\Infrastructure\IdentityGates;
@@ -21,4 +22,9 @@ Route::middleware(['auth', 'verified', 'can:'.IdentityGates::OWNER_ONLY])
     ->group(function (): void {
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
         Route::put('permissions', [PermissionController::class, 'update'])->name('permissions.update');
+
+        // Pengguna internal dikelola owner (UC-023, AKS-09).
+        Route::get('users', [InternalUserController::class, 'index'])->name('users.index');
+        Route::post('users', [InternalUserController::class, 'store'])->name('users.store');
+        Route::patch('users/{user}', [InternalUserController::class, 'update'])->name('users.update');
     });

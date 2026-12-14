@@ -418,3 +418,25 @@ it('keeps inactive existing targets valid but excludes them from target options'
             ->has('categories', 1)
             ->where('categories.0.id', $activeCategory->id));
 });
+
+it('UC-019 warns when an active voucher overlaps another of the same type and target', function () {
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'SEMUA10']))
+        ->assertSessionMissing('warning');
+
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'SEMUA15', 'starts_at' => '2026-12-20', 'ends_at' => '2027-01-10']))
+        ->assertRedirect(route('admin.vouchers.index'))
+        ->assertSessionHas('warning', fn (string $message) => str_contains($message, 'SEMUA10'));
+
+    // Tipe berbeda atau periode tidak beririsan tidak memicu warning.
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'ONGKIR5', 'type' => 'free_shipping', 'value' => 5_000]))
+        ->assertSessionMissing('warning');
+
+    $this->actingAs($this->owner)
+        ->post(route('admin.vouchers.store'), voucherData(['code' => 'JAN10', 'starts_at' => '2027-02-01', 'ends_at' => '2027-02-28']))
+        ->assertSessionMissing('warning');
+
+    expect(Voucher::query()->count())->toBe(4);
+});

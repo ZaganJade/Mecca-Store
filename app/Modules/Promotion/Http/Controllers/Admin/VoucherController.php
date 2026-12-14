@@ -43,10 +43,12 @@ class VoucherController extends Controller
 
     public function store(StoreVoucherRequest $request, CreateVoucher $create): RedirectResponse
     {
-        $create->handle($request->user(), $request->validated(), $request->ip());
+        $voucher = $create->handle($request->user(), $request->validated(), $request->ip());
 
-        return to_route('admin.vouchers.index')
-            ->with('status', 'Voucher berhasil dibuat.');
+        return $this->withOverlapWarning(
+            to_route('admin.vouchers.index')->with('status', 'Voucher berhasil dibuat.'),
+            $voucher,
+        );
     }
 
     public function edit(Voucher $voucher, Settings $settings, PromotionTargetCatalog $targetCatalog): Response
@@ -66,10 +68,12 @@ class VoucherController extends Controller
         Voucher $voucher,
         UpdateVoucher $update,
     ): RedirectResponse {
-        $update->handle($request->user(), $voucher, $request->validated(), $request->ip());
+        $voucher = $update->handle($request->user(), $voucher, $request->validated(), $request->ip());
 
-        return to_route('admin.vouchers.index')
-            ->with('status', 'Perubahan voucher disimpan dan dicatat di activity log.');
+        return $this->withOverlapWarning(
+            to_route('admin.vouchers.index')->with('status', 'Perubahan voucher disimpan dan dicatat di activity log.'),
+            $voucher,
+        );
     }
 
     public function updateActive(
@@ -87,6 +91,16 @@ class VoucherController extends Controller
         return back()->with(
             'status',
             $isActive ? 'Voucher diaktifkan.' : 'Voucher dinonaktifkan.',
+        );
+    }
+
+    private function withOverlapWarning(RedirectResponse $response, Voucher $voucher): RedirectResponse
+    {
+        $overlaps = $voucher->is_active ? $voucher->overlappingCodes() : [];
+
+        return $overlaps === [] ? $response : $response->with(
+            'warning',
+            'Periode dan target voucher ini tumpang tindih dengan: '.implode(', ', $overlaps).'. Periksa aturan stacking sebelum promo berjalan.',
         );
     }
 

@@ -69,7 +69,7 @@ export default function AgentsIndex({
                                         <p className="text-xs text-muted-foreground">
                                             {agent.name} · {agent.city}
                                             {agent.level &&
-                                                ` · ${agent.level} · min. ${agent.min_order_qty} pcs`}
+                                                ` · ${agent.level_label} · min. ${agent.min_order_qty} pcs`}
                                         </p>
                                     </div>
                                     <AgentStatusBadge

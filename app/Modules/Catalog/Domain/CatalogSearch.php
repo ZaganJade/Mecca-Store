@@ -16,5 +16,9 @@ final readonly class CatalogSearch
         public CatalogSort $sort = CatalogSort::Newest,
         public int $page = 1,
         public int $perPage = 12,
+        public ?string $size = null,
+        public ?string $color = null,
+        public ?int $minPrice = null,
+        public ?int $maxPrice = null,
     ) {}
 }

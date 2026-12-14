@@ -40,6 +40,7 @@ final class EloquentAgentDirectory implements AgentDirectory
             minOrderQty: $profile->min_order_qty,
             discountBps: $level['discount_bps'],
             stockVisibility: $level['stock_visibility'],
+            levelLabel: $level['label'],
         );
     }
 }

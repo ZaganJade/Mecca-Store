@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SettingsSeeder::class,
+            ContentPageSeeder::class,
             AgentLevelSeeder::class,
             InternalUsersSeeder::class,
         ]);

@@ -103,6 +103,8 @@ export default function AdminCustomerIndex({
                                         </div>
                                         <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium">
                                             {customer.role_label}
+                                            {customer.status !== 'active' &&
+                                                ` · ${customer.status_label}`}
                                         </span>
                                     </div>
                                     <p className="mt-2 text-sm text-muted-foreground">

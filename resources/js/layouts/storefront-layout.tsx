@@ -63,7 +63,10 @@ export default function StorefrontLayout({
 }: {
     children: ReactNode;
 }) {
-    const { component } = usePage();
+    const {
+        component,
+        props: { contentPages },
+    } = usePage();
     const { links, cart, account, isActive } = useStoreNav();
     const [scrolled, setScrolled] = useState(false);
     // Checkout punya tombol aksi sendiri di bawah; navigasi mengambang disembunyikan.
@@ -226,6 +229,20 @@ export default function StorefrontLayout({
                             </li>
                         </ul>
                     </div>
+                    {contentPages.length > 0 && (
+                        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80 sm:col-span-3">
+                            {contentPages.map((page) => (
+                                <li key={page.slug}>
+                                    <Link
+                                        href={`/pages/${page.slug}`}
+                                        className="hover:underline"
+                                    >
+                                        {page.title}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     <p className="border-t border-white/20 pt-5 text-sm text-white/80 sm:col-span-3">
                         © {new Date().getFullYear()} Mecca Store
                     </p>

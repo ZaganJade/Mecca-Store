@@ -84,4 +84,5 @@ export interface CustomerTrackingPageProps {
         timeline: TrackingTimelineEntry[];
     };
     detail_url: string | null;
+    manual_tracking_url: string | null;
 }

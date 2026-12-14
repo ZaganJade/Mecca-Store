@@ -5,6 +5,15 @@ import { useEffect, useMemo, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { index as catalogIndex } from '@/routes/catalog';
@@ -25,7 +34,14 @@ type CatalogVisit = {
     category?: string;
     sort?: CatalogSort;
     page?: number;
+    size?: string;
+    color?: string;
+    min_price?: string;
+    max_price?: string;
 };
+
+const selectClass =
+    'h-11 w-full rounded-xl border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
 
 function formatRupiah(value: number): string {
     return rupiah.format(value);
@@ -98,6 +114,8 @@ export default function CatalogIndex({
     categories,
     products,
     filters,
+    attribute_options,
+    saved_criteria,
     sort_options,
     pagination,
 }: CatalogPageProps) {
@@ -107,6 +125,15 @@ export default function CatalogIndex({
     const [query, setQuery] = useState(filters.q ?? '');
     const [category, setCategory] = useState(filters.category ?? '');
     const [sort, setSort] = useState<CatalogSort>(filters.sort);
+    const [size, setSize] = useState(filters.size ?? '');
+    const [color, setColor] = useState(filters.color ?? '');
+    const [minPrice, setMinPrice] = useState(
+        filters.min_price?.toString() ?? '',
+    );
+    const [maxPrice, setMaxPrice] = useState(
+        filters.max_price?.toString() ?? '',
+    );
+    const [filterOpen, setFilterOpen] = useState(false);
     const [loading, setLoading] = useState(false);
 
     // Sinkronkan input dengan props server, termasuk saat tombol back browser.
@@ -114,7 +141,11 @@ export default function CatalogIndex({
         setQuery(filters.q ?? '');
         setCategory(filters.category ?? '');
         setSort(filters.sort);
-    }, [filters.q, filters.category, filters.sort]);
+        setSize(filters.size ?? '');
+        setColor(filters.color ?? '');
+        setMinPrice(filters.min_price?.toString() ?? '');
+        setMaxPrice(filters.max_price?.toString() ?? '');
+    }, [filters]);
 
     const visit = (next: CatalogVisit) => {
         const params: Record<string, string> = {};
@@ -135,8 +166,26 @@ export default function CatalogIndex({
             params.sort = selectedSort;
         }
 
+        const extra = {
+            size: next.size ?? size,
+            color: next.color ?? color,
+            min_price: (next.min_price ?? minPrice).trim(),
+            max_price: (next.max_price ?? maxPrice).trim(),
+        };
+
+        for (const [key, value] of Object.entries(extra)) {
+            if (value) {
+                params[key] = value;
+            }
+        }
+
         if (page > 1) {
             params.page = String(page);
+        }
+
+        // Tanpa kriteria: minta server melupakan kriteria tersimpan di sesi (UC-002).
+        if (Object.keys(params).length === 0) {
+            params.reset = '1';
         }
 
         setLoading(true);
@@ -162,12 +211,27 @@ export default function CatalogIndex({
         setQuery('');
         setCategory('');
         setSort('newest');
-        visit({ q: '', category: '', sort: 'newest', page: 1 });
+        setSize('');
+        setColor('');
+        setMinPrice('');
+        setMaxPrice('');
+        setFilterOpen(false);
+        visit({
+            q: '',
+            category: '',
+            sort: 'newest',
+            size: '',
+            color: '',
+            min_price: '',
+            max_price: '',
+            page: 1,
+        });
     };
 
-    const changeCategory = (value: string) => {
-        setCategory(value);
-        visit({ category: value, page: 1 });
+    const applyFilters = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setFilterOpen(false);
+        visit({ page: 1 });
     };
 
     const changeSort = (value: CatalogSort) => {
@@ -175,9 +239,16 @@ export default function CatalogIndex({
         visit({ sort: value, page: 1 });
     };
 
+    const activeFilterCount = [
+        filters.category,
+        filters.size,
+        filters.color,
+        filters.min_price,
+        filters.max_price,
+    ].filter((value) => value !== null && value !== '').length;
     const hasActiveFilter =
         Boolean(filters.q) ||
-        Boolean(filters.category) ||
+        activeFilterCount > 0 ||
         filters.sort !== 'newest';
 
     return (
@@ -242,33 +313,194 @@ export default function CatalogIndex({
                         </Button>
                     </form>
 
-                    <div className="grid gap-2 sm:grid-cols-2">
-                        <div className="space-y-1">
-                            <label
-                                htmlFor="catalog-category"
-                                className="text-xs font-medium text-muted-foreground"
+                    <div className="flex items-end gap-2">
+                        <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+                            <SheetTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="h-11 shrink-0"
+                                >
+                                    <SlidersHorizontal
+                                        className="size-4"
+                                        aria-hidden
+                                    />
+                                    Filter
+                                    {activeFilterCount > 0 && (
+                                        <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+                                            {activeFilterCount}
+                                        </span>
+                                    )}
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent
+                                side="bottom"
+                                className="max-h-[85vh] overflow-y-auto rounded-t-3xl"
                             >
-                                Kategori
-                            </label>
-                            <select
-                                id="catalog-category"
-                                name="category"
-                                value={category}
-                                onChange={(event) =>
-                                    changeCategory(event.target.value)
-                                }
-                                className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                            >
-                                <option value="">Semua kategori</option>
-                                {categories.map((item) => (
-                                    <option key={item.id} value={item.slug}>
-                                        {item.name} ({item.products_count})
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                                <form onSubmit={applyFilters}>
+                                    <SheetHeader>
+                                        <SheetTitle>Filter produk</SheetTitle>
+                                        <SheetDescription>
+                                            Pilih kategori, ukuran, warna, atau
+                                            rentang harga.
+                                        </SheetDescription>
+                                    </SheetHeader>
+                                    <div className="grid gap-3 px-4 sm:grid-cols-2">
+                                        <div className="space-y-1 sm:col-span-2">
+                                            <label
+                                                htmlFor="catalog-category"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Kategori
+                                            </label>
+                                            <select
+                                                id="catalog-category"
+                                                value={category}
+                                                onChange={(event) =>
+                                                    setCategory(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                className={selectClass}
+                                            >
+                                                <option value="">
+                                                    Semua kategori
+                                                </option>
+                                                {categories.map((item) => (
+                                                    <option
+                                                        key={item.id}
+                                                        value={item.slug}
+                                                    >
+                                                        {item.name} (
+                                                        {item.products_count})
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="catalog-size"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Ukuran
+                                            </label>
+                                            <select
+                                                id="catalog-size"
+                                                value={size}
+                                                onChange={(event) =>
+                                                    setSize(event.target.value)
+                                                }
+                                                className={selectClass}
+                                            >
+                                                <option value="">
+                                                    Semua ukuran
+                                                </option>
+                                                {attribute_options.sizes.map(
+                                                    (item) => (
+                                                        <option
+                                                            key={item}
+                                                            value={item}
+                                                        >
+                                                            {item}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="catalog-color"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Warna
+                                            </label>
+                                            <select
+                                                id="catalog-color"
+                                                value={color}
+                                                onChange={(event) =>
+                                                    setColor(event.target.value)
+                                                }
+                                                className={selectClass}
+                                            >
+                                                <option value="">
+                                                    Semua warna
+                                                </option>
+                                                {attribute_options.colors.map(
+                                                    (item) => (
+                                                        <option
+                                                            key={item}
+                                                            value={item}
+                                                        >
+                                                            {item}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="catalog-min-price"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Harga minimum (Rp)
+                                            </label>
+                                            <Input
+                                                id="catalog-min-price"
+                                                type="number"
+                                                min={0}
+                                                inputMode="numeric"
+                                                value={minPrice}
+                                                onChange={(event) =>
+                                                    setMinPrice(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="0"
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label
+                                                htmlFor="catalog-max-price"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Harga maksimum (Rp)
+                                            </label>
+                                            <Input
+                                                id="catalog-max-price"
+                                                type="number"
+                                                min={0}
+                                                inputMode="numeric"
+                                                value={maxPrice}
+                                                onChange={(event) =>
+                                                    setMaxPrice(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="Tanpa batas"
+                                            />
+                                        </div>
+                                    </div>
+                                    <SheetFooter className="flex-row">
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            className="flex-1"
+                                            onClick={resetFilters}
+                                        >
+                                            Reset
+                                        </Button>
+                                        <Button
+                                            type="submit"
+                                            className="flex-1"
+                                        >
+                                            Terapkan
+                                        </Button>
+                                    </SheetFooter>
+                                </form>
+                            </SheetContent>
+                        </Sheet>
 
-                        <div className="space-y-1">
+                        <div className="flex-1 space-y-1">
                             <label
                                 htmlFor="catalog-sort"
                                 className="text-xs font-medium text-muted-foreground"
@@ -284,7 +516,7 @@ export default function CatalogIndex({
                                         event.target.value as CatalogSort,
                                     )
                                 }
-                                className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                                className={selectClass}
                             >
                                 {sort_options.map((option) => (
                                     <option
@@ -304,6 +536,24 @@ export default function CatalogIndex({
                                 ? 'Memuat produk...'
                                 : `${pagination.total} produk ditemukan`}
                         </span>
+                        {!hasActiveFilter && saved_criteria && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                disabled={loading}
+                                className="h-7 px-2 text-xs"
+                                onClick={() =>
+                                    router.get(
+                                        catalogIndex({
+                                            query: saved_criteria,
+                                        }).url,
+                                    )
+                                }
+                            >
+                                Lanjutkan pencarian terakhir
+                            </Button>
+                        )}
                         {hasActiveFilter && (
                             <Button
                                 type="button"
@@ -341,15 +591,16 @@ export default function CatalogIndex({
                                 Produk tidak ditemukan
                             </h2>
                             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-                                Coba ubah kata kunci atau filter kategori. Kamu
-                                juga bisa menghapus semua filter untuk melihat
-                                seluruh produk aktif.
+                                Coba ubah kata kunci, kategori, ukuran, warna,
+                                atau rentang harga. Kamu juga bisa menghapus
+                                semua filter untuk melihat seluruh produk aktif.
                             </p>
                             <ul className="mx-auto mt-3 max-w-md list-inside list-disc text-left text-xs text-muted-foreground">
                                 <li>Periksa ejaan kata kunci pencarian.</li>
                                 <li>
                                     Pilih kategori lain atau semua kategori.
                                 </li>
+                                <li>Longgarkan rentang harga.</li>
                                 <li>Ganti urutan untuk melihat produk lain.</li>
                             </ul>
                             <Button

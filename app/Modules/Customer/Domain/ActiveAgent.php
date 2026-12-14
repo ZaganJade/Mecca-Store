@@ -10,5 +10,6 @@ final readonly class ActiveAgent
         public int $minOrderQty,
         public int $discountBps,
         public string $stockVisibility,
+        public string $levelLabel,
     ) {}
 }

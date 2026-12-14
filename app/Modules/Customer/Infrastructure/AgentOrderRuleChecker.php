@@ -24,12 +24,12 @@ final class AgentOrderRuleChecker implements AgentOrderRules
         if ($totalQty < $agent->minOrderQty) {
             $violations[] = sprintf(
                 'Minimum order agen level %s adalah %d pcs; keranjang berisi %d pcs.',
-                ucfirst($agent->level),
+                $agent->levelLabel,
                 $agent->minOrderQty,
                 $totalQty,
             );
         }
 
-        return new AgentOrderCheck(true, $agent->level, $agent->minOrderQty, $totalQty, false, $violations);
+        return new AgentOrderCheck(true, $agent->level, $agent->minOrderQty, $totalQty, false, $violations, $agent->levelLabel);
     }
 }

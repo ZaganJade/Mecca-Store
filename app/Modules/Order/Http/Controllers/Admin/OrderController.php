@@ -4,10 +4,12 @@ namespace App\Modules\Order\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Order\Actions\HoldOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Domain\Exceptions\InvalidOrderTransition;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatus;
+use App\Modules\Order\Domain\OrderTransition;
 use App\Modules\Order\Http\Requests\AdminOrderIndexRequest;
 use App\Modules\Order\Http\Requests\CancelOrderRequest;
 use App\Modules\Order\Http\Resources\OrderResource;
@@ -73,6 +75,10 @@ class OrderController extends Controller
         return Inertia::render('admin/order/show', [
             'order' => (new OrderResource($order->load(['items', 'statusHistories'])))->resolve(),
             'cancellation' => OrderActors::staffCancellation($request->user(), $order),
+            'hold' => [
+                'can_hold' => in_array($order->status, OrderTransition::Hold->allowedFrom(), true),
+                'can_release' => $order->status === OrderStatus::OnHold,
+            ],
             'profit' => $this->profit($request, $order, $profits),
         ]);
     }
@@ -126,5 +132,34 @@ class OrderController extends Controller
         }
 
         return to_route('admin.orders.show', $order)->with('success', 'Order dibatalkan.');
+    }
+
+    public function hold(Request $request, Order $order, HoldOrder $holds): RedirectResponse
+    {
+        return $this->changeHold($request, $order, fn (string $reason) => $holds->hold($order->id, OrderActors::staff($request->user()), $reason), 'Order ditahan.');
+    }
+
+    public function release(Request $request, Order $order, HoldOrder $holds): RedirectResponse
+    {
+        return $this->changeHold($request, $order, fn (string $reason) => $holds->release($order->id, OrderActors::staff($request->user()), $reason), 'Penahanan order dilepas.');
+    }
+
+    /**
+     * @param  callable(string): Order  $apply
+     */
+    private function changeHold(Request $request, Order $order, callable $apply, string $message): RedirectResponse
+    {
+        /** @var array{reason: string} $data */
+        $data = $request->validate(['reason' => ['required', 'string', 'max:500']], [
+            'reason.required' => 'Alasan wajib diisi.',
+        ]);
+
+        try {
+            $apply($data['reason']);
+        } catch (InvalidOrderTransition $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return to_route('admin.orders.show', $order)->with('success', $message);
     }
 }

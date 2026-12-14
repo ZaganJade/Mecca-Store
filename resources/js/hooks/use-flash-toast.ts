@@ -16,6 +16,21 @@ export function useFlashToast(): void {
             toast[data.type](data.message);
         });
 
+        // Pesan sesi `success`/`warning` dari redirect controller (props.flash).
+        const stopSessionFlash = router.on('success', (event) => {
+            const flash = event.detail.page.props.flash as
+                | { success?: string | null; warning?: string | null }
+                | undefined;
+
+            if (flash?.success) {
+                toast.success(flash.success);
+            }
+
+            if (flash?.warning) {
+                toast.warning(flash.warning);
+            }
+        });
+
         // 429 dari rate limit (SEC-05) tampil sebagai pesan, bukan modal halaman error mentah;
         // halaman dan isi form tetap seperti sebelum dikirim.
         const stopThrottle = router.on('httpException', (event) => {
@@ -36,6 +51,7 @@ export function useFlashToast(): void {
 
         return () => {
             stopFlash();
+            stopSessionFlash();
             stopThrottle();
         };
     }, []);

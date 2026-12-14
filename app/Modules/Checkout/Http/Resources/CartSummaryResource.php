@@ -41,6 +41,9 @@ class CartSummaryResource extends JsonResource
                     'stock_available' => $line->stockAvailable,
                     'over_stock' => $line->overStock,
                     'price_changed' => $line->priceChanged,
+                    'stock_status' => $line->stockStatus,
+                    'retail_unit_price' => $line->retailUnitPrice,
+                    'agent_price' => $line->agentPrice,
                 ],
                 $this->lines,
             ),
@@ -50,6 +53,7 @@ class CartSummaryResource extends JsonResource
             'has_stock_issues' => $this->hasStockIssues,
             'has_price_changes' => $this->hasPriceChanges,
             'promotion' => $this->promotion,
+            'agent' => $this->agent,
             'adjustments' => array_map(
                 fn (CartAdjustment $adjustment): array => [
                     'line_id' => $adjustment->lineId,

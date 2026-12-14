@@ -41,7 +41,7 @@ So that saya mendapat harga sesuai kesepakatan.
 ## Tasks
 
 - [x] Seed level Silver/Gold PRD §12A + visibilitas stok per level
-- [ ] Aktifkan hook rule agen di checkout 5.4 + harga agen di `PriceQuote`
+- [x] Aktifkan hook rule agen di checkout 5.4 + harga agen di `PriceQuote`
 - [x] Voucher retail tidak berlaku untuk harga agen
 - [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
