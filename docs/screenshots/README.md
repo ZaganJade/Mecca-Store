@@ -1,6 +1,6 @@
 # Screenshot galeri
 
-Gambar di folder ini dipakai oleh `README.md` utama. Diambil otomatis dengan Playwright (Chromium) pada viewport **1440×900**, full page, memakai data demo.
+Gambar di folder ini dipakai oleh `README.md` utama. Diambil otomatis dengan Playwright (Chromium) pada viewport **1440×900**, full page, mode terang, memakai data demo. Gambar diperbarui per halaman saat tampilannya berubah, jadi data demo antar gambar bisa sedikit berbeda.
 
 ## Prasyarat
 
@@ -14,7 +14,8 @@ php artisan storage:link
 ```
 
 - Akun demo aktif: `owner@meccastore.test`, `admin@meccastore.test`, `customer.demo@meccastore.test`, `agent.demo@meccastore.test` (semua password `password`; dibuat `DatabaseSeeder` saat `APP_ENV=local`).
-- Gunakan database demo lokal terpisah. Capture tidak memakai data pelanggan asli. Jika kebijakan TOTP mengalihkan owner ke pengaturan keamanan, ambil gambar admin dari sesi browser yang sudah menyelesaikan verifikasi; skrip tidak menangani TOTP.
+- Gunakan database demo lokal terpisah. Capture tidak memakai data pelanggan asli.
+- Owner dan admin wajib TOTP. Skrip tidak menangani TOTP, jadi ambil gambar admin dari sesi browser yang sudah menyelesaikan verifikasi dua langkah.
 
 ## Regenerasi
 
@@ -43,11 +44,13 @@ Skrip menggunakan akun `customer.demo` untuk mengisi keranjang, checkout, membuk
 | `masuk.png` | `/login` | publik |
 | `daftar.png` | `/register` | publik |
 | `lupa-kata-sandi.png` | `/forgot-password` | publik |
+| `halaman-konten.png` | `/pages/kebijakan-retur` | publik |
 | `akun-saya.png` | `/account` | pelanggan |
 | `pesanan-saya.png` | `/orders` | pelanggan |
 | `detail-pesanan.png` | `/orders/{nomor}` | pelanggan (order terkirim) |
 | `tracking.png` | `/orders/{nomor}/tracking` | pelanggan (order terkirim) |
 | `form-retur.png` | `/orders/{nomor}/returns/create` | pelanggan (order terkirim) |
+| `retur-saya.png` | `/returns` | pelanggan |
 | `alamat-pengiriman.png` | `/account/addresses` | pelanggan |
 | `profil.png` | `/settings/profile` | pelanggan |
 | `keamanan-akun.png` | `/settings/security` | pelanggan |

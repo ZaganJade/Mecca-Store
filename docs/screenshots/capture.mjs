@@ -13,6 +13,7 @@ const PUBLIC = [
     ['masuk', '/login'],
     ['daftar', '/register'],
     ['lupa-kata-sandi', '/forgot-password'],
+    ['halaman-konten', '/pages/kebijakan-retur'],
 ];
 
 const CUSTOMER = [
@@ -21,6 +22,7 @@ const CUSTOMER = [
     ['alamat-pengiriman', '/account/addresses'],
     ['profil', '/settings/profile'],
     ['keamanan-akun', '/settings/security'],
+    ['retur-saya', '/returns'],
 ];
 
 const AGENT = [['program-agen', '/account/agent']];
@@ -28,6 +30,7 @@ const AGENT = [['program-agen', '/account/agent']];
 const OWNER = [
     ['admin-dashboard', '/admin/analytics'],
     ['admin-sumber-campaign', '/admin/analytics/campaign-sources'],
+    ['admin-ekspor-laporan', '/admin/analytics/exports'],
     ['admin-pesanan', '/admin/orders'],
     ['admin-retur', '/admin/returns'],
     ['admin-pengiriman', '/admin/fulfillment'],
@@ -49,6 +52,9 @@ const OWNER = [
     ['admin-simulator-margin', '/admin/pricing/simulator'],
     ['admin-hpp', '/admin/hpp'],
     ['admin-pengaturan', '/admin/settings'],
+    ['admin-integrasi', '/admin/integrations'],
+    ['admin-konten', '/admin/content'],
+    ['admin-pengguna-internal', '/admin/users'],
     ['admin-permission', '/admin/permissions'],
     ['admin-activity-log', '/admin/activity-log'],
     ['admin-job-failures', '/admin/job-failures'],

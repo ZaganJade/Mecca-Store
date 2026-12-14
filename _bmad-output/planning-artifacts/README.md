@@ -8,6 +8,6 @@ Canonical BMM planning outputs for Mecca Store Marketplace.
 - Epics and stories breakdown: `epics.md` (57 story, tim 5 orang)
 - Team sprint plan: `../implementation-artifacts/team-sprint-plan.md`
 
-Source of truth for product scope remains `FSD_Kelompok4.pdf` and `fsd_extracted.txt`.
+Source of truth for product scope remains `FSD_Kelompok4.pdf` in the repo root. `fsd_extracted.txt` is a local text extract and is not committed (`.gitignore`).
 
 Current semantic readiness: **PASS** (2026-11-28), see `implementation-readiness.md`. Nilai kebijakan PRD §12A adalah fixture dev, bukan approval Product Owner.
